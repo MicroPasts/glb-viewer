@@ -36,7 +36,7 @@ The models in the demo include the *Head and Shoulders of a Sphinx of Hatshepsut
 - **Modular & Composable**: Toggle individual toolbars, panels, and features on or off via boolean props, or import standalone HUD sub-components (`ScaleBarOverlay`, `AnnotationOverlay`, `AnimationTimeline`, `TelemetryDrawer`, etc.) directly.
 - **Multi-Format Exports**: Download the original `.glb`, convert in-browser to `.obj` or binary 3D-print-ready `.stl`, capture `.png` viewport renders, or record a 5-second 360° turntable `.webm` clip.
 - **Accessible & Memory-Safe**: Full keyboard navigation (orbit, pan, zoom, and tool shortcuts), ARIA roles/live regions, and strict WebGL geometry, texture, BVH, and context disposal on unmount.
-- **Clean View**: Hide all viewer controls and overlays with a single button; a small Show controls button remains available to restore them.
+- **Clean View**: Hide all viewer controls and overlays with a single button; a small **Show all** button remains available to restore them.
 
 ---
 
@@ -120,8 +120,14 @@ You can also pass custom JSX overlays as `children` inside `<ModelViewer>`—the
 
 #### Clean View & Texture Filters
 
-The **Hide controls** button in the upper-right hides the header, toolbars, playlist, scale,
-annotation UI, dialogs, and custom `children` overlays. **Show controls** restores the UI without
+On narrow or short screens, the viewer tools start in a compact right-side drawer behind the
+**Tools** button so the model remains unobstructed. The icon-based model tool strip (including
+Paradata when supplied) and XYZ orientation gimbal remain visible. The **Hide all** button still hides every control
+independently of the drawer; **Show all** restores the prior drawer state. On larger screens, the
+header and toolbars remain in their normal positions.
+
+The **Hide all** button in the upper-right hides the header, toolbars, playlist, scale,
+annotation UI, dialogs, and custom `children` overlays. **Show all** restores the UI without
 resetting settings or discarding annotation drafts. Orbit, pan, zoom, and animation continue to work;
 measurement/calibration/annotation point placement is paused while controls are hidden.
 Loading and error messages remain visible. Set `showControlsToggle={false}` to omit the button

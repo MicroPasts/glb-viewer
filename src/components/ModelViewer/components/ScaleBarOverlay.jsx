@@ -33,7 +33,7 @@ export default function ScaleBarOverlay({
         <div
             role="region"
             aria-label="Physical scale and reference object overlay"
-            className="pointer-events-auto inline-flex flex-col gap-2 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-200 dark:border-slate-800/80 backdrop-blur-md border rounded-xl px-3 py-2 shadow-2xl select-none transition-all"
+            className="gmv-scale-bar-overlay pointer-events-auto inline-flex flex-col gap-2 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-200 dark:border-slate-800/80 backdrop-blur-md border rounded-xl px-3 py-2 shadow-2xl select-none transition-all"
         >
             {/* Expanded Panel: Universal Reference Object Silhouettes */}
             {allowReferenceToggle && expanded && (

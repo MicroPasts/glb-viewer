@@ -1660,8 +1660,9 @@ export default function ModelViewer({
                 )}
             </div>
 
+            <div className="gmv-hud-panel">
             {/* Top HUD Stack (Title Card + Action Toolbar, Active Tool Banners, Toast) */}
-            <div className={`pointer-events-none absolute inset-x-0 top-3 z-20 px-3 sm:px-4 flex flex-col gap-2 ${showControlsToggle ? 'gmv-top-with-toggle' : ''}`}>
+            <div className={`gmv-top-hud pointer-events-none absolute inset-x-0 top-3 z-20 px-3 sm:px-4 flex flex-col gap-2 ${showControlsToggle ? 'gmv-top-with-toggle' : ''}`}>
                 <TopBar
                     title={title}
                     subtitle={subtitle}
@@ -1787,34 +1788,12 @@ export default function ModelViewer({
                 )}
             </div>
 
-            {/* Portable Spatial Annotations Overlay (Pins, Detail Card, Editor & Guided Tour Bar) */}
-            {showAnnotations && (
-                <div style={{ zIndex: 40 }} className="pointer-events-none absolute inset-0 overflow-hidden">
-                    <AnnotationOverlay
-                        annotations={resolvedAnnotations}
-                        projectedPins={projectedPins}
-                        selectedId={activeAnnotationId}
-                        onSelect={handleSelectAnnotation}
-                        draftAnchor={draftAnchor}
-                        onCancelDraft={() => setDraftAnchor(null)}
-                        onSaveDraft={handleSaveDraftAnnotation}
-                        canCreate={enableAnnotationCreate}
-                        canEdit={enableAnnotationEdit}
-                        canDelete={enableAnnotationDelete}
-                        onUpdate={handleUpdateAnnotation}
-                        onDelete={handleDeleteAnnotation}
-                        renderAnnotationBody={renderAnnotationBody}
-                        showTourBar={showAnnotationTour}
-                    />
-                </div>
-            )}
-
             {/* Bottom HUD Stack (Gizmo + Scale Bar + Slice Bar, Animation Timeline, Main Toolbar) */}
             <div className="gmv-bottom-hud pointer-events-none absolute inset-x-0 bottom-3 z-20 px-3 sm:px-4 flex flex-col gap-2">
                 {/* Row 1: Orientation Gizmo, Physical Scale Bar & Cross-Section Slice Slider */}
-                <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+                <div className="gmv-bottom-summary flex flex-wrap items-end justify-between gap-2 px-1">
                     <div className="flex items-end gap-3">
-                        <div aria-hidden="true" className="flex flex-col items-center shrink-0">
+                        <div aria-hidden="true" className="gmv-gizmo flex flex-col items-center shrink-0">
                             <canvas ref={gizmoCanvasRef} width={64} height={64} className="w-14 h-14 sm:w-16 sm:h-16 opacity-85" />
                             <span className="text-[9px] font-mono tracking-widest text-slate-600 dark:text-slate-500 -mt-1">X Y Z</span>
                         </div>
@@ -1903,6 +1882,29 @@ export default function ModelViewer({
                         dracoDecoderPath={dracoDecoderPath} ktx2TranscoderPath={ktx2TranscoderPath} />
                 )}
             </div>
+            </div>
+
+            {/* Portable Spatial Annotations Overlay (Pins, Detail Card, Editor & Guided Tour Bar) */}
+            {showAnnotations && (
+                <div style={{ zIndex: 40 }} className="pointer-events-none absolute inset-0 overflow-hidden">
+                    <AnnotationOverlay
+                        annotations={resolvedAnnotations}
+                        projectedPins={projectedPins}
+                        selectedId={activeAnnotationId}
+                        onSelect={handleSelectAnnotation}
+                        draftAnchor={draftAnchor}
+                        onCancelDraft={() => setDraftAnchor(null)}
+                        onSaveDraft={handleSaveDraftAnnotation}
+                        canCreate={enableAnnotationCreate}
+                        canEdit={enableAnnotationEdit}
+                        canDelete={enableAnnotationDelete}
+                        onUpdate={handleUpdateAnnotation}
+                        onDelete={handleDeleteAnnotation}
+                        renderAnnotationBody={renderAnnotationBody}
+                        showTourBar={showAnnotationTour}
+                    />
+                </div>
+            )}
 
             {showTelemetry && (
                 <TelemetryDrawer

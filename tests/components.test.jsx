@@ -50,6 +50,19 @@ it('hides the entire HUD but retains a keyboard-accessible restore button and ex
     expect(screen.getByLabelText('Unsaved annotation').value).toBe('Keep this draft');
 });
 
+it('opens and closes the compact viewer tools without remounting control state', async () => {
+    render(<ControlsHarness />);
+    const user = userEvent.setup();
+    const controls = screen.getByRole('button', { name: 'Viewer tool' }).closest('.gmv-controls');
+    screen.getByLabelText('Unsaved annotation').focus();
+    await user.click(screen.getByRole('button', { name: 'Open viewer tools panel' }));
+    expect(controls.classList.contains('gmv-controls-mobile-open')).toBe(true);
+    expect(screen.getByLabelText('Unsaved annotation').value).toBe('Keep this draft');
+    await user.click(screen.getByRole('button', { name: 'Close viewer tools panel' }));
+    expect(controls.classList.contains('gmv-controls-mobile-open')).toBe(false);
+    expect(screen.getByLabelText('Unsaved annotation')).toBeTruthy();
+});
+
 it('adjusts texture filters and resets all three without affecting other viewer settings', async () => {
     function FiltersHarness() {
         const [filters, setFilters] = useState({ ...DEFAULT_TEXTURE_FILTERS });

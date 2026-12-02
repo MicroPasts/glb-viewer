@@ -169,6 +169,10 @@
     display: none;
 }
 
+.gmv-root .gmv-controls-panel-toggle {
+    display: none;
+}
+
 .gmv-root .gmv-model-load-status {
     position: absolute;
     top: 50%;
@@ -190,7 +194,8 @@
     background: rgb(15 23 42 / 90%);
 }
 
-.gmv-root .gmv-controls-toggle {
+.gmv-root .gmv-controls-toggle,
+.gmv-root .gmv-controls-panel-toggle {
     position: absolute;
     top: 12px;
     right: 12px;
@@ -204,6 +209,12 @@
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.01em;
+}
+
+.gmv-root.dark .gmv-controls-panel-toggle {
+    border-color: #334155;
+    background: rgb(15 23 42 / 95%);
+    color: #e2e8f0;
 }
 
 .gmv-root .gmv-top-with-toggle {
@@ -405,13 +416,164 @@
     padding: 4px;
 }
 
-@media (max-width: 639px) {
-    .gmv-root .gmv-top-with-toggle {
-        padding-right: 12px;
+@media (max-width: 767px), (max-height: 600px) {
+    .gmv-root .gmv-controls-toggle,
+    .gmv-root .gmv-controls-panel-toggle {
+        top: 10px;
+        min-height: 32px;
+        padding: 5px 9px;
     }
 
-    .gmv-root .gmv-top-with-toggle header {
-        max-width: calc(100% - 110px);
+    .gmv-root .gmv-controls-toggle {
+        right: 10px;
+    }
+
+    .gmv-root .gmv-controls-panel-toggle {
+        display: block;
+        right: 88px;
+    }
+
+    .gmv-root .gmv-controls-drawer-enabled .gmv-hud-panel {
+        display: contents;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel {
+        position: absolute;
+        top: 52px;
+        right: 10px;
+        bottom: 10px;
+        z-index: 35;
+        display: flex;
+        width: min(320px, calc(100% - 20px));
+        overflow-x: hidden;
+        overflow-y: auto;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+        border: 1px solid #d6dde5;
+        border-radius: 7px;
+        background: rgb(248 250 252 / 96%);
+        box-shadow: 0 12px 32px rgb(0 0 0 / 24%);
+        backdrop-filter: blur(16px);
+        pointer-events: auto;
+    }
+
+    .gmv-root.dark .gmv-controls-mobile-open .gmv-hud-panel {
+        border-color: #334155;
+        background: rgb(15 23 42 / 96%);
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-top-hud,
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-bottom-hud {
+        position: static;
+        width: 100%;
+        padding: 0;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-top-hud > div,
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-bottom-hud > div {
+        width: 100%;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-top-hud header {
+        width: 100%;
+        max-width: none;
+        box-shadow: none;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-top-actions {
+        width: 100%;
+        margin: 0;
+        justify-content: flex-start;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-top-actions > button > span,
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-top-actions > div > button > span {
+        display: none;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-top-with-toggle {
+        padding-right: 0;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-bottom-toolbar {
+        width: 100%;
+        max-height: none;
+        align-items: stretch;
+        justify-content: flex-start;
+        flex-direction: column;
+        box-shadow: none;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-bottom-toolbar .gmv-toolbar-group,
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-bottom-toolbar .gmv-toolbar-lighting {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-texture-filters {
+        width: 100%;
+        max-width: none;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-texture-filter-settings {
+        position: static;
+        width: 100%;
+        max-height: none;
+        margin-top: 4px;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-filmstrip-container {
+        width: 100%;
+        align-self: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-filmstrip,
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-filmstrip-toggle {
+        width: 100%;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-filmstrip {
+        overflow-x: auto;
+    }
+
+    .gmv-root .gmv-controls-mobile-open .gmv-hud-panel .gmv-filmstrip-item {
+        width: 92px;
+    }
+
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-top-hud {
+        top: 52px;
+        padding: 0 10px;
+    }
+
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-title-card,
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-top-hud > :not(:first-child) {
+        display: none;
+    }
+
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-top-hud > :first-child {
+        justify-content: flex-end;
+    }
+
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-top-actions {
+        flex-wrap: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-top-actions > button > span,
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-top-actions > div > button > span,
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-bottom-hud > :not(:first-child),
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-bottom-summary > :not(:first-child),
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-scale-bar-overlay {
+        display: none;
+    }
+
+    .gmv-root .gmv-controls-drawer-enabled:not(.gmv-controls-mobile-open) .gmv-bottom-summary {
+        width: auto;
     }
 }
 
