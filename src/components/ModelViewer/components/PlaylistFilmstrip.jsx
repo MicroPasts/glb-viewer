@@ -1,0 +1,55 @@
+import { useEffect, useState } from 'react';
+import { getModelThumbnail } from '../utils/modelThumbnails';
+
+function PlaylistThumbnail({ modelUrl, dracoDecoderPath, ktx2TranscoderPath }) {
+    const [result, setResult] = useState(null);
+    const [attempt, setAttempt] = useState(0);
+    useEffect(() => {
+        let cancelled = false;
+        setResult(null);
+        getModelThumbnail(modelUrl, { dracoDecoderPath, ktx2TranscoderPath }).then(
+            (src) => { if (!cancelled) setResult({ src }); },
+            (error) => {
+                console.error(`Could not generate thumbnail for ${modelUrl}:`, error);
+                if (!cancelled) setResult({ error: true });
+            }
+        );
+        return () => { cancelled = true; };
+    }, [modelUrl, dracoDecoderPath, ktx2TranscoderPath, attempt]);
+
+    if (result?.error) {
+        return <span role="status" className="gmv-thumbnail-message">
+            Preview unavailable
+            <button type="button" onClick={() => setAttempt((value) => value + 1)}>Retry preview</button>
+        </span>;
+    }
+    return result?.src
+        ? <img src={result.src} alt="" width={160} height={112} />
+        : <span className="gmv-thumbnail-message">Generating preview...</span>;
+}
+
+export default function PlaylistFilmstrip({
+    playlist, modelUrl, onSelectModel, dracoDecoderPath, ktx2TranscoderPath,
+}) {
+    return (
+        <nav aria-label="Model playlist" className="gmv-filmstrip pointer-events-auto">
+            {playlist.map((model) => {
+                const label = model.label || model.title || model.modelUrl.split('/').pop();
+                return (
+                    <div className="gmv-filmstrip-item" key={model.modelUrl}>
+                        <button type="button" className="gmv-filmstrip-select"
+                            aria-label={label} aria-pressed={model.modelUrl === modelUrl}
+                            onClick={() => onSelectModel(model)}>
+                            <span className="gmv-filmstrip-image" aria-hidden="true" />
+                            <span className="gmv-filmstrip-label">{label}</span>
+                        </button>
+                        <div className="gmv-filmstrip-preview">
+                            <PlaylistThumbnail modelUrl={model.modelUrl}
+                                dracoDecoderPath={dracoDecoderPath} ktx2TranscoderPath={ktx2TranscoderPath} />
+                        </div>
+                    </div>
+                );
+            })}
+        </nav>
+    );
+}

@@ -7,10 +7,13 @@ import DemoApp from '../demo/DemoApp';
 import ParadataDrawer from '../src/components/ModelViewer/components/ParadataDrawer';
 
 vi.mock('../src/index.js', () => ({
-    default: ({ children, paradata, knownMaxDimensionMm }) => (
+    default: ({ children, paradata, knownMaxDimensionMm, playlist, onSelectModel, showFilmstrip }) => (
         <div>
             <div data-testid="paradata">{paradata?.recordId || 'none'}</div>
             <div data-testid="dimension">{knownMaxDimensionMm}</div>
+            {showFilmstrip && playlist.map((model) => (
+                <button key={model.id} onClick={() => onSelectModel(model)}>{model.label}</button>
+            ))}
             {children}
         </div>
     ),

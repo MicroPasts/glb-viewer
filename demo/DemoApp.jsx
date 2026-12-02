@@ -119,33 +119,10 @@ export default function DemoApp() {
                 enableAnnotationCreate={true}
                 enableAnnotationEdit={true}
                 enableAnnotationDelete={true}
-            >
-                {/* Floating Model Switcher Pill injected via children slot */}
-                <div
-                    role="group"
-                    aria-label="Switch demo 3D model"
-                    className="pointer-events-auto absolute top-20 left-3 sm:left-4 z-20 inline-flex items-center gap-1 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/85 dark:text-slate-200 dark:border-slate-800/80 backdrop-blur-md border rounded-xl p-1 shadow-xl text-xs"
-                >
-                    <span className="px-2 text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500 hidden sm:inline">
-                        Model
-                    </span>
-                    {DEMO_MODELS.map((model) => (
-                        <button
-                            key={model.id}
-                            type="button"
-                            aria-pressed={activeId === model.id}
-                            onClick={() => handleSelectModel(model.id)}
-                            className={`px-2.5 py-1 rounded-lg font-medium transition ${
-                                activeId === model.id
-                                    ? 'bg-amber-500 text-slate-950 font-semibold shadow-xs'
-                                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/60'
-                            }`}
-                        >
-                            {model.label}
-                        </button>
-                    ))}
-                </div>
-            </ModelViewer>
+                playlist={DEMO_MODELS}
+                showFilmstrip
+                onSelectModel={(model) => handleSelectModel(model.id)}
+            />
         </div>
     );
 }

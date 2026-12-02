@@ -11,6 +11,10 @@ import { ParadataDrawer as PublicParadataDrawer } from '../src/index.js';
 import { useViewerHotkeys } from '../src/components/ModelViewer/hooks/useViewerHotkeys';
 import { calculateScaleBar, scaleNeedsUpdate } from '../src/components/ModelViewer/utils/scaleBar';
 import { projectedPinsChanged } from '../src/components/ModelViewer/utils/projectedPins';
+import ViewerControls from '../src/components/ModelViewer/components/ViewerControls';
+import TextureFilters from '../src/components/ModelViewer/components/TextureFilters';
+import { DEFAULT_TEXTURE_FILTERS, createTextureFilterUniforms, installTextureFilters } from '../src/components/ModelViewer/utils/textureFilters';
+import { MeshStandardMaterial, Texture } from 'three';
 
 afterEach(() => {
     cleanup();
@@ -24,6 +28,70 @@ const annotation = (id, title) => ({
     body: { title, summary: '', category: 'note', tags: [] },
 });
 const pin = (id) => ({ id, screenX: 30, screenY: 40, visible: true, occluded: false });
+
+function ControlsHarness() {
+    const [visible, setVisible] = useState(true);
+    return <ViewerControls visible={visible} onToggle={() => setVisible((value) => !value)}>
+        <button>Viewer tool</button>
+        <input aria-label="Unsaved annotation" defaultValue="Keep this draft" />
+    </ViewerControls>;
+}
+
+it('hides the entire HUD but retains a keyboard-accessible restore button and existing state', async () => {
+    render(<ControlsHarness />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Hide all controls' }));
+    expect(screen.queryByRole('button', { name: 'Viewer tool' })).toBeNull();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    const restore = screen.getByRole('button', { name: 'Show all controls' });
+    expect(document.activeElement).toBe(restore);
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Viewer tool' })).toBeTruthy();
+    expect(screen.getByLabelText('Unsaved annotation').value).toBe('Keep this draft');
+});
+
+it('adjusts texture filters and resets all three without affecting other viewer settings', async () => {
+    function FiltersHarness() {
+        const [filters, setFilters] = useState({ ...DEFAULT_TEXTURE_FILTERS });
+        return <TextureFilters filters={filters} onChange={setFilters} />;
+    }
+    render(<FiltersHarness />);
+    await userEvent.click(screen.getByText('Texture filters'));
+    fireEvent.change(screen.getByRole('slider', { name: 'Texture sharpness' }), { target: { value: '1.5' } });
+    fireEvent.change(screen.getByRole('slider', { name: 'Texture contrast' }), { target: { value: '1.25' } });
+    fireEvent.change(screen.getByRole('slider', { name: 'Texture saturation' }), { target: { value: '0' } });
+    expect(screen.getByRole('slider', { name: 'Texture sharpness' }).value).toBe('1.5');
+    expect(screen.getByRole('slider', { name: 'Texture contrast' }).value).toBe('1.25');
+    expect(screen.getByRole('slider', { name: 'Texture saturation' }).value).toBe('0');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset texture filters' }));
+    expect(screen.getByRole('slider', { name: 'Texture sharpness' }).value).toBe('0');
+    expect(screen.getByRole('slider', { name: 'Texture contrast' }).value).toBe('1');
+    expect(screen.getByRole('slider', { name: 'Texture saturation' }).value).toBe('1');
+});
+
+it('adds texture filtering without replacing an existing material hook or modifying the source image', () => {
+    const texture = new Texture({ width: 512, height: 256 });
+    const material = new MeshStandardMaterial({ map: texture });
+    const originalHook = vi.fn();
+    material.onBeforeCompile = originalHook;
+    material.customProgramCacheKey = () => 'original-shader';
+    const uniforms = createTextureFilterUniforms();
+    expect(installTextureFilters(material, uniforms)).toBe(true);
+    const shader = { uniforms: {}, fragmentShader: '#include <map_fragment>' };
+    const renderer = {};
+    material.onBeforeCompile(shader, renderer);
+    expect(originalHook).toHaveBeenCalledWith(shader, renderer);
+    expect(material.customProgramCacheKey()).toBe('original-shader:gmv-texture-filters-v1');
+    expect(shader.uniforms.gmvTexelSize.value.toArray()).toEqual([1 / 512, 1 / 256]);
+    uniforms.gmvSharpness.value = 1.5;
+    expect(shader.uniforms.gmvSharpness.value).toBe(1.5);
+    expect(material.map).toBe(texture);
+    expect(texture.version).toBe(0);
+    const untextured = new MeshStandardMaterial();
+    const originalCompile = untextured.onBeforeCompile;
+    expect(installTextureFilters(untextured, uniforms)).toBe(false);
+    expect(untextured.onBeforeCompile).toBe(originalCompile);
+});
 
 describe('annotations', () => {
     it('matches reordered pins by id rather than position', async () => {

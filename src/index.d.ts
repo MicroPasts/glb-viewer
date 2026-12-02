@@ -121,8 +121,19 @@ export interface W3CAnnotationInput {
 export type AnnotationInput = NativeAnnotationInput | W3CAnnotationInput;
 export type AnnotationMutation = (annotation: Annotation) => AnnotationInput | void | Promise<AnnotationInput | void>;
 
+export interface PlaylistModel extends Pick<ModelViewerProps,
+    'modelUrl' | 'title' | 'subtitle' | 'badge' | 'fileName' | 'fileSize' |
+    'knownMaxDimensionMm' | 'defaultUnitScale' | 'sanityRangeMm' |
+    'annotations' | 'defaultAnnotations' | 'paradata'> {
+    label?: string;
+    id?: string;
+}
+
 export interface ModelViewerProps {
     modelUrl: string;
+    playlist?: PlaylistModel[];
+    showFilmstrip?: boolean;
+    onSelectModel?: ((model: PlaylistModel) => void) | null;
     title?: string;
     subtitle?: string;
     badge?: string;
@@ -144,6 +155,8 @@ export interface ModelViewerProps {
     showThemeToggle?: boolean;
     showTelemetry?: boolean;
     showParadata?: boolean;
+    showControlsToggle?: boolean;
+    enableTextureFilters?: boolean;
     paradata?: Paradata | null;
     enableMeasure?: boolean;
     enableCalibrate?: boolean;

@@ -29,6 +29,9 @@ const paradata: Paradata = {
     derivedAssets: { assets: [{ asset: 'Mesh', faces: 1200, filename: 'mesh.glb' }] },
 };
 <ModelViewer modelUrl="model.glb" paradata={paradata} showParadata />;
+<ModelViewer modelUrl="model.glb" showControlsToggle enableTextureFilters />;
+<ModelViewer modelUrl="model.glb" playlist={[{ modelUrl: 'other.glb', title: 'Other', knownMaxDimensionMm: 520 }]}
+    showFilmstrip onSelectModel={(model) => model.knownMaxDimensionMm} />;
 <ParadataDrawer isOpen paradata={paradata} onClose={() => {}} />;
 // @ts-expect-error Field values must be scalar.
 const invalidParadata: Paradata = { objectMetadata: [{ label: 'Bad', value: {} }] };

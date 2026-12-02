@@ -27,13 +27,16 @@ The models in the demo include the *Head and Shoulders of a Sphinx of Hatshepsut
 - **Point-to-Point Surface Measurements**: BVH-accelerated (`three-mesh-bvh`) 3D surface raycasting for instant point placement even on dense, multi-million-triangle scans, complete with projected 2D distance badges (`mm`, `cm`, and `in`).
 - **glTF Keyframe Animation Timeline**: Automatically mounts a responsive playback bar whenever a `.glb`/`.gltf` contains embedded animations, supporting play/pause, clip selection, timeline scrubbing, and playback speed cycling (`0.5×`, `1×`, `2×`).
 - **Diagnostic Shading & Studio IBL Lighting**: Switch between **PBR** (lit by Three.js `RoomEnvironment` Image-Based Lighting with adjustable **Env** intensity, **Exposure**, and raking **Light** angle), **Relief** (screen-space normal curvature shader for faint inscriptions and tool marks), **Clay** (Matcap raking relief), **Normals**, and **Vertex Colors**, plus **Wireframe** overlay.
+- **Non-Destructive Texture Filters**: Adjust sharpness, contrast, and saturation on PBR base-color textures, with one-click reset. Diagnostic shading and original model files are unchanged.
 - **Draco & KTX2 Compression Support**: Built-in `DRACOLoader` and `KTX2Loader` configuration with sensible CDN defaults and customizable decoder paths.
 - **Cross-Section Slicer**: Interactive X, Y, and Z clipping planes (`0%–100%`) with a translucent slice plane indicator.
 - **Scoped Light & Dark UI Themes**: Toggle between frosted Light and Dark HUD themes independently of the host page (`initialTheme="dark"` or `"light"`), with all CSS scoped under `.gmv-root`.
 - **Metadata & Paradata Record**: Optionally present object metadata, capture and processing details, texture provenance, and derived assets in an accessible viewer dialog.
+- **Optional Playlist Filmstrip**: Click generated model thumbnails to switch models. Previews are cached in the browser across visits.
 - **Modular & Composable**: Toggle individual toolbars, panels, and features on or off via boolean props, or import standalone HUD sub-components (`ScaleBarOverlay`, `AnnotationOverlay`, `AnimationTimeline`, `TelemetryDrawer`, etc.) directly.
 - **Multi-Format Exports**: Download the original `.glb`, convert in-browser to `.obj` or binary 3D-print-ready `.stl`, capture `.png` viewport renders, or record a 5-second 360° turntable `.webm` clip.
 - **Accessible & Memory-Safe**: Full keyboard navigation (orbit, pan, zoom, and tool shortcuts), ARIA roles/live regions, and strict WebGL geometry, texture, BVH, and context disposal on unmount.
+- **Clean View**: Hide all viewer controls and overlays with a single button; a small Show controls button remains available to restore them.
 
 ---
 
@@ -93,7 +96,7 @@ export default function ArtifactPage() {
 
 ### 2. Customizing Visible Tools & Presets
 
-Every UI panel and interactive tool can be toggled independently via boolean props (all default to `true`, except annotation mutation flags). For example, to render a clean, minimal embed card for a catalog grid:
+Every UI panel and interactive tool can be toggled independently via boolean props (all default to `true`, except annotation mutation flags and `showFilmstrip`). For example, to render a clean, minimal embed card for a catalog grid:
 
 ```jsx
 <div className="w-full h-[420px]">
@@ -115,7 +118,77 @@ Every UI panel and interactive tool can be toggled independently via boolean pro
 
 You can also pass custom JSX overlays as `children` inside `<ModelViewer>`—they will render inside the `.gmv-root` container above the WebGL canvas.
 
+#### Clean View & Texture Filters
+
+The **Hide controls** button in the upper-right hides the header, toolbars, playlist, scale,
+annotation UI, dialogs, and custom `children` overlays. **Show controls** restores the UI without
+resetting settings or discarding annotation drafts. Orbit, pan, zoom, and animation continue to work;
+measurement/calibration/annotation point placement is paused while controls are hidden.
+Loading and error messages remain visible. Set `showControlsToggle={false}` to omit the button
+and keep controls visible. Showing controls still respects individual feature flags.
+
+In PBR mode, expand **Texture filters** above the bottom toolbar to adjust:
+
+- **Sharpness** (`0–2`, default `0`): emphasizes neighboring base-color texels.
+- **Contrast** (`0.5–1.5`, default `1`): adjusts contrast around linear-light middle gray.
+- **Saturation** (`0–2`, default `1`): from grayscale to enhanced color.
+
+**Reset texture filters** restores the unfiltered appearance. Use the existing **Exp** control for
+brightness/exposure. Filters are display aids, not recovered surface detail or calibrated color.
+They affect only textured PBR materials, not Relief, Clay, Normals, Vertex shading, or the background.
+Settings are retained across model switches within a viewer and are included in PNG/video captures,
+but do not modify original downloads, geometry exports, playlist thumbnails, or share links.
+The panel is available only for models with supported base-color textures and when
+`showBottomToolbar` is enabled. Set `enableTextureFilters={false}` to hide the panel and render
+without texture adjustments.
+
 ---
+
+### Optional Model Playlist
+
+Pass `playlist`, `showFilmstrip`, and `onSelectModel` to enable the filmstrip (off by default).
+Selection is controlled by `modelUrl`; update it in the callback along with any per-model metadata,
+calibration, annotations, or paradata:
+
+```jsx
+const models = [
+    { modelUrl: '/models/hatshepsut.glb', title: 'Hatshepsut', knownMaxDimensionMm: 520 },
+    { modelUrl: '/models/scarab.glb', title: 'Scarab', knownMaxDimensionMm: 1535 },
+];
+
+function PlaylistViewer() {
+    const [modelUrl, setModelUrl] = React.useState(models[0].modelUrl);
+    const current = models.find((model) => model.modelUrl === modelUrl);
+    return (
+        <div style={{ height: 750 }}>
+            <ModelViewer
+                {...current}
+                playlist={models}
+                showFilmstrip
+                onSelectModel={(model) => setModelUrl(model.modelUrl)}
+            />
+        </div>
+    );
+}
+```
+
+Entries require a unique `modelUrl` and optionally accept `label` (filmstrip text), `title`, and `id`.
+The callback receives the original playlist entry. Thumbnails are generated sequentially in a separate
+small WebGL renderer using the configured Draco/KTX2 decoders, without moving the main camera.
+PNG previews are cached by absolute model URL and decoder paths in `localStorage` across visits,
+with an in-memory cache for repeated requests. If browser storage is blocked or full, previews
+remain available for the current page and a warning is logged. Failed previews offer a retry
+without preventing model selection. Change a model's URL (for example, add a version query parameter)
+to invalidate its cached thumbnail. The demo enables this filmstrip for its four models.
+
+Switching models keeps the renderer and controls mounted, preserving viewer settings and open
+texture-filter controls. The previous model remains visible behind a small loading indicator until
+the replacement is ready; the playlist stays usable to select another model during loading.
+Failed or superseded requests do not remove the last successfully loaded model.
+Measurements and point-placement drafts remain model-specific and are cleared when switching.
+
+Default camera framing leaves slightly more space around models on load and when choosing a preset;
+the model's geometry and physical scale are unchanged.
 
 ### 3. Next.js (App Router) Setup
 
@@ -396,6 +469,8 @@ export function TypedViewer() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `modelUrl` | `string` | **Required** | URL or path to the `.glb` or `.gltf` asset (must support CORS if hosted cross-origin). |
+| `playlist` | `PlaylistModel[]` | `[]` | Model entries for the optional filmstrip; URLs must be unique. |
+| `onSelectModel` | `(model: PlaylistModel) => void` | `null` | Required for the filmstrip. Update `modelUrl` and associated metadata when a thumbnail is selected. |
 | `title` | `string` | `'3D Model'` | Primary heading displayed in the top-left header. |
 | `subtitle` | `string` | `''` | Secondary metadata line (period, material, classification). |
 | `badge` | `string` | `'GLB'` | Uppercase format badge next to the title. |
@@ -420,6 +495,9 @@ export function TypedViewer() {
 | `showScaleBar` | `boolean` | `true` | Shows or hides the dynamic zebra photoscale bar (when model is scaled). |
 | `showReferenceObjects` | `boolean` | `true` | Enables the expandable reference object silhouettes (AA Cell, Tennis Ball, 330ml Can, A4 Sheet) on the scale bar. |
 | `showAnimationTimeline` | `boolean` | `true` | Shows the timeline scrubber bar when the loaded glTF/GLB contains animations. |
+| `showFilmstrip` | `boolean` | `false` | Shows a scrollable thumbnail playlist when `playlist` and `onSelectModel` are supplied. |
+| `showControlsToggle` | `boolean` | `true` | Shows the persistent Hide/Show controls button. When false, controls remain visible. |
+| `enableTextureFilters` | `boolean` | `true` | Enables the PBR texture sharpness/contrast/saturation panel for textured models. Disable to render without texture adjustments. |
 | `showThemeToggle` | `boolean` | `true` | Shows the Light/Dark UI theme toggle button in the top-right toolbar. |
 | `showTelemetry` | `boolean` | `true` | Shows the Telemetry button and mesh statistics/measurements drawer. |
 | `showParadata` | `boolean` | `true` | Allows the Paradata button and dialog when a `paradata` object is supplied. |

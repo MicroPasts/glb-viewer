@@ -35,6 +35,10 @@ import ParadataDrawer from './components/ParadataDrawer';
 import ScaleBarOverlay from './components/ScaleBarOverlay';
 import AnimationTimeline from './components/AnimationTimeline';
 import AnnotationOverlay from './components/AnnotationOverlay';
+import PlaylistFilmstrip from './components/PlaylistFilmstrip';
+import ViewerControls from './components/ViewerControls';
+import TextureFilters from './components/TextureFilters';
+import { DEFAULT_TEXTURE_FILTERS, createTextureFilterUniforms, installTextureFilters } from './utils/textureFilters';
 
 export default function ModelViewer({
     modelUrl,
@@ -49,6 +53,9 @@ export default function ModelViewer({
     sanityRangeMm = DEFAULT_SANITY_RANGE_MM,
     initialBackground = '#090d16',
     initialTheme = 'dark',
+    playlist = [],
+    showFilmstrip = false,
+    onSelectModel = null,
 
     // Optional UI & Tool Feature Flags
     showHeader = true,
@@ -59,6 +66,8 @@ export default function ModelViewer({
     showThemeToggle = true,
     showTelemetry = true,
     showParadata = true,
+    showControlsToggle = true,
+    enableTextureFilters = true,
     paradata = null,
     enableMeasure = true,
     enableCalibrate = true,
@@ -100,6 +109,7 @@ export default function ModelViewer({
     const activeCameraRef = useRef(null);
     const rendererRef = useRef(null);
     const controlsRef = useRef(null);
+    const loadModelRef = useRef(null);
 
     // Scene Groups & Helpers
     const modelGroupRef = useRef(new THREE.Group());
@@ -148,6 +158,18 @@ export default function ModelViewer({
     // Theme, Shading, Camera & Environment States
     const [theme, setTheme] = useState(initialTheme);
     const [shadingMode, setShadingMode] = useState('pbr');
+    const [controlsHidden, setControlsHidden] = useState(false);
+    const controlsVisible = !showControlsToggle || !controlsHidden;
+    const [textureFilters, setTextureFilters] = useState(() => ({ ...DEFAULT_TEXTURE_FILTERS }));
+    const [hasTexture, setHasTexture] = useState(false);
+    const textureFilterUniforms = useMemo(createTextureFilterUniforms, []);
+
+    useEffect(() => {
+        const values = enableTextureFilters ? textureFilters : DEFAULT_TEXTURE_FILTERS;
+        textureFilterUniforms.gmvSharpness.value = values.sharpness;
+        textureFilterUniforms.gmvContrast.value = values.contrast;
+        textureFilterUniforms.gmvSaturation.value = values.saturation;
+    }, [textureFilters, enableTextureFilters, textureFilterUniforms]);
     const [projectionMode, setProjectionMode] = useState('perspective');
     const [wireframe, setWireframe] = useState(false);
     const [autoRotate, setAutoRotate] = useState(false);
@@ -237,6 +259,7 @@ export default function ModelViewer({
 
     // Diagnostics & Loading
     const [loading, setLoading] = useState(true);
+    const [hasLoadedModel, setHasLoadedModel] = useState(false);
     const [loadProgress, setLoadProgress] = useState(0);
     const [error, setError] = useState(null);
     const [stats, setStats] = useState({
@@ -249,6 +272,22 @@ export default function ModelViewer({
     animPlayingRef.current = animPlaying;
     animSpeedRef.current = animSpeed;
     scaleFactorRef.current = isUnscaled ? null : customScaleFactor;
+
+    const disposeCurrentModel = useCallback(() => {
+        if (mixerRef.current) {
+            mixerRef.current.stopAllAction();
+            mixerRef.current.uncacheRoot(mixerRef.current.getRoot());
+            mixerRef.current = null;
+        }
+        activeActionRef.current = null;
+        modelGroupRef.current.traverse((child) => {
+            const material = originalMaterials.current.get(child.uuid);
+            if (material) child.material = material;
+        });
+        disposeObjectTree(modelGroupRef.current);
+        modelGroupRef.current.clear();
+        originalMaterials.current.clear();
+    }, []);
 
     const handleToggleTheme = useCallback(() => {
         setTheme((prev) => {
@@ -516,7 +555,7 @@ export default function ModelViewer({
         const size = box.getSize(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z);
         const fov = (perspCameraRef.current?.fov || 45) * (Math.PI / 180);
-        const dist = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 1.45;
+        const dist = Math.abs(maxDim / 2 / Math.tan(fov / 2)) * 1.65;
 
         const framedCenter = center.clone();
         framedCenter.y -= maxDim * 0.04;
@@ -547,7 +586,7 @@ export default function ModelViewer({
 
         if (orthoCameraRef.current && container) {
             const aspect = (container.clientWidth || 800) / (container.clientHeight || 600);
-            const halfH = maxDim * 0.8;
+            const halfH = maxDim * 0.9;
             orthoCameraRef.current.left = -halfH * aspect;
             orthoCameraRef.current.right = halfH * aspect;
             orthoCameraRef.current.top = halfH;
@@ -922,8 +961,8 @@ export default function ModelViewer({
     // Keyboard Shortcuts
     useViewerHotkeys({
         viewportRef: mountRef,
-        enableMeasure,
-        enableCalibrate,
+        enableMeasure: enableMeasure && controlsVisible && !loading && !error,
+        enableCalibrate: enableCalibrate && controlsVisible && !loading && !error,
         pendingPoint,
         setPendingPoint,
         measureMode,
@@ -941,7 +980,7 @@ export default function ModelViewer({
         nudgeCamera,
     });
 
-    // Three.js Scene Setup & Model Loader
+    // Keep the renderer, cameras, and controls alive across model changes.
     useEffect(() => {
         const container = mountRef.current;
         const rootWrapper = wrapperRef.current || container;
@@ -1021,216 +1060,224 @@ export default function ModelViewer({
             gizmoRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         }
 
-        let isCancelled = false;
-        setLoading(true);
-        setLoadProgress(0);
-        setError(null);
-        clearMeasurements();
-        setCalibPoints([]);
-        setCalibrationMode(false);
-        setAnnotationMode(false);
-        setDraftAnchor(null);
-        setAnimations([]);
+        loadModelRef.current = (url) => {
+            let isCancelled = false;
+            setLoading(true);
+            setLoadProgress(0);
+            setError(null);
+            clearMeasurements();
+            setCalibPoints([]);
+            setCalibrationMode(false);
+            setAnnotationMode(false);
+            setDraftAnchor(null);
 
-        // Configure GLTFLoader with Draco + KTX2 support
-        const dracoLoader = new DRACOLoader();
-        dracoLoader.setDecoderPath(configRef.current.dracoDecoderPath);
+            // Configure GLTFLoader with Draco + KTX2 support
+            const dracoLoader = new DRACOLoader();
+            dracoLoader.setDecoderPath(configRef.current.dracoDecoderPath);
 
-        const ktx2Loader = new KTX2Loader();
-        ktx2Loader.setTranscoderPath(configRef.current.ktx2TranscoderPath);
-        ktx2Loader.detectSupport(renderer);
+            const ktx2Loader = new KTX2Loader();
+            ktx2Loader.setTranscoderPath(configRef.current.ktx2TranscoderPath);
+            ktx2Loader.detectSupport(renderer);
 
-        const loader = new GLTFLoader();
-        loader.setDRACOLoader(dracoLoader);
-        loader.setKTX2Loader(ktx2Loader);
+            const loader = new GLTFLoader();
+            loader.setDRACOLoader(dracoLoader);
+            loader.setKTX2Loader(ktx2Loader);
 
-        loader.load(
-            modelUrl,
-            (gltf) => {
-                if (isCancelled) {
-                    disposeObjectTree(gltf.scene);
-                    return;
-                }
-
-                if (mixerRef.current) {
-                    mixerRef.current.stopAllAction();
-                    mixerRef.current = null;
-                }
-
-                disposeObjectTree(modelGroupRef.current);
-                modelGroupRef.current.clear();
-                originalMaterials.current.clear();
-
-                let triCount = 0;
-                let vertCount = 0;
-                let meshCount = 0;
-
-                gltf.scene.traverse((child) => {
-                    if (child.isMesh) {
-                        meshCount++;
-                        triCount += child.geometry.index
-                            ? child.geometry.index.count / 3
-                            : child.geometry.attributes.position.count / 3;
-                        vertCount += child.geometry.attributes.position.count;
-
-                        if (child.geometry && typeof child.geometry.computeBoundsTree === 'function') {
-                            child.geometry.computeBoundsTree();
-                        }
-
-                        if (child.material) {
-                            const mats = Array.isArray(child.material) ? child.material : [child.material];
-                            mats.forEach((m) => {
-                                m.clippingPlanes = [clipPlaneRef.current];
-                                m.clipShadows = false;
-                                m.side = THREE.DoubleSide;
-                            });
-                        }
-                        originalMaterials.current.set(child.uuid, child.material);
+            loader.load(
+                url,
+                (gltf) => {
+                    if (isCancelled) {
+                        disposeObjectTree(gltf.scene);
+                        return;
                     }
-                });
 
-                modelGroupRef.current.add(gltf.scene);
+                    disposeCurrentModel();
 
-                // Setup embedded glTF animations if present
-                animClipsRef.current = gltf.animations || [];
-                setAnimations(animClipsRef.current);
+                    let triCount = 0;
+                    let vertCount = 0;
+                    let meshCount = 0;
+                    let textured = false;
+                    const filteredMaterials = new Set();
 
-                if (animClipsRef.current.length > 0) {
-                    const mixer = new THREE.AnimationMixer(gltf.scene);
-                    mixerRef.current = mixer;
-                    const firstAction = mixer.clipAction(animClipsRef.current[0]);
-                    firstAction.play();
-                    activeActionRef.current = firstAction;
-                    setActiveClipIndex(0);
-                    setAnimDuration(animClipsRef.current[0].duration);
-                    setAnimTime(0);
-                    setAnimPlaying(true);
-                } else {
-                    activeActionRef.current = null;
-                    setAnimPlaying(false);
-                }
+                    gltf.scene.traverse((child) => {
+                        if (child.isMesh) {
+                            meshCount++;
+                            triCount += child.geometry.index
+                                ? child.geometry.index.count / 3
+                                : child.geometry.attributes.position.count / 3;
+                            vertCount += child.geometry.attributes.position.count;
 
-                const box = new THREE.Box3().setFromObject(gltf.scene);
-                modelBoundsRef.current.copy(box);
-                const size = box.getSize(new THREE.Vector3());
-                const center = box.getCenter(new THREE.Vector3());
-                const maxRawDim = Math.max(size.x, size.y, size.z);
+                            if (child.geometry && typeof child.geometry.computeBoundsTree === 'function') {
+                                child.geometry.computeBoundsTree();
+                            }
 
-                const meshStats = {
-                    triangles: Math.round(triCount),
-                    vertices: Math.round(vertCount),
-                    meshes: meshCount,
-                    rawSize: size,
-                };
-                setStats(meshStats);
+                            if (child.material) {
+                                const mats = Array.isArray(child.material) ? child.material : [child.material];
+                                mats.forEach((m) => {
+                                    if (!filteredMaterials.has(m)) {
+                                        textured = installTextureFilters(m, textureFilterUniforms) || textured;
+                                        filteredMaterials.add(m);
+                                    }
+                                    m.clippingPlanes = [clipPlaneRef.current];
+                                    m.clipShadows = false;
+                                    m.side = THREE.DoubleSide;
+                                });
+                            }
+                            originalMaterials.current.set(child.uuid, child.material);
+                        }
+                    });
 
-                const {
-                    knownMaxDimensionMm: knownMm,
-                    defaultUnitScale: unitScale,
-                    sanityRangeMm: sanity,
-                    enableDeepLink: deepLink,
-                    onLoad: handleOnLoad,
-                } = configRef.current;
+                    modelGroupRef.current.add(gltf.scene);
+                    setHasTexture(textured);
 
-                if (knownMm && maxRawDim > 0) {
-                    setCustomScaleFactor(knownMm / maxRawDim);
-                    setIsUnscaled(false);
-                    setScaleSource('catalog');
-                } else if (unitScale && maxRawDim > 0) {
-                    const impliedMm = maxRawDim * unitScale;
-                    const [minSanity, maxSanity] = sanity;
-                    if (impliedMm >= minSanity && impliedMm <= maxSanity) {
-                        setCustomScaleFactor(unitScale);
+                    // Setup embedded glTF animations if present
+                    animClipsRef.current = gltf.animations || [];
+                    setAnimations(animClipsRef.current);
+
+                    if (animClipsRef.current.length > 0) {
+                        const mixer = new THREE.AnimationMixer(gltf.scene);
+                        mixerRef.current = mixer;
+                        const firstAction = mixer.clipAction(animClipsRef.current[0]);
+                        firstAction.play();
+                        activeActionRef.current = firstAction;
+                        setActiveClipIndex(0);
+                        setAnimDuration(animClipsRef.current[0].duration);
+                        setAnimTime(0);
+                        setAnimPlaying(true);
+                    } else {
+                        activeActionRef.current = null;
+                        setAnimPlaying(false);
+                    }
+
+                    const box = new THREE.Box3().setFromObject(gltf.scene);
+                    modelBoundsRef.current.copy(box);
+                    const size = box.getSize(new THREE.Vector3());
+                    const center = box.getCenter(new THREE.Vector3());
+                    const maxRawDim = Math.max(size.x, size.y, size.z);
+
+                    const meshStats = {
+                        triangles: Math.round(triCount),
+                        vertices: Math.round(vertCount),
+                        meshes: meshCount,
+                        rawSize: size,
+                    };
+                    setStats(meshStats);
+
+                    const {
+                        knownMaxDimensionMm: knownMm,
+                        defaultUnitScale: unitScale,
+                        sanityRangeMm: sanity,
+                        enableDeepLink: deepLink,
+                        onLoad: handleOnLoad,
+                    } = configRef.current;
+
+                    if (knownMm && maxRawDim > 0) {
+                        setCustomScaleFactor(knownMm / maxRawDim);
                         setIsUnscaled(false);
-                        setScaleSource('default');
+                        setScaleSource('catalog');
+                    } else if (unitScale && maxRawDim > 0) {
+                        const impliedMm = maxRawDim * unitScale;
+                        const [minSanity, maxSanity] = sanity;
+                        if (impliedMm >= minSanity && impliedMm <= maxSanity) {
+                            setCustomScaleFactor(unitScale);
+                            setIsUnscaled(false);
+                            setScaleSource('default');
+                        } else {
+                            setCustomScaleFactor(null);
+                            setIsUnscaled(true);
+                            setScaleSource('unscaled');
+                        }
                     } else {
                         setCustomScaleFactor(null);
                         setIsUnscaled(true);
                         setScaleSource('unscaled');
                     }
-                } else {
-                    setCustomScaleFactor(null);
-                    setIsUnscaled(true);
-                    setScaleSource('unscaled');
-                }
 
-                [gridHelperRef, boxHelperRef, clipHelperRef].forEach((ref) => {
-                    if (ref.current) {
-                        ref.current.geometry.dispose();
-                        ref.current.material.dispose();
-                        scene.remove(ref.current);
-                    }
-                });
+                    [gridHelperRef, boxHelperRef, clipHelperRef].forEach((ref) => {
+                        if (ref.current) {
+                            ref.current.geometry.dispose();
+                            ref.current.material.dispose();
+                            scene.remove(ref.current);
+                        }
+                    });
 
-                const gridSize = Math.pow(10, Math.ceil(Math.log10(Math.max(maxRawDim * 2, 0.001))));
-                const grid = new THREE.GridHelper(gridSize, 20, 0xf59e0b, 0x334155);
-                grid.position.set(center.x, box.min.y, center.z);
-                grid.visible = false;
-                scene.add(grid);
-                gridHelperRef.current = grid;
+                    const gridSize = Math.pow(10, Math.ceil(Math.log10(Math.max(maxRawDim * 2, 0.001))));
+                    const grid = new THREE.GridHelper(gridSize, 20, 0xf59e0b, 0x334155);
+                    grid.position.set(center.x, box.min.y, center.z);
+                    grid.visible = false;
+                    scene.add(grid);
+                    gridHelperRef.current = grid;
 
-                const bbox = new THREE.BoxHelper(gltf.scene, 0xf59e0b);
-                bbox.visible = false;
-                scene.add(bbox);
-                boxHelperRef.current = bbox;
+                    const bbox = new THREE.BoxHelper(gltf.scene, 0xf59e0b);
+                    bbox.visible = false;
+                    scene.add(bbox);
+                    boxHelperRef.current = bbox;
 
-                const planeGeo = new THREE.PlaneGeometry(maxRawDim * 1.3, maxRawDim * 1.3);
-                const planeMat = new THREE.MeshBasicMaterial({
-                    color: 0x38bdf8,
-                    transparent: true,
-                    opacity: 0.14,
-                    side: THREE.DoubleSide,
-                    depthWrite: false,
-                });
-                const planeMesh = new THREE.Mesh(planeGeo, planeMat);
-                planeMesh.visible = false;
-                scene.add(planeMesh);
-                clipHelperRef.current = planeMesh;
+                    const planeGeo = new THREE.PlaneGeometry(maxRawDim * 1.3, maxRawDim * 1.3);
+                    const planeMat = new THREE.MeshBasicMaterial({
+                        color: 0x38bdf8,
+                        transparent: true,
+                        opacity: 0.14,
+                        side: THREE.DoubleSide,
+                        depthWrite: false,
+                    });
+                    const planeMesh = new THREE.Mesh(planeGeo, planeMat);
+                    planeMesh.visible = false;
+                    scene.add(planeMesh);
+                    clipHelperRef.current = planeMesh;
 
-                setLoading(false);
-                if (typeof handleOnLoad === 'function') handleOnLoad(meshStats);
+                    setLoading(false);
+                    setHasLoadedModel(true);
+                    if (typeof handleOnLoad === 'function') handleOnLoad(meshStats);
 
-                if (deepLink) {
-                    const hashMatch = window.location.hash.match(/view=([A-Za-z0-9+/=]+)/);
-                    if (hashMatch) {
-                        try {
-                            const decoded = JSON.parse(decodeURIComponent(atob(hashMatch[1])));
-                            if (decoded.p && decoded.t) {
-                                perspCamera.position.fromArray(decoded.p);
-                                controls.target.fromArray(decoded.t);
-                                controls.update();
-                                if (decoded.shade) setShadingMode(decoded.shade);
-                                if (decoded.scale) {
-                                    setCustomScaleFactor(decoded.scale);
-                                    setIsUnscaled(false);
-                                    setScaleSource('shared');
+                    if (deepLink) {
+                        const hashMatch = window.location.hash.match(/view=([A-Za-z0-9+/=]+)/);
+                        if (hashMatch) {
+                            try {
+                                const decoded = JSON.parse(decodeURIComponent(atob(hashMatch[1])));
+                                if (decoded.p && decoded.t) {
+                                    perspCamera.position.fromArray(decoded.p);
+                                    controls.target.fromArray(decoded.t);
+                                    controls.update();
+                                    if (decoded.shade) setShadingMode(decoded.shade);
+                                    if (decoded.scale) {
+                                        setCustomScaleFactor(decoded.scale);
+                                        setIsUnscaled(false);
+                                        setScaleSource('shared');
+                                    }
+                                    if (decoded.proj === 'orthographic') switchProjection('orthographic');
+                                    return;
                                 }
-                                if (decoded.proj === 'orthographic') switchProjection('orthographic');
-                                return;
+                            } catch {
+                                // Fall back to default iso view
                             }
-                        } catch {
-                            // Fall back to default iso view
                         }
                     }
-                }
 
-                setCameraView('iso');
-            },
-            (xhr) => {
-                if (isCancelled) return;
-                if (xhr.lengthComputable && xhr.total > 0) {
-                    const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
-                    setLoadProgress(pct);
+                    setCameraView('iso');
+                },
+                (xhr) => {
+                    if (isCancelled) return;
+                    if (xhr.lengthComputable && xhr.total > 0) {
+                        const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+                        setLoadProgress(pct);
+                    }
+                },
+                (err) => {
+                    if (isCancelled) return;
+                    console.error('Error loading 3D asset:', err);
+                    setError('Failed to fetch or parse GLB binary. Check file path, Draco/KTX2 decoders, or CORS headers.');
+                    setLoading(false);
+                    if (typeof configRef.current.onError === 'function') configRef.current.onError(err);
                 }
-            },
-            (err) => {
-                if (isCancelled) return;
-                console.error('Error loading 3D asset:', err);
-                setError('Failed to fetch or parse GLB binary. Check file path, Draco/KTX2 decoders, or CORS headers.');
-                setLoading(false);
-                if (typeof configRef.current.onError === 'function') configRef.current.onError(err);
-            }
-        );
+            );
+
+            return () => {
+                isCancelled = true;
+                dracoLoader.dispose();
+                ktx2Loader.dispose();
+            };
+        };
 
         const clock = new THREE.Clock();
         let animationFrameId;
@@ -1371,23 +1418,14 @@ export default function ModelViewer({
         resizeObserver.observe(rootWrapper);
 
         return () => {
-            isCancelled = true;
+            loadModelRef.current = null;
             cancelAnimationFrame(animationFrameId);
             cancelAnimationFrame(rafSyncId);
             resizeObserver.disconnect();
             controls.dispose();
-            dracoLoader.dispose();
-            ktx2Loader.dispose();
             envRT.dispose();
 
-            if (mixerRef.current) {
-                mixerRef.current.stopAllAction();
-                mixerRef.current = null;
-            }
-
-            disposeObjectTree(modelGroupRef.current);
-            modelGroupRef.current.clear();
-            originalMaterials.current.clear();
+            disposeCurrentModel();
 
             clearThreeGroup(measureGroupRef.current);
             clearThreeGroup(calibGroupRef.current);
@@ -1407,7 +1445,9 @@ export default function ModelViewer({
             renderer.forceContextLoss();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [modelUrl, setCameraView, switchProjection, clearMeasurements]);
+    }, [setCameraView, switchProjection, clearMeasurements, disposeCurrentModel]);
+
+    useEffect(() => loadModelRef.current?.(modelUrl), [modelUrl]);
 
     // Update Cross-Section Clipping Plane
     useEffect(() => {
@@ -1449,7 +1489,7 @@ export default function ModelViewer({
                 helper.rotation.set(0, 0, 0);
             }
         }
-    }, [clipEnabled, clipAxis, clipPercent]);
+    }, [clipEnabled, clipAxis, clipPercent, loading]);
 
     // Handle Shading Mode & Wireframe Updates
     useEffect(() => {
@@ -1483,7 +1523,7 @@ export default function ModelViewer({
                 child.material = shared.sculpt;
             }
         });
-    }, [shadingMode, wireframe]);
+    }, [shadingMode, wireframe, loading]);
 
     useEffect(() => {
         if (controlsRef.current) controlsRef.current.autoRotate = autoRotate;
@@ -1515,11 +1555,11 @@ export default function ModelViewer({
 
     useEffect(() => {
         if (gridHelperRef.current) gridHelperRef.current.visible = showGrid;
-    }, [showGrid]);
+    }, [showGrid, loading]);
 
     useEffect(() => {
         if (boxHelperRef.current) boxHelperRef.current.visible = showBBox;
-    }, [showBBox]);
+    }, [showBBox, loading]);
 
     const formattedDims = `${formatDistWithState(stats.rawSize.x, true)} × ${formatDistWithState(
         stats.rawSize.y,
@@ -1537,13 +1577,14 @@ export default function ModelViewer({
             <div
                 ref={mountRef}
                 role="application"
+                aria-busy={loading}
                 tabIndex={0}
                 aria-label="Interactive 3D model viewport. Use arrow keys to orbit, Shift plus arrows to pan, plus or minus to zoom, and double-click to focus on a surface."
                 onPointerDown={handleCanvasPointerDown}
-                onPointerUp={handleCanvasPointerUp}
+                onPointerUp={controlsVisible && !loading && !error ? handleCanvasPointerUp : undefined}
                 onDoubleClick={handleCanvasDoubleClick}
                 className={`w-full h-full focus:outline-hidden ${
-                    measureMode || calibrationMode || annotationMode
+                    controlsVisible && !loading && !error && (measureMode || calibrationMode || annotationMode)
                         ? 'cursor-crosshair'
                         : 'cursor-grab active:cursor-grabbing'
                 }`}
@@ -1555,7 +1596,9 @@ export default function ModelViewer({
                     role="status"
                     aria-live="polite"
                     aria-busy="true"
-                    className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-slate-100/90 dark:bg-slate-950/90 backdrop-blur-sm"
+                    className={hasLoadedModel
+                        ? 'gmv-model-load-status'
+                        : 'absolute inset-0 z-40 flex flex-col items-center justify-center bg-slate-100/90 dark:bg-slate-950/90 backdrop-blur-sm'}
                 >
                     <div
                         role="progressbar"
@@ -1586,7 +1629,9 @@ export default function ModelViewer({
             {error && (
                 <div
                     role="alert"
-                    className="absolute inset-0 z-40 flex items-center justify-center bg-slate-100/95 dark:bg-slate-950/95 p-6"
+                    className={hasLoadedModel
+                        ? 'gmv-model-load-status'
+                        : 'absolute inset-0 z-40 flex items-center justify-center bg-slate-100/95 dark:bg-slate-950/95 p-6'}
                 >
                     <div className="max-w-md bg-red-50 border-red-300 dark:bg-red-950/40 dark:border-red-500/40 border rounded-2xl p-5 text-center">
                         <p className="text-sm font-semibold text-red-700 dark:text-red-300 mb-1">3D Asset Load Error</p>
@@ -1595,6 +1640,8 @@ export default function ModelViewer({
                 </div>
             )}
 
+            <ViewerControls visible={controlsVisible} showToggle={showControlsToggle}
+                onToggle={() => setControlsHidden((hidden) => !hidden)}>
             {/* Projected 2D Measurement Badges */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
                 {measurements.map(
@@ -1614,7 +1661,7 @@ export default function ModelViewer({
             </div>
 
             {/* Top HUD Stack (Title Card + Action Toolbar, Active Tool Banners, Toast) */}
-            <div className="pointer-events-none absolute inset-x-0 top-3 z-20 px-3 sm:px-4 flex flex-col gap-2">
+            <div className={`pointer-events-none absolute inset-x-0 top-3 z-20 px-3 sm:px-4 flex flex-col gap-2 ${showControlsToggle ? 'gmv-top-with-toggle' : ''}`}>
                 <TopBar
                     title={title}
                     subtitle={subtitle}
@@ -1821,6 +1868,9 @@ export default function ModelViewer({
                 )}
 
                 {/* Row 3: Main Bottom Toolbar */}
+                {showBottomToolbar && enableTextureFilters && hasTexture && shadingMode === 'pbr' && (
+                    <TextureFilters filters={textureFilters} onChange={setTextureFilters} />
+                )}
                 {showBottomToolbar && (
                     <BottomToolbar
                         shadingMode={shadingMode}
@@ -1848,11 +1898,15 @@ export default function ModelViewer({
                         setBgColor={setBgColor}
                     />
                 )}
+                {showFilmstrip && playlist.length > 0 && onSelectModel && (
+                    <PlaylistFilmstrip playlist={playlist} modelUrl={modelUrl} onSelectModel={onSelectModel}
+                        dracoDecoderPath={dracoDecoderPath} ktx2TranscoderPath={ktx2TranscoderPath} />
+                )}
             </div>
 
             {showTelemetry && (
                 <TelemetryDrawer
-                    isOpen={inspectOpen}
+                    isOpen={controlsVisible && inspectOpen}
                     onClose={() => setInspectOpen(false)}
                     formattedDims={formattedDims}
                     isUnscaled={isUnscaled}
@@ -1869,8 +1923,9 @@ export default function ModelViewer({
             {/* Custom App-Specific HUD Overlays */}
             {children}
             {showParadata && paradata && (
-                <ParadataDrawer isOpen={paradataOpen} onClose={() => setParadataOpenFor(null)} paradata={paradata} />
+                <ParadataDrawer isOpen={controlsVisible && paradataOpen} onClose={() => setParadataOpenFor(null)} paradata={paradata} />
             )}
+            </ViewerControls>
         </div>
     );
 }
