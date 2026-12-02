@@ -17,7 +17,7 @@ test('Tailwind generates scoped viewer utilities and dark mode styles', async ()
     assert.ok(rules.some((rule) => rule.selector.includes('.gmv-root .dark\\:bg-slate-950')
         && rule.selector.includes('.gmv-root.dark')));
     assert.ok(rules.some((rule) => rule.selector === '.gmv-root .font-sans'
-        && rule.toString().includes('Plus Jakarta Sans')));
+        && rule.toString().includes('Inter')));
     assert.ok(rules.some((rule) => rule.selector.includes('.gmv-root .focus\\:outline-hidden')));
     assert.ok(!rules.some((rule) => rule.selector === '.absolute' || rule.selector.includes(':root')));
 });

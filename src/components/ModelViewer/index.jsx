@@ -1810,7 +1810,7 @@ export default function ModelViewer({
             )}
 
             {/* Bottom HUD Stack (Gizmo + Scale Bar + Slice Bar, Animation Timeline, Main Toolbar) */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 px-3 sm:px-4 flex flex-col gap-2">
+            <div className="gmv-bottom-hud pointer-events-none absolute inset-x-0 bottom-3 z-20 px-3 sm:px-4 flex flex-col gap-2">
                 {/* Row 1: Orientation Gizmo, Physical Scale Bar & Cross-Section Slice Slider */}
                 <div className="flex flex-wrap items-end justify-between gap-2 px-1">
                     <div className="flex items-end gap-3">

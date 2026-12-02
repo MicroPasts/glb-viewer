@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { getModelThumbnail } from '../utils/modelThumbnails';
 
 function PlaylistThumbnail({ modelUrl, dracoDecoderPath, ktx2TranscoderPath }) {
@@ -31,25 +31,34 @@ function PlaylistThumbnail({ modelUrl, dracoDecoderPath, ktx2TranscoderPath }) {
 export default function PlaylistFilmstrip({
     playlist, modelUrl, onSelectModel, dracoDecoderPath, ktx2TranscoderPath,
 }) {
+    const [expanded, setExpanded] = useState(true);
+    const playlistId = useId();
     return (
-        <nav aria-label="Model playlist" className="gmv-filmstrip pointer-events-auto">
-            {playlist.map((model) => {
-                const label = model.label || model.title || model.modelUrl.split('/').pop();
-                return (
-                    <div className="gmv-filmstrip-item" key={model.modelUrl}>
-                        <button type="button" className="gmv-filmstrip-select"
-                            aria-label={label} aria-pressed={model.modelUrl === modelUrl}
-                            onClick={() => onSelectModel(model)}>
-                            <span className="gmv-filmstrip-image" aria-hidden="true" />
-                            <span className="gmv-filmstrip-label">{label}</span>
-                        </button>
-                        <div className="gmv-filmstrip-preview">
-                            <PlaylistThumbnail modelUrl={model.modelUrl}
-                                dracoDecoderPath={dracoDecoderPath} ktx2TranscoderPath={ktx2TranscoderPath} />
+        <div className="gmv-filmstrip-container pointer-events-auto">
+            <nav id={playlistId} aria-label="Model playlist" className="gmv-filmstrip" hidden={!expanded}>
+                {playlist.map((model) => {
+                    const label = model.label || model.title || model.modelUrl.split('/').pop();
+                    return (
+                        <div className="gmv-filmstrip-item" key={model.modelUrl}>
+                            <button type="button" className="gmv-filmstrip-select"
+                                aria-label={label} aria-pressed={model.modelUrl === modelUrl}
+                                onClick={() => onSelectModel(model)}>
+                                <span className="gmv-filmstrip-image" aria-hidden="true" />
+                                <span className="gmv-filmstrip-label">{label}</span>
+                            </button>
+                            <div className="gmv-filmstrip-preview">
+                                <PlaylistThumbnail modelUrl={model.modelUrl}
+                                    dracoDecoderPath={dracoDecoderPath} ktx2TranscoderPath={ktx2TranscoderPath} />
+                            </div>
                         </div>
-                    </div>
-                );
-            })}
-        </nav>
+                    );
+                })}
+            </nav>
+            <button type="button" className="gmv-filmstrip-toggle"
+                aria-expanded={expanded} aria-controls={playlistId}
+                onClick={() => setExpanded((value) => !value)}>
+                {expanded ? 'Hide playlist' : 'Show playlist'}
+            </button>
+        </div>
     );
 }

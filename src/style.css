@@ -1,5 +1,5 @@
 /* src/style.css */
-@import url('https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700|jetbrains-mono:400,500,600,700&display=swap');
+@import url('https://fonts.bunny.net/css?family=inter:400,500,600,700|jetbrains-mono:400,500,600,700&display=swap');
 
 @import "tailwindcss/theme.css" theme(inline);
 @import "tailwindcss/utilities.css";
@@ -11,7 +11,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
@@ -42,26 +42,62 @@
     cursor: pointer;
 }
 
+.gmv-root .gmv-filmstrip-container {
+    display: flex;
+    align-items: center;
+    align-self: center;
+    gap: 6px;
+    max-width: 100%;
+}
+
 .gmv-root .gmv-filmstrip {
     display: flex;
-    gap: 8px;
-    max-width: 100%;
+    gap: 4px;
+    min-width: 0;
     overflow-x: auto;
     padding: 4px;
-    align-self: center;
-    border-radius: 12px;
+    border: 1px solid #d6dde5;
+    border-radius: 6px;
     background: rgb(255 255 255 / 90%);
     color: #1e293b;
 }
 
+.gmv-root .gmv-filmstrip[hidden] {
+    display: none;
+}
+
+.gmv-root .gmv-filmstrip-toggle {
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: rgb(255 255 255 / 95%);
+    color: #334155;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.gmv-root.dark .gmv-filmstrip-toggle {
+    border-color: #334155;
+    background: rgb(15 23 42 / 95%);
+    color: #e2e8f0;
+}
+
+.gmv-root .gmv-filmstrip-toggle:focus-visible {
+    outline: 2px solid #f59e0b;
+    outline-offset: 2px;
+}
+
 .gmv-root.dark .gmv-filmstrip {
-    background: rgb(15 23 42 / 90%);
+    background: rgb(15 23 42 / 92%);
+    border-color: #334155;
     color: #e2e8f0;
 }
 
 .gmv-root .gmv-filmstrip-item {
     position: relative;
-    width: 120px;
+    width: 104px;
     flex-shrink: 0;
 }
 
@@ -69,8 +105,8 @@
     display: block;
     width: 100%;
     padding: 3px;
-    border: 2px solid transparent;
-    border-radius: 8px;
+    border: 1px solid transparent;
+    border-radius: 3px;
     text-align: left;
 }
 
@@ -85,7 +121,7 @@
 
 .gmv-root .gmv-filmstrip-image {
     display: block;
-    height: 72px;
+    height: 62px;
 }
 
 .gmv-root .gmv-filmstrip-label {
@@ -93,16 +129,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11px;
-    padding: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 5px 3px 3px;
 }
 
 .gmv-root .gmv-filmstrip-preview {
     position: absolute;
-    top: 5px;
-    left: 5px;
-    right: 5px;
-    height: 72px;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    height: 62px;
     pointer-events: none;
 }
 
@@ -110,7 +147,7 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
-    border-radius: 4px;
+    border-radius: 2px;
 }
 
 .gmv-root .gmv-thumbnail-message {
@@ -144,7 +181,7 @@
     width: max-content;
     max-width: calc(100% - 24px);
     padding: 12px;
-    border-radius: 12px;
+    border-radius: 6px;
     background: rgb(241 245 249 / 90%);
     pointer-events: none;
 }
@@ -158,27 +195,30 @@
     top: 12px;
     right: 12px;
     z-index: 50;
-    padding: 8px 10px;
+    min-height: 34px;
+    padding: 6px 10px;
     border: 1px solid #cbd5e1;
-    border-radius: 12px;
+    border-radius: 5px;
     background: rgb(255 255 255 / 90%);
     color: #334155;
-    font-size: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
 .gmv-root .gmv-top-with-toggle {
-    padding-right: 128px;
+    padding-right: 122px;
 }
 
 .gmv-root .gmv-texture-filters {
     align-self: center;
-    width: 100%;
-    max-width: 420px;
+    width: max-content;
+    max-width: min(320px, 100%);
     border: 1px solid #cbd5e1;
-    border-radius: 12px;
+    border-radius: 5px;
     background: rgb(255 255 255 / 95%);
     color: #334155;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .gmv-root.dark .gmv-controls-toggle,
@@ -195,12 +235,32 @@
 }
 
 .gmv-root .gmv-texture-filters summary {
-    padding: 8px 12px;
+    padding: 7px 10px;
     cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
 .gmv-root .gmv-texture-filter-settings {
-    padding: 0 12px 12px;
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    width: min(320px, calc(100% - 24px));
+    max-height: 30vh;
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: rgb(255 255 255 / 95%);
+    color: #334155;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.gmv-root.dark .gmv-texture-filter-settings {
+    border-color: #334155;
+    background: rgb(15 23 42 / 95%);
+    color: #e2e8f0;
 }
 
 .gmv-root .gmv-texture-filter-settings p {
@@ -232,4 +292,135 @@
 
 .gmv-root .gmv-texture-filter-settings button {
     text-decoration: underline;
+}
+
+.gmv-root .gmv-top-actions {
+    gap: 0;
+    padding: 2px;
+    border: 1px solid #d6dde5;
+    border-radius: 5px;
+    background: rgb(255 255 255 / 94%);
+}
+
+.gmv-root.dark .gmv-top-actions {
+    border-color: #334155;
+    background: rgb(15 23 42 / 94%);
+}
+
+.gmv-root .gmv-top-actions > button,
+.gmv-root .gmv-top-actions > div > button {
+    min-height: 30px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.gmv-root .gmv-top-actions > button:not([aria-pressed="true"]):hover,
+.gmv-root .gmv-top-actions > div > button:hover {
+    background: #e2e8f0;
+}
+
+.gmv-root.dark .gmv-top-actions > button:not([aria-pressed="true"]):hover,
+.gmv-root.dark .gmv-top-actions > div > button:hover {
+    background: #334155;
+}
+
+.gmv-root .gmv-top-actions > button[aria-pressed="true"] {
+    background: #f59e0b;
+    color: #0f172a;
+}
+
+.gmv-root .gmv-top-actions :focus-visible,
+.gmv-root .gmv-bottom-toolbar :focus-visible {
+    outline: 2px solid #f59e0b;
+    outline-offset: -2px;
+}
+
+.gmv-root .gmv-bottom-toolbar {
+    width: fit-content;
+    max-width: 100%;
+    justify-content: center;
+    gap: 4px 12px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+    font-size: 11px;
+}
+
+.gmv-root .gmv-bottom-toolbar .gmv-toolbar-group {
+    gap: 1px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.gmv-root .gmv-bottom-toolbar .gmv-toolbar-group > button {
+    min-height: 30px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 3px;
+    font-weight: 500;
+}
+
+.gmv-root .gmv-bottom-toolbar .gmv-toolbar-options > button[aria-pressed="false"] {
+    background: transparent;
+}
+
+.gmv-root .gmv-bottom-toolbar .gmv-toolbar-options > button[aria-pressed="false"]:hover {
+    background: #e2e8f0;
+}
+
+.gmv-root.dark .gmv-bottom-toolbar .gmv-toolbar-options > button[aria-pressed="false"]:hover {
+    background: #334155;
+}
+
+.gmv-root .gmv-bottom-toolbar .gmv-toolbar-lighting {
+    gap: 10px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.gmv-root .gmv-bottom-toolbar [aria-label="Background color"] {
+    gap: 0;
+}
+
+.gmv-root .gmv-bottom-toolbar [aria-label="Background color"] button {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+    background-clip: content-box;
+}
+
+.gmv-root .gmv-bottom-toolbar [aria-label="Custom background color"] {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+}
+
+@media (max-width: 639px) {
+    .gmv-root .gmv-top-with-toggle {
+        padding-right: 12px;
+    }
+
+    .gmv-root .gmv-top-with-toggle header {
+        max-width: calc(100% - 110px);
+    }
+}
+
+@media (max-height: 600px) {
+    .gmv-root .gmv-texture-filter-settings {
+        top: max(0px, calc(100% - 100vh + 12px));
+        right: 12px;
+        bottom: auto;
+        left: auto;
+        transform: none;
+    }
 }

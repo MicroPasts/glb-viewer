@@ -135,6 +135,7 @@ In PBR mode, expand **Texture filters** above the bottom toolbar to adjust:
 
 **Reset texture filters** restores the unfiltered appearance. Use the existing **Exp** control for
 brightness/exposure. Filters are display aids, not recovered surface detail or calibrated color.
+The filter panel opens above the viewer controls without moving the scale bar.
 They affect only textured PBR materials, not Relief, Clay, Normals, Vertex shading, or the background.
 Settings are retained across model switches within a viewer and are included in PNG/video captures,
 but do not modify original downloads, geometry exports, playlist thumbnails, or share links.
@@ -173,6 +174,8 @@ function PlaylistViewer() {
 ```
 
 Entries require a unique `modelUrl` and optionally accept `label` (filmstrip text), `title`, and `id`.
+Use **Hide playlist** / **Show playlist** to collapse or restore the filmstrip without changing
+the selected model or regenerating previews.
 The callback receives the original playlist entry. Thumbnails are generated sequentially in a separate
 small WebGL renderer using the configured Draco/KTX2 decoders, without moving the main camera.
 PNG previews are cached by absolute model URL and decoder paths in `localStorage` across visits,

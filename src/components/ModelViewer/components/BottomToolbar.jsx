@@ -41,7 +41,7 @@ export default function BottomToolbar({
     setBgColor,
 }) {
     const pillWellClass =
-        'flex items-center gap-1 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 p-1 rounded-xl border';
+        'gmv-toolbar-group flex items-center gap-1 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 p-1 rounded-xl border';
 
     const overlayBtnClass = (isActive, activeStyles = 'bg-amber-500/20 text-amber-800 border-amber-500/50 dark:text-amber-300 dark:border-amber-500/40') =>
         `px-2 py-1.5 rounded-lg font-medium border transition ${
@@ -53,7 +53,7 @@ export default function BottomToolbar({
     return (
         <nav
             aria-label="Viewport rendering and camera controls"
-            className="pointer-events-auto max-w-6xl w-full mx-auto bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-300 dark:border-slate-800/80 backdrop-blur-xl border rounded-xl p-1.5 shadow-2xl flex flex-wrap items-center justify-between gap-2 text-xs"
+            className="gmv-bottom-toolbar pointer-events-auto max-w-6xl w-full mx-auto bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-300 dark:border-slate-800/80 backdrop-blur-xl border rounded-xl p-1.5 shadow-2xl flex flex-wrap items-center justify-between gap-2 text-xs"
         >
             {/* Shading Modes */}
             <div role="group" aria-label="Shading mode" className={pillWellClass}>
@@ -75,7 +75,7 @@ export default function BottomToolbar({
             </div>
 
             {/* Viewport Overlays */}
-            <div role="group" aria-label="Viewport overlays" className="flex items-center gap-1">
+            <div role="group" aria-label="Viewport overlays" className="gmv-toolbar-group gmv-toolbar-options flex items-center gap-1">
                 <button
                     type="button"
                     aria-pressed={wireframe}
@@ -161,7 +161,7 @@ export default function BottomToolbar({
             </div>
 
             {/* Lighting & Background */}
-            <div className="flex items-center gap-2.5 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 px-2.5 py-1.5 rounded-xl border">
+            <div className="gmv-toolbar-lighting flex items-center gap-2.5 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 px-2.5 py-1.5 rounded-xl border">
                 <label className="flex items-center gap-1" title="Raking Light Angle">
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Light</span>
                     <input

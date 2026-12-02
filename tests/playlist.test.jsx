@@ -65,6 +65,32 @@ it('generates selectable previews and highlights the controlled active model', a
     expect(mocks.load).toHaveBeenCalledTimes(2);
 });
 
+it('collapses and restores the playlist without regenerating previews or changing selection', async () => {
+    mocks.load.mockImplementation(async () => loadedModel());
+    const playlist = [{ modelUrl: '/collapse-a.glb', title: 'First' }, { modelUrl: '/collapse-b.glb', title: 'Second' }];
+    const onSelectModel = vi.fn();
+    const { rerender } = render(<PlaylistFilmstrip playlist={playlist}
+        modelUrl={playlist[0].modelUrl} onSelectModel={onSelectModel} />);
+    await waitFor(() => expect(screen.getAllByAltText('')).toHaveLength(2));
+    const user = userEvent.setup();
+    const nav = screen.getByRole('navigation', { name: 'Model playlist' });
+    const preview = screen.getAllByAltText('')[0];
+    await user.click(screen.getByRole('button', { name: 'Hide playlist' }));
+    const toggle = screen.getByRole('button', { name: 'Show playlist' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.getAttribute('aria-controls')).toBe(nav.id);
+    expect(document.activeElement).toBe(toggle);
+    expect(screen.queryByRole('navigation', { name: 'Model playlist' })).toBeNull();
+    rerender(<PlaylistFilmstrip playlist={playlist} modelUrl={playlist[1].modelUrl} onSelectModel={onSelectModel} />);
+    expect(screen.getByRole('button', { name: 'Show playlist' })).toBe(toggle);
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('navigation', { name: 'Model playlist' })).toBe(nav);
+    expect(screen.getAllByAltText('')[0]).toBe(preview);
+    expect(screen.getByRole('button', { name: 'Second' }).getAttribute('aria-pressed')).toBe('true');
+    expect(mocks.load).toHaveBeenCalledTimes(2);
+    expect(onSelectModel).not.toHaveBeenCalled();
+});
+
 it('deduplicates requests, serializes rendering, and persists previews across module reloads', async () => {
     let finish;
     mocks.load.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }))

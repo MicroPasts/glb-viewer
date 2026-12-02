@@ -73,7 +73,7 @@ export default function TopBar({
         <div className="flex flex-wrap items-start justify-between gap-2 w-full">
             {/* Top Left Bar: Back Link, Model Title & Scale Status */}
             {showHeader && (
-                <header className="pointer-events-auto flex items-center gap-3 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/85 dark:text-slate-100 dark:border-slate-800/80 backdrop-blur-md border rounded-xl px-3.5 py-2 shadow-2xl max-w-full sm:max-w-md lg:max-w-lg">
+                <header className="pointer-events-auto flex items-center gap-3 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/85 dark:text-slate-100 dark:border-slate-800/80 backdrop-blur-md border rounded-md px-3 py-2 shadow-lg max-w-full sm:max-w-md lg:max-w-lg">
                     {backUrl && (
                         <a
                             href={backUrl}
@@ -87,7 +87,7 @@ export default function TopBar({
                         </a>
                     )}
                     <div className="min-w-0">
-                        <h1 className="text-sm font-semibold tracking-wide text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
+                        <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
                             <span className="truncate">{title}</span>
                             {badge && (
                                 <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 border dark:border-amber-500/20 shrink-0">
@@ -128,7 +128,7 @@ export default function TopBar({
                 <div
                     role="group"
                     aria-label="Model tools and export actions"
-                    className="pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end ml-auto"
+                    className="gmv-top-actions pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end ml-auto"
                 >
                     {enableCalibrate && (
                         <button
