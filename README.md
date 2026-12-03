@@ -124,18 +124,29 @@ On narrow or short screens, enabled model actions become an icon rail on the lef
 measurement, annotation, sharing, export, paradata, telemetry, theme, and fullscreen controls remain
 one tap away. Rendering settings are grouped into appearance, overlay, camera, lighting, and optional
 texture drawers opened from a second rail; only the selected group occupies space beside the model.
-The XYZ orientation gimbal remains visible. The **Hide all** button hides every control independently
-of the open drawer, and **Show all** restores the prior drawer state. On larger screens, the header and
-toolbars remain in their normal positions.
+The playlist is also available from this rail and starts collapsed in compact mode. When opened, its
+filmstrip appears in the bottom control area without mounting a second standalone toggle.
 
-The **Hide all** button in the upper-right hides the header, toolbars, playlist, scale,
+The XYZ orientation gimbal, zebra photoscale, and reference-object comparison control remain visible.
+When measurement, calibration, annotation, or cross-section slicing is active, its controls appear in
+a bottom status stack so the prompt, units, calibration form, or slice slider do not cover the model
+title or action rail. Short-lived notifications such as **Copied to clipboard** appear in the screen
+centre.
+
+The **Hide all** button hides every control independently
+of the open drawer, and **Show all** restores the prior drawer state. On larger screens, the header and
+toolbars remain in their normal positions, with **Hide all / Show all** placed below the upper-right
+action toolbar so it does not cover those actions.
+
+The **Hide all** button hides the header, toolbars, playlist, scale,
 annotation UI, dialogs, and custom `children` overlays. **Show all** restores the UI without
 resetting settings or discarding annotation drafts. Orbit, pan, zoom, and animation continue to work;
 measurement/calibration/annotation point placement is paused while controls are hidden.
 Loading and error messages remain visible. Set `showControlsToggle={false}` to omit the button
 and keep controls visible. Showing controls still respects individual feature flags.
 
-In PBR mode, expand **Texture filters** above the bottom toolbar to adjust:
+In PBR mode, expand **Texture filters** above the desktop bottom toolbar, or open **Texture** from the
+compact rail, to adjust:
 
 - **Sharpness** (`0–2`, default `0`): emphasizes neighboring base-color texels.
 - **Contrast** (`0.5–1.5`, default `1`): adjusts contrast around linear-light middle gray.
@@ -729,7 +740,8 @@ Renders nothing when `animations` is empty. The host owns the animation mixer an
 
 ### `BottomToolbar`
 
-All props are required. The host applies the requested changes to its renderer and camera.
+The rendering-state props are required. The host applies the requested changes to its renderer and
+camera. Texture and playlist props support the compact drawers and are optional.
 
 | Props | Type | Description |
 | --- | --- | --- |
@@ -741,6 +753,8 @@ All props are required. The host applies the requested changes to its renderer a
 | `envIntensity`, `setEnvIntensity` | `number`, React setter | Environment reflection intensity (`0–2.5`). |
 | `exposure`, `setExposure` | `number`, React setter | Tone-mapping exposure (`0.2–3`). |
 | `bgColor`, `setBgColor` | `string`, React setter | Background color as a hex color string. |
+| `textureFilters` | `ReactNode` | Optional texture-filter UI; when supplied, adds the compact **Texture** drawer. |
+| `showPlaylist`, `playlistExpanded`, `onTogglePlaylist` | `boolean`, `boolean`, `() => void` | Adds the compact playlist icon and controls whether its filmstrip is expanded. |
 
 ### `TopBar`
 
