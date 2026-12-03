@@ -1325,6 +1325,9 @@ export default function ModelViewer({
             if (gizmoRenderer) {
                 axesHelper.quaternion.copy(activeCam.quaternion).invert();
                 gizmoRenderer.render(gizmoScene, gizmoCam);
+                if (!gizmoCanvasRef.current?.dataset.rendered) {
+                    gizmoCanvasRef.current.dataset.rendered = 'true';
+                }
             }
 
             const w = rootWrapper.clientWidth;
@@ -1761,7 +1764,18 @@ export default function ModelViewer({
                 <div className="gmv-bottom-summary flex flex-wrap items-end justify-between gap-2 px-1">
                     <div className="flex items-end gap-3">
                         <div aria-hidden="true" className="gmv-gizmo flex flex-col items-center shrink-0">
-                            <canvas ref={gizmoCanvasRef} width={64} height={64} className="w-14 h-14 sm:w-16 sm:h-16 opacity-85" />
+                            <div className="gmv-gizmo-viewport">
+                                <canvas ref={gizmoCanvasRef} width={64} height={64} className="w-14 h-14 sm:w-16 sm:h-16 opacity-85" />
+                                <svg className="gmv-gizmo-fallback" viewBox="0 0 64 64" fill="none">
+                                    <path d="M32 34V10" stroke="#7dd3fc" strokeWidth="3" />
+                                    <path d="m32 34 20 11" stroke="#f87171" strokeWidth="3" />
+                                    <path d="M32 34 12 45" stroke="#86efac" strokeWidth="3" />
+                                    <circle cx="32" cy="34" r="3" fill="#cbd5e1" />
+                                    <text x="28" y="9" fill="#7dd3fc">Y</text>
+                                    <text x="53" y="51" fill="#f87171">X</text>
+                                    <text x="4" y="53" fill="#86efac">Z</text>
+                                </svg>
+                            </div>
                             <span className="text-[9px] font-mono tracking-widest text-slate-600 dark:text-slate-500 -mt-1">X Y Z</span>
                         </div>
                         {showScaleBar && (

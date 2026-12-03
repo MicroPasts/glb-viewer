@@ -16,6 +16,30 @@
     -moz-osx-font-smoothing: grayscale;
 }
 
+.gmv-root .gmv-gizmo-viewport {
+    position: relative;
+    width: 64px;
+    height: 64px;
+}
+
+.gmv-root .gmv-gizmo-fallback {
+    position: absolute;
+    inset: 0;
+    width: 64px;
+    height: 64px;
+    font: 700 10px 'JetBrains Mono', monospace;
+    pointer-events: none;
+}
+
+.gmv-root .gmv-gizmo canvas {
+    position: relative;
+    z-index: 1;
+}
+
+.gmv-root .gmv-gizmo canvas:not([data-rendered="true"]) {
+    visibility: hidden;
+}
+
 .gmv-root [role="application"] > canvas {
     display: block;
     width: 100% !important;
@@ -367,6 +391,7 @@
     border-radius: 6px;
     box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
     font-size: 11px;
+    backdrop-filter: blur(24px);
 }
 
 .gmv-root .gmv-compact-tool-rail {
@@ -583,6 +608,12 @@
         height: 56px;
     }
 
+    .gmv-root .gmv-gizmo-viewport,
+    .gmv-root .gmv-gizmo-fallback {
+        width: 56px;
+        height: 56px;
+    }
+
     .gmv-root .gmv-gizmo {
         padding: 3px 3px 2px;
         border: 1px solid #334155;
@@ -614,7 +645,6 @@
         background: transparent;
         box-shadow: none;
         backdrop-filter: none;
-        -webkit-backdrop-filter: none;
         pointer-events: none;
     }
 
