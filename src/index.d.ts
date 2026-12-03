@@ -19,6 +19,28 @@ export type Vector3Tuple = [number, number, number];
 export type ProjectionMode = 'perspective' | 'orthographic';
 export type StateSetter<T> = React.Dispatch<React.SetStateAction<T>>;
 
+export interface ViewerTheme {
+    accent?: string;
+    accentContrast?: string;
+    focus?: string;
+    surface?: string;
+    surfaceSubtle?: string;
+    surfaceStrong?: string;
+    text?: string;
+    textMuted?: string;
+    border?: string;
+    danger?: string;
+    success?: string;
+}
+
+export interface ViewerLogo {
+    src: string;
+    alt?: string;
+    href?: string;
+    width?: React.CSSProperties['width'];
+    height?: React.CSSProperties['height'];
+}
+
 export interface ParadataField {
     label: string;
     value: string | number | boolean;
@@ -137,6 +159,7 @@ export interface ModelViewerProps {
     title?: string;
     subtitle?: string;
     badge?: string;
+    logo?: ViewerLogo | null;
     fileName?: string;
     fileSize?: string | null;
     backUrl?: string | null;
@@ -145,6 +168,9 @@ export interface ModelViewerProps {
     sanityRangeMm?: [number, number];
     initialBackground?: string;
     initialTheme?: 'light' | 'dark';
+    className?: string;
+    style?: React.CSSProperties;
+    theme?: ViewerTheme;
 
     // Optional Component & Tool Toggles
     showHeader?: boolean;
@@ -190,6 +216,7 @@ export interface TopBarProps {
     title: string;
     subtitle?: string;
     badge?: string;
+    logo?: ViewerLogo | null;
     backUrl?: string | null;
     isUnscaled: boolean;
     scaleSource: string;

@@ -14,6 +14,7 @@ import { projectedPinsChanged } from '../src/components/ModelViewer/utils/projec
 import ViewerControls from '../src/components/ModelViewer/components/ViewerControls';
 import BottomToolbar from '../src/components/ModelViewer/components/BottomToolbar';
 import TextureFilters from '../src/components/ModelViewer/components/TextureFilters';
+import { attributesToViewerProps } from '../src/web-component.js';
 import { DEFAULT_TEXTURE_FILTERS, createTextureFilterUniforms, installTextureFilters } from '../src/components/ModelViewer/utils/textureFilters';
 import { MeshStandardMaterial, Texture } from 'three';
 
@@ -37,6 +38,24 @@ function ControlsHarness() {
         <input aria-label="Unsaved annotation" defaultValue="Keep this draft" />
     </ViewerControls>;
 }
+
+it('maps web-component attributes to viewer props', () => {
+    const element = document.createElement('div');
+    element.setAttribute('model-url', '/models/example.glb');
+    element.setAttribute('known-max-dimension-mm', '240');
+    element.setAttribute('show-scale-bar', 'false');
+    element.setAttribute('show-filmstrip', '');
+    element.setAttribute('logo-src', '/brand.svg');
+    element.setAttribute('logo-alt', 'Museum');
+    element.setAttribute('logo-href', '/');
+    expect(attributesToViewerProps(element)).toEqual({
+        modelUrl: '/models/example.glb',
+        knownMaxDimensionMm: 240,
+        showScaleBar: false,
+        showFilmstrip: true,
+        logo: { src: '/brand.svg', alt: 'Museum', href: '/' },
+    });
+});
 
 it('hides the entire HUD but retains a keyboard-accessible restore button and existing state', async () => {
     render(<ControlsHarness />);
@@ -268,6 +287,18 @@ function ExportHarness() {
         showThemeToggle={false} enableFullscreen={false} enableExport downloadMenuOpen={open}
         setDownloadMenuOpen={setOpen} loading={false} error={null} exporting={false} recordingVideo={false} />;
 }
+
+it('renders an accessible linked brand logo in the title card', () => {
+    render(<TopBar title="Object" showHeader
+        logo={{ src: '/brand.svg', alt: 'Museum', href: '/collection', width: 96, height: 32 }}
+        enableCalibrate={false} enableMeasure={false} enableAnnotationCreate={false}
+        enableDeepLink={false} enableExport={false} showTelemetry={false}
+        showThemeToggle={false} enableFullscreen={false} />);
+    const logoLink = screen.getByRole('link', { name: 'Museum' });
+    expect(logoLink.getAttribute('href')).toBe('/collection');
+    expect(screen.getByAltText('Museum').getAttribute('width')).toBeNull();
+    expect(screen.getByAltText('Museum').style.width).toBe('96px');
+});
 
 it('uses ordinary buttons for export and returns focus on Escape', async () => {
     render(<ExportHarness />);

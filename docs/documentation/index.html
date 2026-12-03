@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GLB Model Viewer documentation — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html" aria-current="page">Overview</a>
+<a href="./getting-started.html">Getting Started</a>
+<a href="./examples.html">Examples</a>
+<a href="./configuration.html">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html">Theming</a>
+<a href="./shadow-dom.html">Shadow Dom</a>
+<a href="./components.html">Components</a>
+<a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <main><h1>GLB Model Viewer documentation</h1>
+<p>The viewer can be embedded as a React component or as a framework-independent <code>&lt;glb-model-viewer&gt;</code> Shadow DOM custom element.</p>
+<h2>Guides</h2>
+<ul>
+<li><a href="./getting-started.html">Getting started</a></li>
+<li><a href="./examples.html">Examples</a></li>
+<li><a href="./configuration.html">Configuration reference</a></li>
+<li><a href="./data-shapes.html">Data shapes</a></li>
+<li><a href="./theming.html">Themes and custom CSS</a></li>
+<li><a href="./shadow-dom.html">Shadow DOM web component</a></li>
+<li><a href="./components.html">Components and helpers</a></li>
+<li><a href="./troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<h2>Examples</h2>
+<ul>
+<li><a href="../configuration.html">Configuration playground</a></li>
+<li><a href="../examples/react.jsx">React page</a></li>
+<li><a href="../shadow-dom.html">Full-controls Shadow DOM page</a></li>
+<li><a href="../shadow-dom-minimal.html">Few-controls Shadow DOM page</a></li>
+</ul>
+<p>The viewer requires an explicit parent height. React 18 or 19, React DOM and Three.js 0.163 or later are peer dependencies.</p></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

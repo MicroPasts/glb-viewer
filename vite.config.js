@@ -32,6 +32,14 @@ export default defineConfig(({ command, mode }) => {
                 target: browserTarget,
                 outDir: resolve(import.meta.dirname, 'docs'),
                 emptyOutDir: true,
+                rolldownOptions: {
+                    input: {
+                        index: resolve(import.meta.dirname, 'demo/index.html'),
+                        'examples/configuration': resolve(import.meta.dirname, 'demo/configuration.html'),
+                        'examples/shadow-dom': resolve(import.meta.dirname, 'demo/shadow-dom.html'),
+                        'examples/shadow-dom-minimal': resolve(import.meta.dirname, 'demo/shadow-dom-minimal.html'),
+                    },
+                },
             },
         };
     }
@@ -42,14 +50,18 @@ export default defineConfig(({ command, mode }) => {
         build: {
             target: browserTarget,
             lib: {
-                entry: resolve(import.meta.dirname, 'src/index.js'),
-                fileName: () => 'glb-model-viewer.js',
+                entry: {
+                    'glb-model-viewer': resolve(import.meta.dirname, 'src/index.js'),
+                    'web-component': resolve(import.meta.dirname, 'src/web-component.js'),
+                },
+                fileName: (_, entryName) => `${entryName}.js`,
                 formats: ['es'],
             },
             rolldownOptions: {
                 external: [
                     'react',
                     'react-dom',
+                    'react-dom/client',
                     'react/jsx-runtime',
                     'three',
                     /^three\/examples\/jsm\/.*/,

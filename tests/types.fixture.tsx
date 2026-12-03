@@ -30,6 +30,9 @@ const paradata: Paradata = {
 };
 <ModelViewer modelUrl="model.glb" paradata={paradata} showParadata />;
 <ModelViewer modelUrl="model.glb" showControlsToggle enableTextureFilters />;
+<ModelViewer modelUrl="model.glb" className="museum-viewer"
+    style={{ width: '100%' }} theme={{ accent: '#0ea5e9', text: '#ecfeff' }}
+    logo={{ src: '/brand.svg', alt: 'Museum', href: '/', width: 96, height: 32 }} />;
 <ModelViewer modelUrl="model.glb" playlist={[{ modelUrl: 'other.glb', title: 'Other', knownMaxDimensionMm: 520 }]}
     showFilmstrip onSelectModel={(model) => model.knownMaxDimensionMm} />;
 <ParadataDrawer isOpen paradata={paradata} onClose={() => {}} />;

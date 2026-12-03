@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Themes and custom CSS — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
+<a href="./getting-started.html">Getting Started</a>
+<a href="./examples.html">Examples</a>
+<a href="./configuration.html">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html" aria-current="page">Theming</a>
+<a href="./shadow-dom.html">Shadow Dom</a>
+<a href="./components.html">Components</a>
+<a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <main><h1>Themes and custom CSS</h1>
+<h2>React theme object</h2>
+<p>Semantic theme values are applied as CSS custom properties:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/artifact.glb&quot;
+  theme={{
+    accent: '#0ea5e9',
+    accentContrast: '#082f49',
+    focus: '#38bdf8',
+    surface: '#082f49',
+    surfaceStrong: '#164e63',
+    text: '#ecfeff',
+    textMuted: '#a5f3fc',
+    border: '#155e75',
+  }}
+/&gt;</code></pre></div>
+<p>Available tokens are <code>accent</code>, <code>accentContrast</code>, <code>focus</code>, <code>surface</code>, <code>surfaceSubtle</code>, <code>surfaceStrong</code>, <code>text</code>, <code>textMuted</code>, <code>border</code>, <code>danger</code>, and <code>success</code>.</p>
+<h2>CSS custom properties</h2>
+<p>The same values can be set by a host stylesheet:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-css">.museum-viewer {
+  --gmv-accent: #0ea5e9;
+  --gmv-accent-contrast: #082f49;
+  --gmv-surface: #082f49;
+  --gmv-text: #ecfeff;
+  --gmv-border: #155e75;
+}</code></pre></div>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer className=&quot;museum-viewer&quot; modelUrl=&quot;/models/artifact.glb&quot; /&gt;</code></pre></div>
+<p>For one-off rules, pass <code>style</code>, or target a custom class under <code>.gmv-root</code>.</p>
+<h2>Shadow DOM</h2>
+<p>Custom properties inherit through a shadow boundary. For rule-based styling, the web component exposes:</p>
+<ul>
+<li><code>::part(container)</code> for the React mount container.</li>
+<li><code>::part(viewer)</code> for the <code>.gmv-root</code> viewport.</li>
+<li><code>viewer.styles = '...'</code> for styles appended inside the shadow root.</li>
+</ul></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

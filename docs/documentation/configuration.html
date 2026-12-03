@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuration reference — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
+<a href="./getting-started.html">Getting Started</a>
+<a href="./examples.html">Examples</a>
+<a href="./configuration.html" aria-current="page">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html">Theming</a>
+<a href="./shadow-dom.html">Shadow Dom</a>
+<a href="./components.html">Components</a>
+<a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <main><h1>Configuration reference</h1>
+<p><code>ModelViewer</code> accepts the public <code>ModelViewerProps</code> contract exported from the package. The only required prop is <code>modelUrl</code>.</p>
+<h2>Complete viewer props</h2>
+<h3>Model, presentation, and scale</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+<tbody><tr><td><code>modelUrl</code></td><td><code>string</code></td><td>Required</td><td>URL/path of the GLB or glTF asset.</td></tr><tr><td><code>title</code></td><td><code>string</code></td><td><code>&quot;3D Model&quot;</code></td><td>Header title.</td></tr><tr><td><code>subtitle</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>Secondary description.</td></tr><tr><td><code>badge</code></td><td><code>string</code></td><td><code>&quot;GLB&quot;</code></td><td>Format badge beside the title.</td></tr><tr><td><code>logo</code></td><td><code>ViewerLogo | null</code></td><td><code>null</code></td><td>Brand image in the title card; supports <code>src</code>, <code>alt</code>, <code>href</code>, <code>width</code>, and <code>height</code>.</td></tr><tr><td><code>fileName</code></td><td><code>string</code></td><td><code>&quot;model&quot;</code></td><td>Base name for exported files.</td></tr><tr><td><code>fileSize</code></td><td><code>string | null</code></td><td><code>null</code></td><td>Human-readable source size shown in Telemetry.</td></tr><tr><td><code>backUrl</code></td><td><code>string | null</code></td><td><code>null</code></td><td>Adds a back-navigation button.</td></tr><tr><td><code>knownMaxDimensionMm</code></td><td><code>number | null</code></td><td><code>null</code></td><td>Longest real-world dimension in millimetres; takes precedence for scale.</td></tr><tr><td><code>defaultUnitScale</code></td><td><code>number | null</code></td><td><code>1000</code></td><td>Converts raw model units to millimetres; glTF metres use <code>1000</code>.</td></tr><tr><td><code>sanityRangeMm</code></td><td><code>[number, number]</code></td><td><code>[0.5, 5000]</code></td><td>Range considered plausible for automatic unit scaling.</td></tr><tr><td><code>initialBackground</code></td><td><code>string</code></td><td><code>&quot;#090d16&quot;</code></td><td>Initial WebGL background colour.</td></tr><tr><td><code>initialTheme</code></td><td><code>&quot;light&quot; | &quot;dark&quot;</code></td><td><code>&quot;dark&quot;</code></td><td>Initial HUD theme.</td></tr><tr><td><code>className</code></td><td><code>string</code></td><td><code>&quot;&quot;</code></td><td>Additional classes on the root <code>.gmv-root</code>.</td></tr><tr><td><code>style</code></td><td><code>React.CSSProperties</code></td><td><code>undefined</code></td><td>Inline root styles, including CSS custom properties.</td></tr><tr><td><code>theme</code></td><td><code>ViewerTheme</code></td><td><code>undefined</code></td><td>Semantic colour-token overrides; see <a href="./theming.html">Themes</a>.</td></tr><tr><td><code>children</code></td><td><code>React.ReactNode</code></td><td><code>null</code></td><td>Custom overlays rendered inside the viewer root.</td></tr></tbody></table></div>
+<p>Copyable baseline:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;div style={{ width: '100%', height: 650 }}&gt;
+  &lt;ModelViewer
+    modelUrl=&quot;/models/object.glb&quot;
+    title=&quot;Bronze object&quot;
+    subtitle=&quot;Late Roman • Copper alloy&quot;
+    badge=&quot;GLB&quot;
+    logo={{ src: '/brand.svg', alt: 'Museum', href: '/', width: 96, height: 32 }}
+    fileName=&quot;bronze-object&quot;
+    fileSize=&quot;84.2 MB&quot;
+    backUrl=&quot;/collection/objects/123&quot;
+    knownMaxDimensionMm={318}
+    defaultUnitScale={1000}
+    sanityRangeMm={[0.5, 5000]}
+    initialBackground=&quot;#111827&quot;
+    initialTheme=&quot;dark&quot;
+    className=&quot;museum-viewer&quot;
+    style={{ borderRadius: 8 }}
+    theme={{ accent: '#38bdf8', accentContrast: '#082f49' }}
+  &gt;
+    &lt;div style={{ position: 'absolute', left: 16, bottom: 16 }}&gt;
+      Collection 123
+    &lt;/div&gt;
+  &lt;/ModelViewer&gt;
+&lt;/div&gt;</code></pre></div>
+<h3>Features and controls</h3>
+<p>Every flag below accepts a boolean. Most default to <code>true</code>; the exceptions are the playlist and annotation mutation controls.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Prop</th><th>Default</th><th>Controls</th></tr></thead>
+<tbody><tr><td><code>showHeader</code></td><td><code>true</code></td><td>Title, badge and scale-status card.</td></tr><tr><td><code>showBottomToolbar</code></td><td><code>true</code></td><td>Shading, overlays, camera and lighting.</td></tr><tr><td><code>showScaleBar</code></td><td><code>true</code></td><td>Zebra photoscale and reference comparison.</td></tr><tr><td><code>showReferenceObjects</code></td><td><code>true</code></td><td>AA cell, ball, can and A4-sheet comparison.</td></tr><tr><td><code>showAnimationTimeline</code></td><td><code>true</code></td><td>Timeline when the asset has clips.</td></tr><tr><td><code>showThemeToggle</code></td><td><code>true</code></td><td>Light/dark action.</td></tr><tr><td><code>showTelemetry</code></td><td><code>true</code></td><td>Statistics and recorded measurements drawer.</td></tr><tr><td><code>showParadata</code></td><td><code>true</code></td><td>Paradata action when a record is supplied.</td></tr><tr><td><code>showControlsToggle</code></td><td><code>true</code></td><td>Hide all / Show all action.</td></tr><tr><td><code>enableTextureFilters</code></td><td><code>true</code></td><td>PBR sharpness, contrast and saturation.</td></tr><tr><td><code>enableMeasure</code></td><td><code>true</code></td><td>Surface point-to-point measurement.</td></tr><tr><td><code>enableCalibrate</code></td><td><code>true</code></td><td>Interactive two-point calibration.</td></tr><tr><td><code>enableExport</code></td><td><code>true</code></td><td>GLB, OBJ, STL, PNG and WebM export actions.</td></tr><tr><td><code>enableFullscreen</code></td><td><code>true</code></td><td>Fullscreen action.</td></tr><tr><td><code>enableDeepLink</code></td><td><code>true</code></td><td>View and annotation URL-hash restoration.</td></tr><tr><td><code>showFilmstrip</code></td><td><code>false</code></td><td>Playlist thumbnail strip.</td></tr><tr><td><code>showAnnotations</code></td><td><code>true</code></td><td>Spatial pins and cards.</td></tr><tr><td><code>showAnnotationTour</code></td><td><code>true</code></td><td>Guided annotation stepper.</td></tr><tr><td><code>enableAnnotationCreate</code></td><td><code>false</code></td><td>Pin placement and save form.</td></tr><tr><td><code>enableAnnotationEdit</code></td><td><code>false</code></td><td>Annotation editing.</td></tr><tr><td><code>enableAnnotationDelete</code></td><td><code>false</code></td><td>Annotation deletion.</td></tr></tbody></table></div>
+<p>Minimal inspection embed:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/object.glb&quot;
+  knownMaxDimensionMm={318}
+  showHeader={false}
+  showBottomToolbar={false}
+  showScaleBar={false}
+  showReferenceObjects={false}
+  showAnimationTimeline={false}
+  showThemeToggle={false}
+  showTelemetry={false}
+  showParadata={false}
+  enableTextureFilters={false}
+  enableMeasure={false}
+  enableCalibrate={false}
+  enableExport={false}
+  enableFullscreen={false}
+  enableDeepLink={false}
+  showControlsToggle={false}
+/&gt;</code></pre></div>
+<p>Feature flags hide or disable UI. For editable annotations, <code>onCreateAnnotation</code>, <code>onUpdateAnnotation</code>, and <code>onDeleteAnnotation</code> still need to persist the changes.</p>
+<h3>Playlist</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+<tbody><tr><td><code>playlist</code></td><td><code>PlaylistModel[]</code></td><td><code>[]</code></td><td>Selectable model metadata.</td></tr><tr><td><code>showFilmstrip</code></td><td><code>boolean</code></td><td><code>false</code></td><td>Shows thumbnail selection.</td></tr><tr><td><code>onSelectModel</code></td><td><code>(model) =&gt; void</code></td><td><code>null</code></td><td>Called with the original entry.</td></tr></tbody></table></div>
+<p><code>PlaylistModel</code> can carry <code>modelUrl</code>, <code>id</code>, <code>label</code>, <code>title</code>, <code>subtitle</code>, <code>badge</code>, <code>fileName</code>, <code>fileSize</code>, <code>knownMaxDimensionMm</code>, <code>defaultUnitScale</code>, <code>sanityRangeMm</code>, <code>annotations</code>, <code>defaultAnnotations</code>, and <code>paradata</code>.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">const models = [
+  { id: 'sphinx', label: 'Sphinx', modelUrl: '/models/sphinx.glb', knownMaxDimensionMm: 520 },
+  { id: 'scarab', label: 'Scarab', modelUrl: '/models/scarab.glb', knownMaxDimensionMm: 1535 },
+];
+
+function PlaylistExample() {
+  const [selected, setSelected] = React.useState(models[0]);
+  return (
+    &lt;ModelViewer
+      {...selected}
+      playlist={models}
+      showFilmstrip
+      onSelectModel={setSelected}
+    /&gt;
+  );
+}</code></pre></div>
+<p>Thumbnails are generated once, cached in browser storage, and retained across filmstrip collapse or model switches.</p>
+<h3>Annotations</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+<tbody><tr><td><code>annotations</code></td><td><code>AnnotationInput[]</code></td><td><code>undefined</code></td><td>Controlled native or W3C annotation list.</td></tr><tr><td><code>defaultAnnotations</code></td><td><code>AnnotationInput[]</code></td><td><code>[]</code></td><td>Uncontrolled initial list.</td></tr><tr><td><code>selectedAnnotationId</code></td><td><code>string | null</code></td><td><code>undefined</code></td><td>Controlled selected pin ID.</td></tr><tr><td><code>onSelectAnnotation</code></td><td><code>(annotation | null) =&gt; void</code></td><td><code>null</code></td><td>Selection callback.</td></tr><tr><td><code>onCreateAnnotation</code></td><td>mutation callback</td><td><code>null</code></td><td>Persists a new annotation.</td></tr><tr><td><code>onUpdateAnnotation</code></td><td>mutation callback</td><td><code>null</code></td><td>Persists an edited annotation.</td></tr><tr><td><code>onDeleteAnnotation</code></td><td><code>(id) =&gt; void | Promise&lt;void&gt;</code></td><td><code>null</code></td><td>Deletes a persisted annotation.</td></tr><tr><td><code>renderAnnotationBody</code></td><td><code>(annotation) =&gt; ReactNode</code></td><td><code>null</code></td><td>Custom detail-card body.</td></tr></tbody></table></div>
+<p>Controlled example:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">const [annotations, setAnnotations] = React.useState(initialAnnotations);
+const [selectedId, setSelectedId] = React.useState(null);
+
+&lt;ModelViewer
+  modelUrl=&quot;/models/object.glb&quot;
+  annotations={annotations}
+  selectedAnnotationId={selectedId}
+  enableAnnotationCreate
+  enableAnnotationEdit
+  enableAnnotationDelete
+  onSelectAnnotation={(annotation) =&gt; setSelectedId(annotation?.id ?? null)}
+  onCreateAnnotation={async (draft) =&gt; {
+    const saved = await api.createAnnotation(draft);
+    setAnnotations((items) =&gt; [...items, saved]);
+    return saved;
+  }}
+  onUpdateAnnotation={async (updated) =&gt; {
+    const saved = await api.updateAnnotation(updated);
+    setAnnotations((items) =&gt; items.map((item) =&gt; item.id === saved.id ? saved : item));
+    return saved;
+  }}
+  onDeleteAnnotation={async (id) =&gt; {
+    await api.deleteAnnotation(id);
+    setAnnotations((items) =&gt; items.filter((item) =&gt; item.id !== id));
+  }}
+/&gt;</code></pre></div>
+<p>Native input shape:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">{
+  id: 'rim-damage',
+  target: {
+    position: [12.4, 8.1, 3.2],
+    normal: [0, 1, 0],
+    meshName: 'Rim'
+  },
+  camera: {
+    position: [20, 15, 30],
+    target: [12, 8, 3],
+    projection: 'perspective'
+  },
+  body: {
+    title: 'Abrasion on rim',
+    summary: 'Visible around the upper edge.',
+    category: 'damage',
+    tags: ['abrasion'],
+    author: 'Curator',
+    createdAt: '2026-01-12T10:00:00Z'
+  },
+  style: { color: '#ef4444' }
+}</code></pre></div>
+<p>W3C/IIIF 3D inputs are normalized through <code>normalizeAnnotation</code> and <code>normalizeAnnotationList</code>; <code>toW3CWebAnnotations</code> performs the reverse export.</p>
+<h3>Metadata, loaders, and callbacks</h3>
+<div class="table-scroll"><table>
+<thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+<tbody><tr><td><code>paradata</code></td><td><code>Paradata | null</code></td><td><code>null</code></td><td>Metadata/processing record. Not fetched automatically.</td></tr><tr><td><code>dracoDecoderPath</code></td><td><code>string</code></td><td>gstatic 1.5.7 URL</td><td>Directory URL for Draco JS/WASM decoders.</td></tr><tr><td><code>ktx2TranscoderPath</code></td><td><code>string</code></td><td>gstatic Basis URL</td><td>Directory URL for KTX2 transcoder files.</td></tr><tr><td><code>onLoad</code></td><td><code>(stats) =&gt; void</code></td><td><code>null</code></td><td>Successful geometry load.</td></tr><tr><td><code>onError</code></td><td><code>(error) =&gt; void</code></td><td><code>null</code></td><td>Fetch or parsing failure.</td></tr><tr><td><code>onCalibrate</code></td><td><code>(result) =&gt; void</code></td><td><code>null</code></td><td>Manual two-point calibration result.</td></tr></tbody></table></div>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/compressed.glb&quot;
+  dracoDecoderPath=&quot;/decoders/draco/&quot;
+  ktx2TranscoderPath=&quot;/decoders/basis/&quot;
+  onLoad={({ triangles, vertices, meshes, rawSize }) =&gt; {
+    console.log({ triangles, vertices, meshes, rawSize });
+  }}
+  onError={(error) =&gt; reportError(error)}
+  onCalibrate={({ scaleFactor, targetMm }) =&gt; {
+    saveCalibration({ scaleFactor, targetMm });
+  }}
+/&gt;</code></pre></div>
+<p>See <a href="./data-shapes.html">Data shapes</a> for a complete paradata example and <a href="./components.html">Components and helpers</a> for the standalone HUD APIs.</p></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

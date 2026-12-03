@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting started — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
+<a href="./getting-started.html" aria-current="page">Getting Started</a>
+<a href="./examples.html">Examples</a>
+<a href="./configuration.html">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html">Theming</a>
+<a href="./shadow-dom.html">Shadow Dom</a>
+<a href="./components.html">Components</a>
+<a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <main><h1>Getting started</h1>
+<h2>Choose an integration</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Environment</th><th>Entry point</th><th>Styles</th></tr></thead>
+<tbody><tr><td>React/Vite/Next-compatible client component</td><td><code>@micropasts/glb-model-viewer</code></td><td>Import <code>@micropasts/glb-model-viewer/style.css</code></td></tr><tr><td>Static site or non-React host</td><td><code>@micropasts/glb-model-viewer/web-component</code></td><td>Embedded in the shadow root</td></tr></tbody></table></div>
+<h2>Install</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-bash">npm install @micropasts/glb-model-viewer react react-dom three</code></pre></div>
+<h2>React</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">import { ModelViewer } from '@micropasts/glb-model-viewer';
+import '@micropasts/glb-model-viewer/style.css';
+
+export function Artifact() {
+  return (
+    &lt;div style={{ height: 640, width: '100%' }}&gt;
+      &lt;ModelViewer
+        modelUrl=&quot;/models/artifact.glb&quot;
+        title=&quot;Bronze object&quot;
+        knownMaxDimensionMm={240}
+        initialTheme=&quot;dark&quot;
+      /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<p>Serve the model from the same origin or enable CORS for cross-origin assets. Draco and KTX2 decoder paths can be configured with <code>dracoDecoderPath</code> and <code>ktx2TranscoderPath</code>.</p>
+<h2>No framework</h2>
+<p>Import the Shadow DOM entry once, then use the custom element:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;script type=&quot;module&quot;&gt;
+  import '@micropasts/glb-model-viewer/web-component';
+&lt;/script&gt;
+
+&lt;glb-model-viewer
+  model-url=&quot;/models/artifact.glb&quot;
+  title=&quot;Bronze object&quot;
+  known-max-dimension-mm=&quot;240&quot;
+  initial-theme=&quot;dark&quot;
+  style=&quot;height:640px&quot;
+&gt;&lt;/glb-model-viewer&gt;</code></pre></div>
+<p>No external stylesheet is required for the web-component entry.</p>
+<h2>Parent sizing</h2>
+<p>The viewer fills its parent. Give that parent both a nonzero width and height:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-css">.viewer-host {
+  width: 100%;
+  height: min(75vh, 760px);
+}</code></pre></div>
+<h2>Asset and decoder URLs</h2>
+<p>Serve the app and model over HTTP(S). Models, external buffers, textures and decoder files on another origin need appropriate CORS headers. Paths configured with <code>dracoDecoderPath</code> and <code>ktx2TranscoderPath</code> are directory URLs and should end with <code>/</code>.</p>
+<h2>Production checklist</h2>
+<p>1. Confirm the model returns the expected binary or glTF JSON response. 2. Configure a physical dimension or accept unscaled display. 3. Self-host decoders when the deployment must work offline. 4. Test WebGL, memory and download size on the lowest-spec intended device. 5. Add <code>onError</code> during integration so failed assets are visible to your app.</p>
+<h2>Next steps</h2>
+<ul>
+<li>See <a href="./configuration.html">Configuration</a> for every <code>ModelViewer</code> prop.</li>
+<li>See <a href="./examples.html">Examples</a> for copyable integration patterns.</li>
+<li>See <a href="./data-shapes.html">Data shapes</a> for playlist, annotation and paradata JSON.</li>
+<li>See <a href="./shadow-dom.html">Shadow DOM</a> for attribute and event details.</li>
+</ul></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

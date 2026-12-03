@@ -1,0 +1,153 @@
+# Shadow DOM web component
+
+The web-component entry renders the normal React viewer inside an open shadow
+root and embeds its stylesheet. It is suitable for a CMS, static page, or
+non-React host.
+
+```html
+<script type="module">
+  import '@micropasts/glb-model-viewer/web-component';
+</script>
+
+<glb-model-viewer
+  model-url="/models/artifact.glb"
+  title="Artifact"
+  subtitle="Museum scan"
+  badge="GLB"
+  logo-src="/museum-logo.svg"
+  logo-alt="Museum collection"
+  logo-href="/"
+  known-max-dimension-mm="240"
+  initial-theme="dark"
+  show-scale-bar
+  enable-measure
+  style="display:block;width:100%;height:640px"
+></glb-model-viewer>
+```
+
+React, React DOM and Three.js remain peer dependencies when consumed from a
+package build.
+
+## All supported attributes
+
+String and numeric attributes:
+
+| Attribute | React prop |
+| --- | --- |
+| `model-url` | `modelUrl` |
+| `title`, `subtitle`, `badge` | Heading values |
+| `logo-src`, `logo-alt`, `logo-href` | `logo` image, alternative text and link |
+| `file-name`, `file-size` | `fileName`, `fileSize` |
+| `back-url` | `backUrl` |
+| `known-max-dimension-mm` | `knownMaxDimensionMm` |
+| `default-unit-scale` | `defaultUnitScale` |
+| `initial-background` | `initialBackground` |
+| `initial-theme` | `initialTheme` |
+| `draco-decoder-path` | `dracoDecoderPath` |
+| `ktx2-transcoder-path` | `ktx2TranscoderPath` |
+
+Boolean attributes:
+
+| Attributes | React props |
+| --- | --- |
+| `show-header`, `show-bottom-toolbar`, `show-scale-bar` | Display controls |
+| `show-reference-objects`, `show-animation-timeline` | Supplemental controls |
+| `show-theme-toggle`, `show-telemetry`, `show-paradata` | Header panels |
+| `show-controls-toggle`, `show-filmstrip` | Clean view and playlist |
+| `enable-texture-filters`, `enable-measure`, `enable-calibrate` | Inspection tools |
+| `enable-export`, `enable-fullscreen`, `enable-deep-link` | Distribution tools |
+| `show-annotations`, `show-annotation-tour` | Annotation display |
+| `enable-annotation-create`, `enable-annotation-edit`, `enable-annotation-delete` | Annotation mutation |
+
+A boolean attribute is enabled by presence. Use an explicit string value of
+`false` to disable it:
+
+```html
+<glb-model-viewer show-scale-bar="false"></glb-model-viewer>
+```
+
+## Complex props and callbacks
+
+Playlists, paradata, annotations, theme objects, children-like custom UI and
+callbacks cannot be represented as HTML attributes. Assign them through the
+`props` property:
+
+```js
+const viewer = document.querySelector('glb-model-viewer');
+
+viewer.props = {
+  playlist: models,
+  annotations,
+  paradata: record,
+  className: 'catalog-viewer',
+  theme: {
+    accent: '#38bdf8',
+    accentContrast: '#082f49',
+    surface: '#082f49',
+  },
+  onSelectModel(model) {
+    viewer.props = {
+      ...viewer.props,
+      modelUrl: model.modelUrl,
+      title: model.title,
+      paradata: model.paradata ?? null,
+    };
+  },
+};
+```
+
+Attribute props and JavaScript props are merged, with `viewer.props` winning.
+
+## Events
+
+Events are composed and bubble from the custom element:
+
+```js
+viewer.addEventListener('viewer-load', (event) => {
+  console.log(event.detail.triangles);
+});
+
+viewer.addEventListener('viewer-error', (event) => {
+  reportFailure(event.detail);
+});
+
+viewer.addEventListener('viewer-calibrate', (event) => {
+  saveScale(event.detail);
+});
+
+viewer.addEventListener('viewer-select-model', (event) => {
+  console.log(event.detail);
+});
+```
+
+## Shadow-root styling
+
+Custom properties inherit into the shadow root:
+
+```css
+glb-model-viewer {
+  --gmv-accent: #38bdf8;
+  --gmv-accent-contrast: #082f49;
+  --gmv-surface: #082f49;
+}
+```
+
+Two CSS parts are exposed:
+
+```css
+glb-model-viewer::part(container) { border-radius: 12px; }
+glb-model-viewer::part(viewer) { border: 1px solid #155e75; }
+```
+
+For rules requiring selectors inside the viewer:
+
+```js
+viewer.styles = `
+  .gmv-root .gmv-top-actions {
+    border-radius: 2px;
+  }
+`;
+```
+
+The `styles` string is appended inside the shadow root after the viewer
+stylesheet.

@@ -18,19 +18,26 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/glb-model-viewer.js"
     },
-    "./style.css": "./dist/glb-model-viewer.css"
+    "./style.css": "./dist/glb-model-viewer.css",
+    "./web-component": {
+      "types": "./dist/web-component.d.ts",
+      "import": "./dist/web-component.js"
+    }
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "documentation",
+    "examples"
   ],
   "scripts": {
     "dev": "vite",
     "test": "node --test tests/tailwind.test.js && vitest run && npm run test:types",
     "test:types": "tsc --noEmit --strict --module nodenext --moduleResolution nodenext --target es2022 --jsx react-jsx tests/types.fixture.tsx",
-    "build": "vite build && cp src/index.d.ts dist/index.d.ts",
+    "build": "vite build && cp src/index.d.ts src/web-component.d.ts dist/",
     "prepublishOnly": "npm run build",
-    "build:pages": "vite build --mode pages"
+    "build:docs": "node scripts/build-docs.js",
+    "build:pages": "vite build --mode pages && npm run build:docs"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",

@@ -7,6 +7,10 @@
 
 A lightweight, high-precision Three.js GLB/glTF 3D artifact and model viewer for React. Built for cultural heritage, numismatics, archaeology, and scientific inspection, featuring 3-tier physical scale calibration, a collapsible zebra photoscale bar with universal reference object silhouettes, portable 3D spatial annotations with guided tours, point-to-point surface measurements, glTF animation playback, cross-section slicing, raking studio lighting, and multi-format mesh exports.
 
+Full guides, configuration reference, theming and copyable examples are in the
+[documentation set](./documentation/index.md). The package also provides a
+stylesheet-free [Shadow DOM web component](./documentation/shadow-dom.md).
+
 The models in the demo include the *Head and Shoulders of a Sphinx of Hatshepsut*, a 3D scan made on holiday in New York ([Met Museum collection record](https://www.metmuseum.org/art/collection/search/549029)), an animated model of *A'a* scanned by Thomas Flynn at the British Museum, a scan of a giant Scarab (now in the British Museum) and a scan of the *Caryatid* from the Acropolis of Athens (now in the British Museum). The scans by the author are licensed as CC-BY, the A'a is CC-BY-NC-SA.
 
 ## Screenshot of the demo
@@ -496,6 +500,7 @@ export function TypedViewer() {
 | `title` | `string` | `'3D Model'` | Primary heading displayed in the top-left header. |
 | `subtitle` | `string` | `''` | Secondary metadata line (period, material, classification). |
 | `badge` | `string` | `'GLB'` | Uppercase format badge next to the title. |
+| `logo` | `{ src: string, alt?: string, href?: string, width?: string \| number, height?: string \| number } \| null` | `null` | Optional brand image rendered in the title card. |
 | `fileName` | `string` | `'model'` | Base filename used when exporting `.glb`, `.obj`, `.stl`, `.png`, or `.webm`. |
 | `fileSize` | `string \| null` | `null` | Optional human-readable file size displayed in the Telemetry drawer. |
 | `backUrl` | `string \| null` | `null` | Optional URL rendering a back navigation button in the top-left header. |

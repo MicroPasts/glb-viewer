@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GLB Model Viewer — Minimal Shadow DOM controls</title>
+    <style>html,body{color:#0f172a;background:#f8fafc;height:100%;margin:0}body{grid-template-rows:auto 1fr;font:14px Inter,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:grid}nav{background:#fff;gap:1rem;padding:.75rem 1rem;display:flex}a{color:#92400e;font-weight:600}glb-model-viewer{--gmv-accent:#d97706;--gmv-accent-contrast:#451a03;min-height:0;display:block}</style>
+  <script type="module" crossorigin src="./assets/ModelViewer-BaEpJmYv.js"></script>
+  <script type="module" crossorigin src="./assets/shadow-dom-DRVgSjns.js"></script>
+</head>
+<body>
+    <nav aria-label="Example navigation">
+        <a href="./index.html">Playground</a>
+        <a href="./shadow-dom.html">Full-controls example</a>
+        <a href="./documentation/configuration.html">Configuration</a>
+    </nav>
+    <glb-model-viewer
+        model-url="./models/hatshepsut.glb"
+        title="Sphinx of Hatshepsut"
+        known-max-dimension-mm="520"
+        initial-theme="light"
+        show-header="false"
+        show-bottom-toolbar="false"
+        show-reference-objects="false"
+        show-animation-timeline="false"
+        show-theme-toggle="false"
+        show-telemetry="false"
+        show-paradata="false"
+        show-controls-toggle="false"
+        enable-texture-filters="false"
+        enable-calibrate="false"
+        enable-measure
+        enable-export="false"
+        enable-fullscreen
+        enable-deep-link="false"
+        show-annotation-tour="false"
+    ></glb-model-viewer>
+</body>
+</html>

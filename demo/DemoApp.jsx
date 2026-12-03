@@ -53,7 +53,15 @@ export default function DemoApp() {
     const [activeId, setActiveId] = useState(DEMO_MODELS[0].id);
     const [paradataRecord, setParadataRecord] = useState(null);
     const [paradataError, setParadataError] = useState(false);
+    const [demoTheme, setDemoTheme] = useState(() =>
+        sessionStorage.getItem('glb-demo-theme') === 'light' ? 'light' : 'dark'
+    );
     const current = DEMO_MODELS.find((m) => m.id === activeId) || DEMO_MODELS[0];
+
+    useEffect(() => {
+        document.documentElement.classList.toggle('dark', demoTheme === 'dark');
+        sessionStorage.setItem('glb-demo-theme', demoTheme);
+    }, [demoTheme]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -99,22 +107,90 @@ export default function DemoApp() {
     };
 
     return (
-        <div style={{ width: '100%', height: '100dvh', minHeight: 1 }}>
+        <main className="demo-page">
+          <div className="demo-shell">
+            <div className="demo-heading-row">
+              <div>
+                <h1 className="demo-title">Try the GLB Model Viewer</h1>
+                <p className="demo-intro">
+                  Explore the bundled 3D models, inspect calibrated measurements,
+                  annotations, texture filters, paradata, and export tools.
+                  This playground has every viewer feature enabled.
+                </p>
+                <div className="demo-actions">
+                  <button
+                    type="button"
+                    className="demo-action"
+                    aria-pressed={demoTheme === 'dark'}
+                    onClick={() => setDemoTheme((theme) => theme === 'dark' ? 'light' : 'dark')}
+                  >
+                    {demoTheme === 'dark' ? 'Light demo' : 'Dark demo'}
+                  </button>
+                  <a
+                    className="demo-action"
+                    href="https://github.com/MicroPasts/glb-viewer"
+                    aria-label="View GLB viewer source on GitHub"
+                  >
+                    GitHub
+                  </a>
+                  <a className="demo-action" href="./documentation/index.html">
+                    Documentation
+                  </a>
+                  <a className="demo-action" href="./shadow-dom.html">
+                    Shadow DOM
+                  </a>
+                  <a className="demo-action" href="./shadow-dom-minimal.html">
+                    Few controls
+                  </a>
+                  <a className="demo-action" href="./configuration.html">
+                    Configure viewer
+                  </a>
+                </div>
+              </div>
+
+              <div className="demo-samples">
+                <div className="demo-sample-group" role="group" aria-label="Sample models">
+                  <span className="demo-group-label">Models</span>
+                  {DEMO_MODELS.map((model) => (
+                    <button
+                      type="button"
+                      key={model.id}
+                      className="demo-sample"
+                      aria-label={`Load sample ${model.label}`}
+                      aria-pressed={model.id === activeId}
+                      onClick={() => handleSelectModel(model.id)}
+                    >
+                      {model.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             {current.paradataUrl && paradataError && (
-                <div role="alert" style={{ position: 'absolute', top: 0, left: 0, zIndex: 100, background: 'white', color: 'black', padding: 8 }}>
+                <div role="alert" className="demo-alert">
                     Failed to load the paradata record. See the browser console for details.
                 </div>
             )}
-            <ModelViewer
+            <div className="demo-viewer-frame">
+              <ModelViewer
+                key={`${current.id}-${demoTheme}`}
                 modelUrl={current.modelUrl}
                 title={current.title}
                 subtitle={current.subtitle}
                 badge={current.badge}
+                logo={{
+                    src: './logos/MP_SOCIALMEDIA.webp',
+                    alt: 'MicroPasts',
+                    href: 'https://micropasts.org/',
+                    width: 36,
+                    height: 36,
+                }}
                 fileName={current.fileName}
                 fileSize={current.fileSize}
                 knownMaxDimensionMm={current.knownMaxDimensionMm}
                 paradata={paradataRecord?.modelId === current.id ? paradataRecord.data : null}
-                initialTheme="dark"
+                initialTheme={demoTheme}
                 defaultAnnotations={current.defaultAnnotations}
                 enableAnnotationCreate={true}
                 enableAnnotationEdit={true}
@@ -122,7 +198,26 @@ export default function DemoApp() {
                 playlist={DEMO_MODELS}
                 showFilmstrip
                 onSelectModel={(model) => handleSelectModel(model.id)}
-            />
-        </div>
+              />
+            </div>
+
+            <section className="demo-more" aria-labelledby="demo-more-title">
+              <h2 id="demo-more-title">Explore more examples</h2>
+              <p className="demo-note">
+                Browse focused React and Shadow DOM integrations, the complete prop reference,
+                theming options, and copyable payload examples.
+              </p>
+              <nav className="demo-links" aria-label="Viewer examples">
+                <a href="./documentation/index.html">Documentation home</a>
+                <a href="./documentation/examples.html">Examples gallery</a>
+                <a href="./documentation/configuration.html">Configuration reference</a>
+                <a href="./configuration.html">Interactive configuration</a>
+                <a href="./examples/react.jsx">React source example</a>
+                <a href="./shadow-dom.html">Shadow DOM example</a>
+                <a href="./shadow-dom-minimal.html">Few-controls Shadow DOM</a>
+              </nav>
+            </section>
+          </div>
+        </main>
     );
 }

@@ -5,8 +5,14 @@
 @import "tailwindcss/utilities.css";
 
 @config "../tailwind.config.js";
+@source not "../docs";
 
 .gmv-root {
+    --color-amber-400: var(--gmv-accent, #fbbf24);
+    --color-amber-500: var(--gmv-accent, #f59e0b);
+    --color-amber-600: var(--gmv-accent, #d97706);
+    --color-emerald-500: var(--gmv-success, #10b981);
+    --color-red-500: var(--gmv-danger, #ef4444);
     position: relative;
     width: 100%;
     height: 100%;
@@ -14,6 +20,77 @@
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+.gmv-root:not(.dark) {
+    --color-slate-50: var(--gmv-surface-subtle, #f8fafc);
+    --color-slate-100: var(--gmv-surface-subtle, #f1f5f9);
+    --color-slate-200: var(--gmv-border, #e2e8f0);
+    --color-slate-300: var(--gmv-border, #cbd5e1);
+    --color-slate-500: var(--gmv-text-muted, #64748b);
+    --color-slate-600: var(--gmv-text-muted, #475569);
+    --color-slate-700: var(--gmv-text, #334155);
+    --color-slate-800: var(--gmv-text, #1e293b);
+    --color-slate-900: var(--gmv-text, #0f172a);
+}
+
+.gmv-root.dark {
+    --color-slate-100: var(--gmv-text, #f1f5f9);
+    --color-slate-200: var(--gmv-text, #e2e8f0);
+    --color-slate-300: var(--gmv-text-muted, #cbd5e1);
+    --color-slate-400: var(--gmv-text-muted, #94a3b8);
+    --color-slate-500: var(--gmv-text-muted, #64748b);
+    --color-slate-600: var(--gmv-text-muted, #475569);
+    --color-slate-700: var(--gmv-border, #334155);
+    --color-slate-800: var(--gmv-surface-strong, #1e293b);
+    --color-slate-900: var(--gmv-surface, #0f172a);
+    --color-slate-950: var(--gmv-surface-subtle, #020617);
+}
+
+.gmv-root .gmv-controls-toggle,
+.gmv-root .gmv-controls-panel-toggle,
+.gmv-root .gmv-filmstrip-select[aria-pressed="true"] {
+    outline-color: var(--gmv-focus, var(--gmv-accent, #f59e0b));
+}
+
+.gmv-root .gmv-top-actions > button[aria-pressed="true"],
+.gmv-root .gmv-bottom-toolbar button[aria-pressed="true"] {
+    color: var(--gmv-accent-contrast, #0f172a);
+}
+
+.gmv-root [class~="bg-amber-400"],
+.gmv-root [class~="bg-amber-500"] {
+    background-color: var(--gmv-accent, #f59e0b);
+}
+
+.gmv-root [class~="bg-amber-500/10"] {
+    background-color: color-mix(in srgb, var(--gmv-accent, #f59e0b) 10%, transparent);
+}
+
+.gmv-root [class~="bg-amber-500/15"],
+.gmv-root [class~="bg-amber-500/20"] {
+    background-color: color-mix(in srgb, var(--gmv-accent, #f59e0b) 20%, transparent);
+}
+
+.gmv-root [class~="text-amber-300"],
+.gmv-root [class~="text-amber-400"],
+.gmv-root [class~="text-amber-500"],
+.gmv-root [class~="text-amber-600"],
+.gmv-root [class~="text-amber-700"] {
+    color: var(--gmv-accent, #f59e0b);
+}
+
+.gmv-root [class~="border-amber-400"],
+.gmv-root [class~="border-amber-500"],
+.gmv-root [class~="border-amber-500/20"],
+.gmv-root [class~="border-amber-500/30"],
+.gmv-root [class~="border-amber-500/40"],
+.gmv-root [class~="border-amber-500/50"] {
+    border-color: var(--gmv-accent, #f59e0b);
+}
+
+.gmv-root [class~="accent-amber-500"] {
+    accent-color: var(--gmv-accent, #f59e0b);
 }
 
 .gmv-root .gmv-gizmo-viewport {
@@ -250,6 +327,35 @@
     padding-right: 122px;
 }
 
+.gmv-root .gmv-topbar {
+    align-items: flex-start;
+}
+
+.gmv-root .gmv-title-card {
+    flex: 0 1 min(360px, 42%);
+    min-width: 0;
+}
+
+.gmv-root .gmv-top-actions {
+    max-width: 100%;
+    margin-left: auto;
+}
+
+.gmv-root .gmv-brand-logo-link {
+    display: inline-flex;
+    align-items: center;
+}
+
+.gmv-root .gmv-brand-logo {
+    display: block;
+    width: 36px;
+    height: 36px;
+    max-width: 96px;
+    max-height: 36px;
+    object-fit: contain;
+    object-position: left center;
+}
+
 @media (min-width: 768px) and (min-height: 601px) {
     .gmv-root .gmv-controls-toggle {
         top: 58px;
@@ -257,6 +363,8 @@
 }
 
 .gmv-root .gmv-texture-filters {
+    position: relative;
+    z-index: 25;
     align-self: center;
     width: max-content;
     max-width: min(320px, 100%);
@@ -292,7 +400,7 @@
     left: 50%;
     bottom: calc(100% + 8px);
     transform: translateX(-50%);
-    width: min(320px, calc(100% - 24px));
+    width: min(320px, calc(100vw - 24px));
     max-height: 30vh;
     overflow-y: auto;
     padding: 12px;
@@ -508,6 +616,13 @@
 
     .gmv-root .gmv-title-card h1 {
         font-size: 11px;
+    }
+
+    .gmv-root .gmv-brand-logo {
+        width: 24px;
+        height: 24px;
+        max-width: 64px;
+        max-height: 24px;
     }
 
     .gmv-root .gmv-title-card p,

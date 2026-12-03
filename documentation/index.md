@@ -1,0 +1,25 @@
+# GLB Model Viewer documentation
+
+The viewer can be embedded as a React component or as a framework-independent
+`<glb-model-viewer>` Shadow DOM custom element.
+
+## Guides
+
+- [Getting started](./getting-started.md)
+- [Examples](./examples.md)
+- [Configuration reference](./configuration.md)
+- [Data shapes](./data-shapes.md)
+- [Themes and custom CSS](./theming.md)
+- [Shadow DOM web component](./shadow-dom.md)
+- [Components and helpers](./components.md)
+- [Troubleshooting](./troubleshooting.md)
+
+## Examples
+
+- [Configuration playground](../configuration.html)
+- [React page](../examples/react.jsx)
+- [Full-controls Shadow DOM page](../examples/shadow-dom.html)
+- [Few-controls Shadow DOM page](../examples/shadow-dom-minimal.html)
+
+The viewer requires an explicit parent height. React 18 or 19, React DOM and
+Three.js 0.163 or later are peer dependencies.

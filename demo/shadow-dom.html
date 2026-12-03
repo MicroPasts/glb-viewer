@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GLB Model Viewer — Shadow DOM example</title>
+    <style>
+        html, body { height: 100%; margin: 0; background: #020617; color: #f8fafc; }
+        body { display: grid; grid-template-rows: auto 1fr; font: 14px Inter, system-ui, sans-serif; }
+        nav {
+            display: flex;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #334155;
+            background: #0f172a;
+        }
+        a { color: #fbbf24; font-weight: 600; }
+        glb-model-viewer {
+            display: block;
+            min-height: 0;
+            --gmv-accent: #38bdf8;
+            --gmv-accent-contrast: #082f49;
+        }
+    </style>
+</head>
+<body>
+    <nav aria-label="Example navigation">
+        <a href="./index.html">Playground</a>
+        <a href="./shadow-dom-minimal.html">Few-controls example</a>
+        <a href="./documentation/shadow-dom.html">Shadow DOM documentation</a>
+    </nav>
+    <glb-model-viewer
+        model-url="./models/scarab.glb"
+        title="Shadow DOM Scarab"
+        subtitle="Self-contained custom element example"
+        badge="GLB"
+        logo-src="./logos/MP_SOCIALMEDIA.webp"
+        logo-alt="MicroPasts"
+        logo-href="https://micropasts.org/"
+        file-name="scarab.glb"
+        known-max-dimension-mm="1535"
+        initial-theme="dark"
+        show-filmstrip
+        enable-annotation-create
+        enable-annotation-edit
+        enable-annotation-delete
+    ></glb-model-viewer>
+    <script type="module" src="./shadow-dom.js"></script>
+</body>
+</html>

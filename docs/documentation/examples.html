@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Copyable examples — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
+<a href="./getting-started.html">Getting Started</a>
+<a href="./examples.html" aria-current="page">Examples</a>
+<a href="./configuration.html">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html">Theming</a>
+<a href="./shadow-dom.html">Shadow Dom</a>
+<a href="./components.html">Components</a>
+<a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <main><h1>Copyable examples</h1>
+<p>Try the <a href="../configuration.html">interactive configuration playground</a> to toggle viewer options and copy the resulting React configuration.</p>
+<p>All examples assume a wrapping element with a real height. React examples also import the bundled stylesheet once:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">import { ModelViewer } from '@micropasts/glb-model-viewer';
+import '@micropasts/glb-model-viewer/style.css';</code></pre></div>
+<h2>Minimal</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;div style={{ height: 600 }}&gt;
+  &lt;ModelViewer modelUrl=&quot;/models/object.glb&quot; /&gt;
+&lt;/div&gt;</code></pre></div>
+<h2>Catalog object with physical scale</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;div style={{ height: 'min(75vh, 760px)' }}&gt;
+  &lt;ModelViewer
+    modelUrl=&quot;/models/sphinx.glb&quot;
+    title=&quot;Sphinx of Hatshepsut&quot;
+    subtitle=&quot;Photogrammetry scan&quot;
+    knownMaxDimensionMm={520}
+    fileName=&quot;hatshepsut-sphinx&quot;
+    fileSize=&quot;32.2 MB&quot;
+    initialTheme=&quot;light&quot;
+  /&gt;
+&lt;/div&gt;</code></pre></div>
+<h2>Clean embed</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/object.glb&quot;
+  knownMaxDimensionMm={220}
+  showHeader={false}
+  showBottomToolbar={false}
+  showScaleBar={false}
+  showTelemetry={false}
+  showParadata={false}
+  enableMeasure={false}
+  enableCalibrate={false}
+  enableExport={false}
+  enableFullscreen={false}
+  showControlsToggle={false}
+/&gt;</code></pre></div>
+<h2>Controlled playlist</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">const models = [
+  { id: 'one', label: 'First object', modelUrl: '/models/one.glb', knownMaxDimensionMm: 120 },
+  { id: 'two', label: 'Second object', modelUrl: '/models/two.glb', knownMaxDimensionMm: 310 },
+];
+
+function ObjectPlaylist() {
+  const [model, setModel] = React.useState(models[0]);
+  return (
+    &lt;div style={{ height: 720 }}&gt;
+      &lt;ModelViewer
+        {...model}
+        title={model.label}
+        playlist={models}
+        showFilmstrip
+        onSelectModel={setModel}
+      /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<h2>Branded colours and CSS</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  className=&quot;brand-viewer&quot;
+  style={{ border: '1px solid #155e75' }}
+  modelUrl=&quot;/models/object.glb&quot;
+  logo={{
+    src: '/museum-logo.svg',
+    alt: 'Museum collection',
+    href: '/',
+    width: 96,
+    height: 32,
+  }}
+  theme={{
+    accent: '#0ea5e9',
+    accentContrast: '#082f49',
+    focus: '#38bdf8',
+    surface: '#082f49',
+    surfaceStrong: '#164e63',
+    text: '#ecfeff',
+    textMuted: '#a5f3fc',
+    border: '#155e75',
+  }}
+/&gt;</code></pre></div>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-css">.brand-viewer {
+  border-radius: 12px;
+}</code></pre></div>
+<h2>Paradata loaded from JSON</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">const [record, setRecord] = React.useState(null);
+
+React.useEffect(() =&gt; {
+  fetch('/api/objects/EA74/paradata')
+    .then((response) =&gt; {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then(setRecord);
+}, []);
+
+return &lt;ModelViewer modelUrl=&quot;/models/scarab.glb&quot; paradata={record} /&gt;;</code></pre></div>
+<h2>Custom annotation card</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/object.glb&quot;
+  defaultAnnotations={annotations}
+  renderAnnotationBody={(annotation) =&gt; (
+    &lt;article&gt;
+      &lt;p&gt;{annotation.body.summary}&lt;/p&gt;
+      &lt;p&gt;{annotation.body.tags.map((tag) =&gt; `#${tag}`).join(' ')}&lt;/p&gt;
+    &lt;/article&gt;
+  )}
+/&gt;</code></pre></div>
+<h2>Local decoders for offline deployment</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/compressed.glb&quot;
+  dracoDecoderPath=&quot;/decoders/draco/&quot;
+  ktx2TranscoderPath=&quot;/decoders/basis/&quot;
+/&gt;</code></pre></div>
+<p>Decoder paths are directory URLs ending in <code>/</code>, not filesystem paths.</p>
+<h2>Capture application events</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/object.glb&quot;
+  onLoad={(stats) =&gt; analytics.track('model_loaded', stats)}
+  onCalibrate={(result) =&gt; saveCalibration(result)}
+  onError={(error) =&gt; {
+    console.error('Unable to load model', error);
+    showErrorToast();
+  }}
+/&gt;</code></pre></div>
+<h2>Shadow DOM</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;script type=&quot;module&quot;&gt;
+  import '@micropasts/glb-model-viewer/web-component';
+&lt;/script&gt;
+
+&lt;glb-model-viewer
+  model-url=&quot;/models/object.glb&quot;
+  title=&quot;Museum object&quot;
+  known-max-dimension-mm=&quot;240&quot;
+  show-scale-bar
+  style=&quot;display:block;width:100%;height:700px;--gmv-accent:#f97316&quot;
+&gt;&lt;/glb-model-viewer&gt;</code></pre></div>
+<p>See the runnable <a href="../examples/react.jsx">React file</a> and <a href="../shadow-dom.html">full-controls Shadow DOM page</a>, plus the <a href="../shadow-dom-minimal.html">few-controls Shadow DOM page</a>.</p></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

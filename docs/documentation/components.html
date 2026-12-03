@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Components and helpers — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
+<a href="./getting-started.html">Getting Started</a>
+<a href="./examples.html">Examples</a>
+<a href="./configuration.html">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html">Theming</a>
+<a href="./shadow-dom.html">Shadow Dom</a>
+<a href="./components.html" aria-current="page">Components</a>
+<a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <main><h1>Components and helpers</h1>
+<p>The main package exports the full viewer plus controlled HUD components and annotation utilities. Standalone HUD components do not create a Three.js renderer; the host supplies state and event handlers.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">import {
+  ModelViewer,
+  TopBar,
+  BottomToolbar,
+  TelemetryDrawer,
+  ParadataDrawer,
+  ScaleBarOverlay,
+  AnimationTimeline,
+  AnnotationOverlay,
+  ThemeToggle,
+  formatDistance,
+  normalizeAnnotation,
+  normalizeAnnotationList,
+  toW3CWebAnnotations,
+  encodeAnnotationsHash,
+  decodeAnnotationsHash,
+} from '@micropasts/glb-model-viewer';
+import '@micropasts/glb-model-viewer/style.css';</code></pre></div>
+<p>Render standalone HUD components under <code>.gmv-root</code>; add <code>.dark</code> for dark mode.</p>
+<h2><code>ScaleBarOverlay</code></h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;div className=&quot;gmv-root dark&quot;&gt;
+  &lt;ScaleBarOverlay
+    pixelsPerMm={1.2}
+    isUnscaled={false}
+    measureUnit=&quot;cm&quot;
+    allowReferenceToggle
+  /&gt;
+&lt;/div&gt;</code></pre></div>
+<div class="table-scroll"><table>
+<thead><tr><th>Prop</th><th>Type</th><th>Default</th></tr></thead>
+<tbody><tr><td><code>pixelsPerMm</code></td><td><code>number</code></td><td>Required</td></tr><tr><td><code>isUnscaled</code></td><td><code>boolean</code></td><td>Required</td></tr><tr><td><code>measureUnit</code></td><td><code>&quot;mm&quot; | &quot;cm&quot; | &quot;in&quot;</code></td><td><code>&quot;mm&quot;</code></td></tr><tr><td><code>allowReferenceToggle</code></td><td><code>boolean</code></td><td><code>true</code></td></tr></tbody></table></div>
+<h2><code>AnnotationOverlay</code></h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Props</th><th>Type</th><th>Default</th></tr></thead>
+<tbody><tr><td><code>annotations</code></td><td><code>Annotation[]</code></td><td><code>[]</code></td></tr><tr><td><code>projectedPins</code></td><td><code>ProjectedPin[]</code></td><td><code>[]</code></td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td><code>null</code></td></tr><tr><td><code>onSelect</code></td><td><code>(annotation | null) =&gt; void</code></td><td><code>undefined</code></td></tr><tr><td><code>draftAnchor</code></td><td>draft target/camera or <code>null</code></td><td><code>null</code></td></tr><tr><td><code>onCancelDraft</code></td><td><code>() =&gt; void</code></td><td><code>undefined</code></td></tr><tr><td><code>onSaveDraft</code></td><td><code>(draft) =&gt; void | Promise&lt;void&gt;</code></td><td><code>undefined</code></td></tr><tr><td><code>canCreate</code>, <code>canEdit</code>, <code>canDelete</code></td><td>booleans</td><td><code>false</code></td></tr><tr><td><code>onUpdate</code>, <code>onDelete</code></td><td>callback(s)</td><td><code>undefined</code></td></tr><tr><td><code>renderAnnotationBody</code></td><td>callback</td><td><code>null</code></td></tr><tr><td><code>showTourBar</code></td><td>boolean</td><td><code>true</code></td></tr></tbody></table></div>
+<h2><code>TelemetryDrawer</code></h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Props</th><th>Purpose</th></tr></thead>
+<tbody><tr><td><code>isOpen</code>, <code>onClose</code></td><td>Visibility and close handler.</td></tr><tr><td><code>formattedDims</code></td><td>Display-ready bounding-box dimensions.</td></tr><tr><td><code>isUnscaled</code>, <code>scaleSource</code></td><td>Calibration status.</td></tr><tr><td><code>stats</code></td><td><code>MeshStats</code>.</td></tr><tr><td><code>fileName</code>, <code>fileSize</code></td><td>Optional asset metadata.</td></tr><tr><td><code>measurements</code></td><td><code>{ id, rawDistance }[]</code>.</td></tr><tr><td><code>onClearMeasurements</code></td><td>Clears host measurement state.</td></tr><tr><td><code>formatDistanceFn</code></td><td>Formats raw distances.</td></tr></tbody></table></div>
+<h2><code>ParadataDrawer</code></h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ParadataDrawer isOpen={open} onClose={() =&gt; setOpen(false)} paradata={record} /&gt;</code></pre></div>
+<h2><code>AnimationTimeline</code></h2>
+<p>Required props are <code>animations</code>, <code>activeClipIndex</code>, <code>onSelectClip</code>, <code>isPlaying</code>, <code>onTogglePlay</code>, <code>currentTime</code>, <code>duration</code>, <code>onScrub</code>, <code>playbackSpeed</code>, and <code>onChangeSpeed</code>. The host owns the Three.js animation mixer.</p>
+<h2><code>ThemeToggle</code></h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ThemeToggle theme={theme} onToggleTheme={() =&gt; setTheme(toggleTheme(theme))} /&gt;</code></pre></div>
+<h2><code>BottomToolbar</code></h2>
+<p>The host supplies React state and setters:</p>
+<ul>
+<li><code>shadingMode</code>, <code>setShadingMode</code></li>
+<li><code>wireframe</code>, <code>setWireframe</code></li>
+<li><code>clipEnabled</code>, <code>setClipEnabled</code></li>
+<li><code>showGrid</code>, <code>setShowGrid</code></li>
+<li><code>showBBox</code>, <code>setShowBBox</code></li>
+<li><code>autoRotate</code>, <code>setAutoRotate</code></li>
+<li><code>projectionMode</code>, <code>switchProjection</code>, <code>setCameraView</code></li>
+<li><code>lightAngle</code>, <code>setLightAngle</code></li>
+<li><code>envIntensity</code>, <code>setEnvIntensity</code></li>
+<li><code>exposure</code>, <code>setExposure</code></li>
+<li><code>bgColor</code>, <code>setBgColor</code></li>
+</ul>
+<h2><code>TopBar</code></h2>
+<p><code>TopBar</code> is a fully controlled toolbar. Supply its active-state booleans, feature flags, export statuses, and all corresponding <code>onToggle</code>, sharing and export callbacks. See <code>TopBarProps</code> in the package declarations for the exact TypeScript signatures.</p>
+<h2>Annotation helpers</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const normalized = normalizeAnnotation(w3cAnnotation);
+const list = normalizeAnnotationList(rawAnnotations);
+const webAnnotations = toW3CWebAnnotations(list, '/models/object.glb');
+const hash = encodeAnnotationsHash(list);
+const restored = decodeAnnotationsHash(window.location.hash);</code></pre></div>
+<h2>Distance helper</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const label = formatDistance(rawDistance, {
+  isUnscaled: false,
+  customScaleFactor: 1.25,
+  measureUnit: 'mm',
+  compact: true,
+});</code></pre></div></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

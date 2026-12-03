@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GLB viewer — Shadow DOM example</title>
+    <style>
+        html, body { height: 100%; margin: 0; }
+        glb-model-viewer {
+            width: 100%;
+            height: 100%;
+            --gmv-accent: #38bdf8;
+            --gmv-accent-contrast: #082f49;
+        }
+        glb-model-viewer::part(viewer) { border-radius: 0; }
+    </style>
+</head>
+<body>
+    <glb-model-viewer
+        model-url="/models/artifact.glb"
+        title="Shadow DOM artifact"
+        known-max-dimension-mm="240"
+        initial-theme="dark"
+    ></glb-model-viewer>
+    <script type="module">
+        import '@micropasts/glb-model-viewer/web-component';
+    </script>
+</body>
+</html>

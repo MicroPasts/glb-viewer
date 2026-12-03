@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting and deployment — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
+<a href="./getting-started.html">Getting Started</a>
+<a href="./examples.html">Examples</a>
+<a href="./configuration.html">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html">Theming</a>
+<a href="./shadow-dom.html">Shadow Dom</a>
+<a href="./components.html">Components</a>
+<a href="./troubleshooting.html" aria-current="page">Troubleshooting</a></nav>
+    <main><h1>Troubleshooting and deployment</h1>
+<h2>Fetch and CORS failures</h2>
+<p>Pass <code>onError</code> while integrating:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;https://assets.example/object.glb&quot;
+  onError={(error) =&gt; {
+    console.error('Model load failed', error);
+  }}
+/&gt;</code></pre></div>
+<p>Check the Network and Console panels for redirects, authentication responses, HTML error pages, mixed-content errors, blocked textures and missing external glTF buffers. Serve the app over HTTP(S), not <code>file://</code>.</p>
+<p>For cross-origin assets, configure <code>Access-Control-Allow-Origin</code> on every model, buffer and texture response. Canvas screenshots and video capture can fail if a cross-origin texture taints the canvas.</p>
+<h2>Draco and KTX2</h2>
+<p>The default CDN decoder directories are:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-text">https://www.gstatic.com/draco/versioned/decoders/1.5.7/
+https://www.gstatic.com/basis-universal/versioned/2021-04-15-ba1c3e4/</code></pre></div>
+<p>For self-hosting:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-sh">mkdir -p public/decoders/draco public/decoders/basis
+cp node_modules/three/examples/jsm/libs/draco/draco_decoder.js \
+   node_modules/three/examples/jsm/libs/draco/draco_wasm_wrapper.js \
+   node_modules/three/examples/jsm/libs/draco/draco_decoder.wasm \
+   public/decoders/draco/
+cp node_modules/three/examples/jsm/libs/basis/basis_transcoder.js \
+   node_modules/three/examples/jsm/libs/basis/basis_transcoder.wasm \
+   public/decoders/basis/</code></pre></div>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/object.glb&quot;
+  dracoDecoderPath=&quot;/decoders/draco/&quot;
+  ktx2TranscoderPath=&quot;/decoders/basis/&quot;
+/&gt;</code></pre></div>
+<p>These paths are public directory URLs ending in <code>/</code>. Serve WASM with <code>application/wasm</code> where possible and allow workers/WebAssembly in CSP.</p>
+<h2>Blank viewer or no WebGL</h2>
+<ul>
+<li>Give the host width and height greater than zero.</li>
+<li>Confirm WebGL and hardware acceleration are available.</li>
+<li>Inspect Console for renderer initialization or context-loss errors.</li>
+<li>Avoid mounting many simultaneous viewers; each viewer owns WebGL resources.</li>
+<li>Unmount viewers that are no longer visible.</li>
+</ul>
+<p><code>onError</code> covers model-loading failures, not every possible WebGL or context-loss event.</p>
+<h2>Physical scale appears wrong</h2>
+<p>The preferred source is a known physical maximum dimension:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/object.glb&quot;
+  knownMaxDimensionMm={318}
+/&gt;</code></pre></div>
+<p>Without it, <code>defaultUnitScale</code> is applied and checked against <code>sanityRangeMm</code>. Set <code>defaultUnitScale={null}</code> to require manual calibration. Perspective scale varies with depth; orthographic projection gives a more consistent apparent pixels-per-unit relationship.</p>
+<h2>Controlled annotations do not update</h2>
+<p>When <code>annotations</code> is provided, the viewer is controlled. Update the array from the create/update/delete callbacks in the host. Creation callbacks can return the saved annotation; update callbacks must preserve its ID.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">onUpdateAnnotation={async (updated) =&gt; {
+  const saved = await api.save(updated);
+  setAnnotations((items) =&gt;
+    items.map((item) =&gt; item.id === saved.id ? saved : item)
+  );
+  return saved;
+}}</code></pre></div>
+<h2>Playlist shows thumbnails but metadata stays unchanged</h2>
+<p>The playlist is controlled. On selection, update the active model and all metadata that belongs to it:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">onSelectModel={(model) =&gt; {
+  setActive({
+    modelUrl: model.modelUrl,
+    title: model.title,
+    knownMaxDimensionMm: model.knownMaxDimensionMm,
+    paradata: model.paradata ?? null,
+  });
+}}</code></pre></div>
+<h2>Export or recording is unavailable</h2>
+<p>PNG and WebM export require a canvas that is not tainted by blocked cross-origin textures. WebM additionally requires a browser with <code>captureStream</code> and <code>MediaRecorder</code> support for <code>video/webm</code>.</p>
+<h2>Keyboard and mouse controls</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Input</th><th>Action</th></tr></thead>
+<tbody><tr><td>Double-click a surface</td><td>Focus camera on that point</td></tr><tr><td>Double-click the background</td><td>Reset to fit view</td></tr><tr><td>Arrow keys</td><td>Orbit</td></tr><tr><td>Shift + arrow keys</td><td>Pan</td></tr><tr><td><code>+</code> / <code>-</code></td><td>Zoom</td></tr><tr><td><code>M</code></td><td>Measurement</td></tr><tr><td><code>C</code></td><td>Calibration</td></tr><tr><td><code>P</code></td><td>Projection</td></tr><tr><td><code>G</code></td><td>Scale grid</td></tr><tr><td><code>R</code></td><td>Auto-rotate</td></tr><tr><td><code>F</code></td><td>Reset camera</td></tr><tr><td>Escape</td><td>Cancel active point, menu or dialog</td></tr></tbody></table></div></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

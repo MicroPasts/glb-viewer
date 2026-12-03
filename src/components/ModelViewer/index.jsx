@@ -45,6 +45,7 @@ export default function ModelViewer({
     title = '3D Model',
     subtitle = '',
     badge = 'GLB',
+    logo = null,
     fileName = 'model',
     fileSize = null,
     backUrl = null,
@@ -53,6 +54,9 @@ export default function ModelViewer({
     sanityRangeMm = DEFAULT_SANITY_RANGE_MM,
     initialBackground = '#090d16',
     initialTheme = 'dark',
+    className = '',
+    style = undefined,
+    theme: themeOverrides = {},
     playlist = [],
     showFilmstrip = false,
     onSelectModel = null,
@@ -157,6 +161,14 @@ export default function ModelViewer({
 
     // Theme, Shading, Camera & Environment States
     const [theme, setTheme] = useState(initialTheme);
+    useEffect(() => {
+        setTheme(initialTheme);
+        setBgColor((currentBg) => {
+            if (initialTheme === 'light' && currentBg === '#090d16') return '#f1f5f9';
+            if (initialTheme === 'dark' && currentBg === '#f1f5f9') return '#090d16';
+            return currentBg;
+        });
+    }, [initialTheme]);
     const [shadingMode, setShadingMode] = useState('pbr');
     const [controlsHidden, setControlsHidden] = useState(false);
     const controlsVisible = !showControlsToggle || !controlsHidden;
@@ -1601,9 +1613,24 @@ export default function ModelViewer({
     return (
         <div
             ref={wrapperRef}
-            className={`gmv-root relative w-full h-full font-sans select-none overflow-hidden bg-slate-100 dark:bg-slate-950 ${
+            part="viewer"
+            className={`gmv-root ${className} relative w-full h-full font-sans select-none overflow-hidden bg-slate-100 dark:bg-slate-950 ${
                 theme === 'dark' ? 'dark' : ''
             }`}
+            style={{
+                ...(themeOverrides.accent && { '--gmv-accent': themeOverrides.accent }),
+                ...(themeOverrides.accentContrast && { '--gmv-accent-contrast': themeOverrides.accentContrast }),
+                ...(themeOverrides.focus && { '--gmv-focus': themeOverrides.focus }),
+                ...(themeOverrides.surface && { '--gmv-surface': themeOverrides.surface }),
+                ...(themeOverrides.surfaceSubtle && { '--gmv-surface-subtle': themeOverrides.surfaceSubtle }),
+                ...(themeOverrides.surfaceStrong && { '--gmv-surface-strong': themeOverrides.surfaceStrong }),
+                ...(themeOverrides.text && { '--gmv-text': themeOverrides.text }),
+                ...(themeOverrides.textMuted && { '--gmv-text-muted': themeOverrides.textMuted }),
+                ...(themeOverrides.border && { '--gmv-border': themeOverrides.border }),
+                ...(themeOverrides.danger && { '--gmv-danger': themeOverrides.danger }),
+                ...(themeOverrides.success && { '--gmv-success': themeOverrides.success }),
+                ...style,
+            }}
         >
             {/* Interactive 3D Canvas */}
             <div
@@ -1699,6 +1726,7 @@ export default function ModelViewer({
                     title={title}
                     subtitle={subtitle}
                     badge={badge}
+                    logo={logo}
                     backUrl={backUrl}
                     isUnscaled={isUnscaled}
                     scaleSource={scaleSource}

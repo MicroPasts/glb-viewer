@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shadow DOM web component — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
+<a href="./getting-started.html">Getting Started</a>
+<a href="./examples.html">Examples</a>
+<a href="./configuration.html">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html">Theming</a>
+<a href="./shadow-dom.html" aria-current="page">Shadow Dom</a>
+<a href="./components.html">Components</a>
+<a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <main><h1>Shadow DOM web component</h1>
+<p>The web-component entry renders the normal React viewer inside an open shadow root and embeds its stylesheet. It is suitable for a CMS, static page, or non-React host.</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;script type=&quot;module&quot;&gt;
+  import '@micropasts/glb-model-viewer/web-component';
+&lt;/script&gt;
+
+&lt;glb-model-viewer
+  model-url=&quot;/models/artifact.glb&quot;
+  title=&quot;Artifact&quot;
+  subtitle=&quot;Museum scan&quot;
+  badge=&quot;GLB&quot;
+  logo-src=&quot;/museum-logo.svg&quot;
+  logo-alt=&quot;Museum collection&quot;
+  logo-href=&quot;/&quot;
+  known-max-dimension-mm=&quot;240&quot;
+  initial-theme=&quot;dark&quot;
+  show-scale-bar
+  enable-measure
+  style=&quot;display:block;width:100%;height:640px&quot;
+&gt;&lt;/glb-model-viewer&gt;</code></pre></div>
+<p>React, React DOM and Three.js remain peer dependencies when consumed from a package build.</p>
+<h2>All supported attributes</h2>
+<p>String and numeric attributes:</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Attribute</th><th>React prop</th></tr></thead>
+<tbody><tr><td><code>model-url</code></td><td><code>modelUrl</code></td></tr><tr><td><code>title</code>, <code>subtitle</code>, <code>badge</code></td><td>Heading values</td></tr><tr><td><code>logo-src</code>, <code>logo-alt</code>, <code>logo-href</code></td><td><code>logo</code> image, alternative text and link</td></tr><tr><td><code>file-name</code>, <code>file-size</code></td><td><code>fileName</code>, <code>fileSize</code></td></tr><tr><td><code>back-url</code></td><td><code>backUrl</code></td></tr><tr><td><code>known-max-dimension-mm</code></td><td><code>knownMaxDimensionMm</code></td></tr><tr><td><code>default-unit-scale</code></td><td><code>defaultUnitScale</code></td></tr><tr><td><code>initial-background</code></td><td><code>initialBackground</code></td></tr><tr><td><code>initial-theme</code></td><td><code>initialTheme</code></td></tr><tr><td><code>draco-decoder-path</code></td><td><code>dracoDecoderPath</code></td></tr><tr><td><code>ktx2-transcoder-path</code></td><td><code>ktx2TranscoderPath</code></td></tr></tbody></table></div>
+<p>Boolean attributes:</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Attributes</th><th>React props</th></tr></thead>
+<tbody><tr><td><code>show-header</code>, <code>show-bottom-toolbar</code>, <code>show-scale-bar</code></td><td>Display controls</td></tr><tr><td><code>show-reference-objects</code>, <code>show-animation-timeline</code></td><td>Supplemental controls</td></tr><tr><td><code>show-theme-toggle</code>, <code>show-telemetry</code>, <code>show-paradata</code></td><td>Header panels</td></tr><tr><td><code>show-controls-toggle</code>, <code>show-filmstrip</code></td><td>Clean view and playlist</td></tr><tr><td><code>enable-texture-filters</code>, <code>enable-measure</code>, <code>enable-calibrate</code></td><td>Inspection tools</td></tr><tr><td><code>enable-export</code>, <code>enable-fullscreen</code>, <code>enable-deep-link</code></td><td>Distribution tools</td></tr><tr><td><code>show-annotations</code>, <code>show-annotation-tour</code></td><td>Annotation display</td></tr><tr><td><code>enable-annotation-create</code>, <code>enable-annotation-edit</code>, <code>enable-annotation-delete</code></td><td>Annotation mutation</td></tr></tbody></table></div>
+<p>A boolean attribute is enabled by presence. Use an explicit string value of <code>false</code> to disable it:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;glb-model-viewer show-scale-bar=&quot;false&quot;&gt;&lt;/glb-model-viewer&gt;</code></pre></div>
+<h2>Complex props and callbacks</h2>
+<p>Playlists, paradata, annotations, theme objects, children-like custom UI and callbacks cannot be represented as HTML attributes. Assign them through the <code>props</code> property:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const viewer = document.querySelector('glb-model-viewer');
+
+viewer.props = {
+  playlist: models,
+  annotations,
+  paradata: record,
+  className: 'catalog-viewer',
+  theme: {
+    accent: '#38bdf8',
+    accentContrast: '#082f49',
+    surface: '#082f49',
+  },
+  onSelectModel(model) {
+    viewer.props = {
+      ...viewer.props,
+      modelUrl: model.modelUrl,
+      title: model.title,
+      paradata: model.paradata ?? null,
+    };
+  },
+};</code></pre></div>
+<p>Attribute props and JavaScript props are merged, with <code>viewer.props</code> winning.</p>
+<h2>Events</h2>
+<p>Events are composed and bubble from the custom element:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">viewer.addEventListener('viewer-load', (event) =&gt; {
+  console.log(event.detail.triangles);
+});
+
+viewer.addEventListener('viewer-error', (event) =&gt; {
+  reportFailure(event.detail);
+});
+
+viewer.addEventListener('viewer-calibrate', (event) =&gt; {
+  saveScale(event.detail);
+});
+
+viewer.addEventListener('viewer-select-model', (event) =&gt; {
+  console.log(event.detail);
+});</code></pre></div>
+<h2>Shadow-root styling</h2>
+<p>Custom properties inherit into the shadow root:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-css">glb-model-viewer {
+  --gmv-accent: #38bdf8;
+  --gmv-accent-contrast: #082f49;
+  --gmv-surface: #082f49;
+}</code></pre></div>
+<p>Two CSS parts are exposed:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-css">glb-model-viewer::part(container) { border-radius: 12px; }
+glb-model-viewer::part(viewer) { border: 1px solid #155e75; }</code></pre></div>
+<p>For rules requiring selectors inside the viewer:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">viewer.styles = `
+  .gmv-root .gmv-top-actions {
+    border-radius: 2px;
+  }
+`;</code></pre></div>
+<p>The <code>styles</code> string is appended inside the shadow root after the viewer stylesheet.</p></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

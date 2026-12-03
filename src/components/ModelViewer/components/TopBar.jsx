@@ -6,6 +6,7 @@ export default function TopBar({
     title,
     subtitle,
     badge,
+    logo = null,
     backUrl,
     isUnscaled,
     scaleSource,
@@ -70,7 +71,7 @@ export default function TopBar({
         'bg-white/90 text-slate-700 border-slate-200/90 hover:bg-slate-100 dark:bg-slate-900/85 dark:text-slate-200 dark:border-slate-800/80 dark:hover:bg-slate-800';
 
     return (
-        <div className="flex flex-wrap items-start justify-between gap-2 w-full">
+        <div className="gmv-topbar flex flex-wrap items-start justify-between gap-2 w-full">
             {/* Top Left Bar: Back Link, Model Title & Scale Status */}
             {showHeader && (
                 <header className="gmv-title-card pointer-events-auto flex items-center gap-3 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/85 dark:text-slate-100 dark:border-slate-800/80 backdrop-blur-md border rounded-md px-3 py-2 shadow-lg max-w-full sm:max-w-md lg:max-w-lg">
@@ -85,6 +86,20 @@ export default function TopBar({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                             </svg>
                         </a>
+                    )}
+                    {logo?.src && (
+                        logo.href ? (
+                            <a href={logo.href} className="gmv-brand-logo-link shrink-0"
+                                aria-label={logo.alt || 'Viewer brand'}>
+                                <img src={logo.src} alt={logo.alt || ''}
+                                    className="gmv-brand-logo"
+                                    style={{ width: logo.width, height: logo.height }} />
+                            </a>
+                        ) : (
+                            <img src={logo.src} alt={logo.alt || ''}
+                                className="gmv-brand-logo shrink-0"
+                                style={{ width: logo.width, height: logo.height }} />
+                        )
                     )}
                     <div className="min-w-0">
                         <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">

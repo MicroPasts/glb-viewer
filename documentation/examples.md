@@ -1,0 +1,190 @@
+# Copyable examples
+
+Try the [interactive configuration playground](../configuration.html) to toggle
+viewer options and copy the resulting React configuration.
+
+All examples assume a wrapping element with a real height. React examples also
+import the bundled stylesheet once:
+
+```jsx
+import { ModelViewer } from '@micropasts/glb-model-viewer';
+import '@micropasts/glb-model-viewer/style.css';
+```
+
+## Minimal
+
+```jsx
+<div style={{ height: 600 }}>
+  <ModelViewer modelUrl="/models/object.glb" />
+</div>
+```
+
+## Catalog object with physical scale
+
+```jsx
+<div style={{ height: 'min(75vh, 760px)' }}>
+  <ModelViewer
+    modelUrl="/models/sphinx.glb"
+    title="Sphinx of Hatshepsut"
+    subtitle="Photogrammetry scan"
+    knownMaxDimensionMm={520}
+    fileName="hatshepsut-sphinx"
+    fileSize="32.2 MB"
+    initialTheme="light"
+  />
+</div>
+```
+
+## Clean embed
+
+```jsx
+<ModelViewer
+  modelUrl="/models/object.glb"
+  knownMaxDimensionMm={220}
+  showHeader={false}
+  showBottomToolbar={false}
+  showScaleBar={false}
+  showTelemetry={false}
+  showParadata={false}
+  enableMeasure={false}
+  enableCalibrate={false}
+  enableExport={false}
+  enableFullscreen={false}
+  showControlsToggle={false}
+/>
+```
+
+## Controlled playlist
+
+```jsx
+const models = [
+  { id: 'one', label: 'First object', modelUrl: '/models/one.glb', knownMaxDimensionMm: 120 },
+  { id: 'two', label: 'Second object', modelUrl: '/models/two.glb', knownMaxDimensionMm: 310 },
+];
+
+function ObjectPlaylist() {
+  const [model, setModel] = React.useState(models[0]);
+  return (
+    <div style={{ height: 720 }}>
+      <ModelViewer
+        {...model}
+        title={model.label}
+        playlist={models}
+        showFilmstrip
+        onSelectModel={setModel}
+      />
+    </div>
+  );
+}
+```
+
+## Branded colours and CSS
+
+```jsx
+<ModelViewer
+  className="brand-viewer"
+  style={{ border: '1px solid #155e75' }}
+  modelUrl="/models/object.glb"
+  logo={{
+    src: '/museum-logo.svg',
+    alt: 'Museum collection',
+    href: '/',
+    width: 96,
+    height: 32,
+  }}
+  theme={{
+    accent: '#0ea5e9',
+    accentContrast: '#082f49',
+    focus: '#38bdf8',
+    surface: '#082f49',
+    surfaceStrong: '#164e63',
+    text: '#ecfeff',
+    textMuted: '#a5f3fc',
+    border: '#155e75',
+  }}
+/>
+```
+
+```css
+.brand-viewer {
+  border-radius: 12px;
+}
+```
+
+## Paradata loaded from JSON
+
+```jsx
+const [record, setRecord] = React.useState(null);
+
+React.useEffect(() => {
+  fetch('/api/objects/EA74/paradata')
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then(setRecord);
+}, []);
+
+return <ModelViewer modelUrl="/models/scarab.glb" paradata={record} />;
+```
+
+## Custom annotation card
+
+```jsx
+<ModelViewer
+  modelUrl="/models/object.glb"
+  defaultAnnotations={annotations}
+  renderAnnotationBody={(annotation) => (
+    <article>
+      <p>{annotation.body.summary}</p>
+      <p>{annotation.body.tags.map((tag) => `#${tag}`).join(' ')}</p>
+    </article>
+  )}
+/>
+```
+
+## Local decoders for offline deployment
+
+```jsx
+<ModelViewer
+  modelUrl="/models/compressed.glb"
+  dracoDecoderPath="/decoders/draco/"
+  ktx2TranscoderPath="/decoders/basis/"
+/>
+```
+
+Decoder paths are directory URLs ending in `/`, not filesystem paths.
+
+## Capture application events
+
+```jsx
+<ModelViewer
+  modelUrl="/models/object.glb"
+  onLoad={(stats) => analytics.track('model_loaded', stats)}
+  onCalibrate={(result) => saveCalibration(result)}
+  onError={(error) => {
+    console.error('Unable to load model', error);
+    showErrorToast();
+  }}
+/>
+```
+
+## Shadow DOM
+
+```html
+<script type="module">
+  import '@micropasts/glb-model-viewer/web-component';
+</script>
+
+<glb-model-viewer
+  model-url="/models/object.glb"
+  title="Museum object"
+  known-max-dimension-mm="240"
+  show-scale-bar
+  style="display:block;width:100%;height:700px;--gmv-accent:#f97316"
+></glb-model-viewer>
+```
+
+See the runnable [React file](../examples/react.jsx) and
+[full-controls Shadow DOM page](../examples/shadow-dom.html), plus the
+[few-controls Shadow DOM page](../examples/shadow-dom-minimal.html).
