@@ -77,6 +77,7 @@ the playlist and annotation mutation controls.
 | `enableCalibrate` | `true` | Interactive two-point calibration. |
 | `enableExport` | `true` | GLB, OBJ, STL, PNG and WebM export actions. |
 | `enableFullscreen` | `true` | Fullscreen action. |
+| `enableAR` | `false` | WebXR surface-placement action. The control appears only when the browser reports immersive AR support. |
 | `enableDeepLink` | `true` | View and annotation URL-hash restoration. |
 | `showFilmstrip` | `false` | Playlist thumbnail strip. |
 | `showAnnotations` | `true` | Spatial pins and cards. |

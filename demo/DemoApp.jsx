@@ -114,7 +114,7 @@ export default function DemoApp() {
                 <h1 className="demo-title">Try the GLB Model Viewer</h1>
                 <p className="demo-intro">
                   Explore the bundled 3D models, inspect calibrated measurements,
-                  annotations, texture filters, paradata, and export tools.
+                  annotations, texture filters, mobile augmented reality, paradata, and export tools.
                   This playground has every viewer feature enabled.
                 </p>
                 <div className="demo-actions">
@@ -195,6 +195,7 @@ export default function DemoApp() {
                 enableAnnotationCreate={true}
                 enableAnnotationEdit={true}
                 enableAnnotationDelete={true}
+                enableAR
                 playlist={DEMO_MODELS}
                 showFilmstrip
                 onSelectModel={(model) => handleSelectModel(model.id)}

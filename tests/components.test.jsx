@@ -288,6 +288,35 @@ function ExportHarness() {
         setDownloadMenuOpen={setOpen} loading={false} error={null} exporting={false} recordingVideo={false} />;
 }
 
+it('shows an AR action only when enabled and reports its active state', async () => {
+    const onToggleAR = vi.fn();
+    const props = {
+        showHeader: false,
+        enableCalibrate: false,
+        enableMeasure: false,
+        enableAnnotationCreate: false,
+        enableDeepLink: false,
+        enableExport: false,
+        showTelemetry: false,
+        showThemeToggle: false,
+        enableFullscreen: false,
+    };
+    const { rerender } = render(<TopBar {...props} />);
+    expect(screen.queryByRole('button', { name: /augmented reality/i })).toBeNull();
+
+    rerender(<TopBar {...props} enableAR onToggleAR={onToggleAR} />);
+    expect(screen.getByRole('button', { name: 'Augmented reality unavailable on this device' }).disabled).toBe(true);
+
+    rerender(<TopBar {...props} enableAR arSupported onToggleAR={onToggleAR} />);
+    const enter = screen.getByRole('button', { name: 'View model in augmented reality' });
+    expect(enter.getAttribute('aria-pressed')).toBe('false');
+    await userEvent.click(enter);
+    expect(onToggleAR).toHaveBeenCalledTimes(1);
+
+    rerender(<TopBar {...props} enableAR arSupported arActive onToggleAR={onToggleAR} />);
+    expect(screen.getByRole('button', { name: 'Exit augmented reality' }).getAttribute('aria-pressed')).toBe('true');
+});
+
 it('renders an accessible linked brand logo in the title card', () => {
     render(<TopBar title="Object" showHeader
         logo={{ src: '/brand.svg', alt: 'Museum', href: '/collection', width: 96, height: 32 }}

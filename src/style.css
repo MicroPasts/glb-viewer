@@ -507,6 +507,41 @@
     backdrop-filter: blur(24px);
 }
 
+.gmv-root .gmv-ar-status {
+    position: absolute;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    z-index: 70;
+    display: flex;
+    max-width: calc(100% - 32px);
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    transform: translateX(-50%);
+    border: 1px solid rgb(245 158 11 / 55%);
+    border-radius: 999px;
+    background: rgb(15 23 42 / 92%);
+    color: #f8fafc;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 28%);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.gmv-root .gmv-ar-status button {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: #f59e0b;
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.gmv-root.gmv-ar-active .gmv-hud-panel,
+.gmv-root.gmv-ar-active .gmv-controls-toggle,
+.gmv-root.gmv-ar-active .gmv-controls-panel-toggle {
+    display: none;
+}
+
 .gmv-root .gmv-compact-tool-rail {
     display: none;
 }

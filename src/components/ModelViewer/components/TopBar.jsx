@@ -26,6 +26,9 @@ export default function TopBar({
     showTelemetry = true,
     showThemeToggle = true,
     enableFullscreen = true,
+    enableAR = false,
+    arSupported = false,
+    arActive = false,
     downloadMenuOpen,
     setDownloadMenuOpen,
     loading,
@@ -46,6 +49,7 @@ export default function TopBar({
     onToggleParadata,
     onToggleInspect,
     onToggleFullscreen,
+    onToggleAR,
 }) {
     const exportMenuRef = useRef(null);
     const exportButtonRef = useRef(null);
@@ -63,7 +67,8 @@ export default function TopBar({
         hasParadata ||
         showTelemetry ||
         showThemeToggle ||
-        enableFullscreen;
+        enableFullscreen ||
+        enableAR;
 
     if (!showHeader && !hasAnyTool) return null;
 
@@ -369,6 +374,35 @@ export default function TopBar({
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
                                 </svg>
                             )}
+                        </button>
+                    )}
+
+                    {enableAR && (
+                        <button
+                            type="button"
+                            onClick={onToggleAR}
+                            disabled={!arSupported && !arActive}
+                            aria-pressed={arActive}
+                            aria-label={arActive
+                                ? 'Exit augmented reality'
+                                : arSupported
+                                  ? 'View model in augmented reality'
+                                  : 'Augmented reality unavailable on this device'}
+                            title={arActive
+                                ? 'Exit AR'
+                                : arSupported
+                                  ? 'Place this model in AR'
+                                  : 'AR requires a WebXR-compatible mobile browser over HTTPS'}
+                            className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border disabled:opacity-45 disabled:cursor-not-allowed backdrop-blur-md transition-all shadow-xl ${
+                                arActive
+                                    ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-emerald-500/20'
+                                    : pillBtnInactive
+                            }`}
+                        >
+                            <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3zm0 0v18M3.5 7.5 12 12l8.5-4.5" />
+                            </svg>
+                            <span className="hidden sm:inline">{arActive ? 'Exit AR' : 'AR'}</span>
                         </button>
                     )}
                 </div>

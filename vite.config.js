@@ -1,8 +1,49 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
+import { readFile } from 'node:fs/promises';
 
 const browserTarget = ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'];
+const repositoryRoot = import.meta.dirname;
+
+function documentationPlugin() {
+    return {
+        name: 'serve-generated-documentation',
+        configureServer(server) {
+            server.middlewares.use(async (request, response, next) => {
+                const pathname = new URL(request.url || '/', 'http://localhost').pathname;
+                if (!pathname.startsWith('/documentation/') || pathname.includes('..')) {
+                    next();
+                    return;
+                }
+
+                const relativePath = pathname.slice('/documentation/'.length) || 'index.html';
+                const filePath = resolve(repositoryRoot, 'docs/documentation', relativePath);
+                const documentationRoot = resolve(repositoryRoot, 'docs/documentation');
+                if (!filePath.startsWith(`${documentationRoot}/`)) {
+                    next();
+                    return;
+                }
+
+                try {
+                    const content = await readFile(filePath);
+                    response.statusCode = 200;
+                    response.setHeader('Content-Type', filePath.endsWith('.css')
+                        ? 'text/css; charset=utf-8'
+                        : 'text/html; charset=utf-8');
+                    response.end(content);
+                } catch (error) {
+                    if (error.code === 'ENOENT') {
+                        response.statusCode = 404;
+                        response.end('Documentation not found. Run npm run build:docs.');
+                        return;
+                    }
+                    next(error);
+                }
+            });
+        },
+    };
+}
 
 export default defineConfig(({ command, mode }) => {
     const sharedCss = {
@@ -13,7 +54,7 @@ export default defineConfig(({ command, mode }) => {
         return {
             root: resolve(import.meta.dirname, 'demo'),
             publicDir: resolve(import.meta.dirname, 'demo/public'),
-            plugins: [react()],
+            plugins: [react(), documentationPlugin()],
             css: sharedCss,
             server: {
                 open: true,

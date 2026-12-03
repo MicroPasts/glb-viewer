@@ -77,6 +77,7 @@ export default function ModelViewer({
     enableCalibrate = true,
     enableExport = true,
     enableFullscreen = true,
+    enableAR = false,
     enableDeepLink = true,
 
     // Portable Spatial Annotations API (Controlled or Uncontrolled)
@@ -114,6 +115,11 @@ export default function ModelViewer({
     const rendererRef = useRef(null);
     const controlsRef = useRef(null);
     const loadModelRef = useRef(null);
+    const startARRef = useRef(null);
+    const arSessionRef = useRef(null);
+    const arHitTestSourceRef = useRef(null);
+    const arReticleRef = useRef(null);
+    const arPlacedRef = useRef(false);
 
     // Scene Groups & Helpers
     const modelGroupRef = useRef(new THREE.Group());
@@ -213,6 +219,9 @@ export default function ModelViewer({
     }, [paradata]);
     const [downloadMenuOpen, setDownloadMenuOpen] = useState(false);
     const [isFullscreen, setIsFullscreen] = useState(false);
+    const [arSupported, setArSupported] = useState(false);
+    const [arActive, setArActive] = useState(false);
+    const [arPlaced, setArPlaced] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [recordingVideo, setRecordingVideo] = useState(false);
     const [toastMessage, setToastMessage] = useState(null);
@@ -521,6 +530,44 @@ export default function ModelViewer({
         document.addEventListener('fullscreenchange', handleFullscreenChange);
         return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
     }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        if (!enableAR || !navigator.xr?.isSessionSupported) {
+            setArSupported(false);
+            return undefined;
+        }
+        navigator.xr.isSessionSupported('immersive-ar').then(
+            (supported) => {
+                if (!cancelled) setArSupported(supported);
+            },
+            () => {
+                if (!cancelled) setArSupported(false);
+            }
+        );
+        return () => {
+            cancelled = true;
+        };
+    }, [enableAR]);
+
+    const startAR = useCallback(async () => {
+        if (!startARRef.current) return;
+        try {
+            await startARRef.current();
+        } catch (err) {
+            console.error('Could not start AR session:', err);
+            showToast('AR unavailable on this device');
+        }
+    }, [showToast]);
+
+    const exitAR = useCallback(async () => {
+        try {
+            await arSessionRef.current?.end();
+        } catch (err) {
+            console.error('Could not end AR session:', err);
+            showToast('Could not exit AR');
+        }
+    }, [showToast]);
 
     // Projection Switcher
     const switchProjection = useCallback((targetMode) => {
@@ -1033,10 +1080,10 @@ export default function ModelViewer({
         orthoCameraRef.current = orthoCamera;
         activeCameraRef.current = perspCamera;
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
         const preferredPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
         const updateRendererSize = (cssWidth, cssHeight) => {
-            const maxTextureSize = renderer.capabilities.maxTextureSize;
+            const maxTextureSize = renderer.capabilities.maxTextureSize || 16384;
             const maxPixels = 16_777_216;
             const pixelRatio = Math.min(
                 preferredPixelRatio,
@@ -1068,6 +1115,8 @@ export default function ModelViewer({
         controls.dampingFactor = 0.06;
         controls.autoRotateSpeed = 1.8;
         controlsRef.current = controls;
+        renderer.xr.enabled = true;
+        renderer.xr.setReferenceSpaceType('local');
 
         scene.add(new THREE.AmbientLight(0xffffff, 0.35));
         const lightRig = new THREE.Group();
@@ -1098,6 +1147,120 @@ export default function ModelViewer({
             gizmoRenderer.setSize(64, 64);
             gizmoRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         }
+
+        const arReticle = new THREE.Mesh(
+            new THREE.RingGeometry(0.08, 0.1, 32).rotateX(-Math.PI / 2),
+            new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.95 })
+        );
+        arReticle.matrixAutoUpdate = false;
+        arReticle.visible = false;
+        scene.add(arReticle);
+        arReticleRef.current = arReticle;
+
+        startARRef.current = async () => {
+            if (renderer.xr.isPresenting || arSessionRef.current) return;
+            const xr = navigator.xr;
+            if (!xr?.requestSession) throw new Error('WebXR is unavailable');
+
+            const model = modelGroupRef.current;
+            const originalTransform = {
+                position: model.position.clone(),
+                quaternion: model.quaternion.clone(),
+                scale: model.scale.clone(),
+                visible: model.visible,
+            };
+            const originalBackground = scene.background;
+            const originalAutoRotate = controls.autoRotate;
+            const helperVisibility = [gridHelperRef, boxHelperRef, clipHelperRef].map((ref) =>
+                ref.current ? ref.current.visible : null
+            );
+
+            const session = await xr.requestSession('immersive-ar', {
+                requiredFeatures: ['hit-test'],
+                optionalFeatures: ['dom-overlay', 'local-floor'],
+                domOverlay: { root: wrapperRef.current },
+            });
+            let controller = null;
+            let restoreComplete = false;
+            const restoreViewer = () => {
+                if (restoreComplete) return;
+                restoreComplete = true;
+                if (controller) {
+                    controller.removeEventListener('select', placeModel);
+                    scene.remove(controller);
+                }
+                arHitTestSourceRef.current?.cancel();
+                arHitTestSourceRef.current = null;
+                arSessionRef.current = null;
+                arPlacedRef.current = false;
+                arReticle.visible = false;
+                scene.background = originalBackground;
+                controls.enabled = true;
+                controls.autoRotate = originalAutoRotate;
+                [gridHelperRef, boxHelperRef, clipHelperRef].forEach((ref, index) => {
+                    if (ref.current && helperVisibility[index] !== null) {
+                        ref.current.visible = helperVisibility[index];
+                    }
+                });
+                model.position.copy(originalTransform.position);
+                model.quaternion.copy(originalTransform.quaternion);
+                model.scale.copy(originalTransform.scale);
+                model.visible = originalTransform.visible;
+                setArActive(false);
+                setArPlaced(false);
+            };
+            const placeModel = () => {
+                if (!arReticle.visible || arPlacedRef.current) return;
+                const position = new THREE.Vector3();
+                const quaternion = new THREE.Quaternion();
+                const scale = new THREE.Vector3();
+                arReticle.matrix.decompose(position, quaternion, scale);
+
+                const bounds = modelBoundsRef.current;
+                const center = bounds.getCenter(new THREE.Vector3());
+                const modelScale = scaleFactorRef.current ? scaleFactorRef.current / 1000 : 1;
+
+                model.scale.setScalar(modelScale);
+                model.quaternion.copy(quaternion);
+                model.position.set(
+                    position.x - center.x * modelScale,
+                    position.y - bounds.min.y * modelScale,
+                    position.z - center.z * modelScale
+                );
+                model.visible = true;
+                arReticle.visible = false;
+                arPlacedRef.current = true;
+                setArPlaced(true);
+            };
+            session.addEventListener('end', restoreViewer, { once: true });
+
+            try {
+                arSessionRef.current = session;
+                arPlacedRef.current = false;
+                setArPlaced(false);
+
+                controls.enabled = false;
+                controls.autoRotate = false;
+                scene.background = null;
+                model.visible = false;
+                [gridHelperRef, boxHelperRef, clipHelperRef].forEach((ref) => {
+                    if (ref.current) ref.current.visible = false;
+                });
+
+                await renderer.xr.setSession(session);
+                const viewerSpace = await session.requestReferenceSpace('viewer');
+                arHitTestSourceRef.current = await session.requestHitTestSource({ space: viewerSpace });
+                controller = renderer.xr.getController(0);
+                controller.addEventListener('select', placeModel);
+                scene.add(controller);
+                setArActive(true);
+                showToast('Move your device, then tap a surface to place');
+            } catch (err) {
+                await session.end().catch(() => {});
+                restoreViewer();
+                throw err;
+            }
+        };
 
         loadModelRef.current = (url) => {
             let isCancelled = false;
@@ -1320,18 +1483,26 @@ export default function ModelViewer({
 
         const timer = new THREE.Timer();
         timer.connect(document);
-        let animationFrameId;
         const tempMid = new THREE.Vector3();
         const tempPinPos = new THREE.Vector3();
         const tempNormal = new THREE.Vector3();
         const tempToCam = new THREE.Vector3();
         let lastUiSync = 0;
 
-        const animate = (now = 0) => {
-            animationFrameId = requestAnimationFrame(animate);
+        const animate = (now = 0, frame = null) => {
             timer.update(now);
             const delta = timer.getDelta();
             const activeCam = activeCameraRef.current || perspCamera;
+
+            if (frame && arHitTestSourceRef.current && !arPlacedRef.current) {
+                const referenceSpace = renderer.xr.getReferenceSpace();
+                if (referenceSpace) {
+                    const hit = frame.getHitTestResults(arHitTestSourceRef.current)[0];
+                    const pose = hit?.getPose(referenceSpace);
+                    arReticle.visible = Boolean(pose);
+                    if (pose) arReticle.matrix.fromArray(pose.transform.matrix);
+                }
+            }
 
             if (mixerRef.current && animPlayingRef.current) {
                 mixerRef.current.update(delta * animSpeedRef.current);
@@ -1437,7 +1608,7 @@ export default function ModelViewer({
                 setProjectedPins([]);
             }
         };
-        animate();
+        renderer.setAnimationLoop(animate);
 
         const syncSize = () => {
             const w = rootWrapper.clientWidth;
@@ -1463,7 +1634,9 @@ export default function ModelViewer({
 
         return () => {
             loadModelRef.current = null;
-            cancelAnimationFrame(animationFrameId);
+            startARRef.current = null;
+            arSessionRef.current?.end().catch(() => {});
+            renderer.setAnimationLoop(null);
             cancelAnimationFrame(rafSyncId);
             resizeObserver.disconnect();
             timer.dispose();
@@ -1482,6 +1655,8 @@ export default function ModelViewer({
                 }
             });
             if (gizmoRenderer) gizmoRenderer.dispose();
+            arReticle.geometry.dispose();
+            arReticle.material.dispose();
 
             if (renderer.domElement.parentNode) {
                 renderer.domElement.parentNode.removeChild(renderer.domElement);
@@ -1616,6 +1791,8 @@ export default function ModelViewer({
             part="viewer"
             className={`gmv-root ${className} relative w-full h-full font-sans select-none overflow-hidden bg-slate-100 dark:bg-slate-950 ${
                 theme === 'dark' ? 'dark' : ''
+            } ${
+                arActive ? 'gmv-ar-active' : ''
             }`}
             style={{
                 ...(themeOverrides.accent && { '--gmv-accent': themeOverrides.accent }),
@@ -1746,6 +1923,9 @@ export default function ModelViewer({
                     showTelemetry={showTelemetry}
                     showThemeToggle={showThemeToggle}
                     enableFullscreen={enableFullscreen}
+                    enableAR={enableAR}
+                    arSupported={arSupported}
+                    arActive={arActive}
                     downloadMenuOpen={downloadMenuOpen}
                     setDownloadMenuOpen={setDownloadMenuOpen}
                     loading={loading}
@@ -1787,6 +1967,7 @@ export default function ModelViewer({
                     onToggleParadata={() => setParadataOpenFor((prev) => prev === modelUrl ? null : modelUrl)}
                     onToggleInspect={() => setInspectOpen((prev) => !prev)}
                     onToggleFullscreen={toggleFullscreen}
+                    onToggleAR={arActive ? exitAR : startAR}
                 />
 
                 {toastMessage && (
@@ -1976,6 +2157,13 @@ export default function ModelViewer({
                     onClearMeasurements={clearMeasurements}
                     formatDistanceFn={formatDistWithState}
                 />
+            )}
+
+            {arActive && (
+                <div className="gmv-ar-status pointer-events-auto" role="status" aria-live="polite">
+                    <span>{arPlaced ? 'Model placed in AR' : 'Move your device, then tap a surface to place'}</span>
+                    <button type="button" onClick={exitAR}>Exit AR</button>
+                </div>
             )}
 
             {/* Custom App-Specific HUD Overlays */}

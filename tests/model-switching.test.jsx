@@ -18,9 +18,11 @@ vi.mock('three', async (importOriginal) => {
             }
             shadowMap = {};
             extensions = { has: () => false };
-            capabilities = {};
+            capabilities = { maxTextureSize: 8192 };
+            xr = { enabled: false, setReferenceSpaceType: vi.fn() };
             setPixelRatio = vi.fn();
             setSize = vi.fn();
+            setAnimationLoop = vi.fn();
             render = vi.fn();
             dispose = vi.fn();
             forceContextLoss = vi.fn();

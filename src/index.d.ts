@@ -188,6 +188,7 @@ export interface ModelViewerProps {
     enableCalibrate?: boolean;
     enableExport?: boolean;
     enableFullscreen?: boolean;
+    enableAR?: boolean;
     enableDeepLink?: boolean;
     annotations?: AnnotationInput[];
     defaultAnnotations?: AnnotationInput[];
@@ -236,6 +237,9 @@ export interface TopBarProps {
     showTelemetry?: boolean;
     showThemeToggle?: boolean;
     enableFullscreen?: boolean;
+    enableAR?: boolean;
+    arSupported?: boolean;
+    arActive?: boolean;
     downloadMenuOpen: boolean;
     setDownloadMenuOpen: StateSetter<boolean>;
     loading: boolean;
@@ -256,6 +260,7 @@ export interface TopBarProps {
     onToggleParadata?: () => void;
     onToggleInspect: () => void;
     onToggleFullscreen: () => void;
+    onToggleAR?: () => void;
 }
 
 export interface BottomToolbarProps {

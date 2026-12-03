@@ -29,7 +29,7 @@ const paradata: Paradata = {
     derivedAssets: { assets: [{ asset: 'Mesh', faces: 1200, filename: 'mesh.glb' }] },
 };
 <ModelViewer modelUrl="model.glb" paradata={paradata} showParadata />;
-<ModelViewer modelUrl="model.glb" showControlsToggle enableTextureFilters />;
+<ModelViewer modelUrl="model.glb" showControlsToggle enableTextureFilters enableAR />;
 <ModelViewer modelUrl="model.glb" className="museum-viewer"
     style={{ width: '100%' }} theme={{ accent: '#0ea5e9', text: '#ecfeff' }}
     logo={{ src: '/brand.svg', alt: 'Museum', href: '/', width: 96, height: 32 }} />;

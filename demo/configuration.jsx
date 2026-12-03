@@ -8,7 +8,7 @@ const DEFAULT_OPTIONS = {
     showReferenceObjects: true, showAnimationTimeline: true, showThemeToggle: true,
     showTelemetry: true, showParadata: false, showControlsToggle: true,
     showFilmstrip: false, enableTextureFilters: true, enableMeasure: true,
-    enableCalibrate: true, enableExport: true, enableFullscreen: true,
+    enableCalibrate: true, enableExport: true, enableFullscreen: true, enableAR: false,
     enableDeepLink: true, showAnnotations: true, showAnnotationTour: true,
     enableAnnotationCreate: false, enableAnnotationEdit: false, enableAnnotationDelete: false,
 };
@@ -23,6 +23,7 @@ const OPTION_GROUPS = [
         ['showBottomToolbar', 'Rendering toolbar'], ['enableTextureFilters', 'Texture filters'],
         ['enableMeasure', 'Measurement'], ['enableCalibrate', 'Calibration'],
         ['enableExport', 'Export and capture'], ['enableFullscreen', 'Fullscreen'],
+        ['enableAR', 'Augmented reality (supported devices)'],
     ]],
     ['Navigation and appearance', [
         ['showControlsToggle', 'Hide/show all controls'], ['showThemeToggle', 'Light/dark theme'],
