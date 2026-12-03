@@ -12,6 +12,7 @@ import { useViewerHotkeys } from '../src/components/ModelViewer/hooks/useViewerH
 import { calculateScaleBar, scaleNeedsUpdate } from '../src/components/ModelViewer/utils/scaleBar';
 import { projectedPinsChanged } from '../src/components/ModelViewer/utils/projectedPins';
 import ViewerControls from '../src/components/ModelViewer/components/ViewerControls';
+import BottomToolbar from '../src/components/ModelViewer/components/BottomToolbar';
 import TextureFilters from '../src/components/ModelViewer/components/TextureFilters';
 import { DEFAULT_TEXTURE_FILTERS, createTextureFilterUniforms, installTextureFilters } from '../src/components/ModelViewer/utils/textureFilters';
 import { MeshStandardMaterial, Texture } from 'three';
@@ -61,6 +62,49 @@ it('opens and closes the compact viewer tools without remounting control state',
     await user.click(screen.getByRole('button', { name: 'Close viewer tools panel' }));
     expect(controls.classList.contains('gmv-controls-mobile-open')).toBe(false);
     expect(screen.getByLabelText('Unsaved annotation')).toBeTruthy();
+});
+
+it('switches compact rendering drawers without losing selected values', async () => {
+    const { rerender } = render(
+        <BottomToolbar
+            shadingMode="pbr" setShadingMode={vi.fn()}
+            wireframe={false} setWireframe={vi.fn()}
+            clipEnabled={false} setClipEnabled={vi.fn()}
+            showGrid={false} setShowGrid={vi.fn()}
+            showBBox={false} setShowBBox={vi.fn()}
+            autoRotate={false} setAutoRotate={vi.fn()}
+            projectionMode="perspective" switchProjection={vi.fn()} setCameraView={vi.fn()}
+            lightAngle={45} setLightAngle={vi.fn()}
+            exposure={1} setExposure={vi.fn()}
+            envIntensity={0.8} setEnvIntensity={vi.fn()}
+            bgColor="#090d16" setBgColor={vi.fn()}
+        />
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Open appearance tools' }));
+    expect(screen.getByRole('button', { name: 'PBR' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Close appearance tools' }).getAttribute('aria-expanded')).toBe('true');
+
+    await user.click(screen.getByRole('button', { name: 'Open camera tools' }));
+    expect(screen.getByRole('button', { name: 'Close camera tools' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Open appearance tools' }).getAttribute('aria-expanded')).toBe('false');
+    rerender(
+        <BottomToolbar
+            shadingMode="relief" setShadingMode={vi.fn()}
+            wireframe={false} setWireframe={vi.fn()}
+            clipEnabled={false} setClipEnabled={vi.fn()}
+            showGrid={false} setShowGrid={vi.fn()}
+            showBBox={false} setShowBBox={vi.fn()}
+            autoRotate={false} setAutoRotate={vi.fn()}
+            projectionMode="perspective" switchProjection={vi.fn()} setCameraView={vi.fn()}
+            lightAngle={45} setLightAngle={vi.fn()}
+            exposure={1} setExposure={vi.fn()}
+            envIntensity={0.8} setEnvIntensity={vi.fn()}
+            bgColor="#090d16" setBgColor={vi.fn()}
+        />
+    );
+    expect(screen.getByRole('button', { name: 'Relief' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Close camera tools' })).toBeTruthy();
 });
 
 it('adjusts texture filters and resets all three without affecting other viewer settings', async () => {

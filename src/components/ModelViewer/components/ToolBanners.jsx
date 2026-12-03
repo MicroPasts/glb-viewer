@@ -27,7 +27,7 @@ export default function ToolBanners({
                 <div
                     role="region"
                     aria-label="Scale calibration controls"
-                    className="pointer-events-auto mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-white/95 text-slate-800 border-emerald-500/60 dark:bg-slate-900/95 dark:text-slate-100 dark:border-emerald-500/50 border px-4 py-2 rounded-2xl sm:rounded-full shadow-2xl text-xs max-w-full"
+                    className="gmv-calibration-banner pointer-events-auto mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-white/95 text-slate-800 border-emerald-500/60 dark:bg-slate-900/95 dark:text-slate-100 dark:border-emerald-500/50 border px-4 py-2 rounded-2xl sm:rounded-full shadow-2xl text-xs max-w-full"
                 >
                     {calibPoints.length < 2 ? (
                         <span aria-live="polite" className="text-emerald-700 dark:text-emerald-300 font-medium text-center">
@@ -73,7 +73,7 @@ export default function ToolBanners({
                 <div
                     role="region"
                     aria-label="Measurement tool controls"
-                    className="pointer-events-auto mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-amber-500/95 text-slate-950 px-4 py-1.5 rounded-2xl sm:rounded-full shadow-xl text-xs font-medium max-w-full"
+                    className="gmv-measurement-banner pointer-events-auto mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3 bg-amber-500/95 text-slate-950 px-4 py-1.5 rounded-2xl sm:rounded-full shadow-xl text-xs font-medium max-w-full"
                 >
                     <span aria-live="polite" className="text-center">
                         {pendingPoint
@@ -125,7 +125,7 @@ export default function ToolBanners({
                 <div
                     role="region"
                     aria-label="Cross-section slicing plane"
-                    className="pointer-events-auto ml-auto flex items-center gap-2.5 bg-white/95 text-slate-800 border-sky-500/50 dark:bg-slate-900/95 dark:text-slate-200 dark:border-sky-500/40 backdrop-blur-xl border rounded-xl px-3.5 py-2 shadow-2xl text-xs"
+                    className="gmv-slice-banner pointer-events-auto ml-auto flex items-center gap-2.5 bg-white/95 text-slate-800 border-sky-500/50 dark:bg-slate-900/95 dark:text-slate-200 dark:border-sky-500/40 backdrop-blur-xl border rounded-xl px-3.5 py-2 shadow-2xl text-xs"
                 >
                     <span className="font-mono text-[11px] uppercase text-sky-600 dark:text-sky-400">Slice</span>
                     <div role="group" aria-label="Slice axis" className="flex items-center gap-1 bg-slate-100 border-slate-200 dark:bg-slate-950 dark:border-slate-800 p-0.5 rounded-lg border">

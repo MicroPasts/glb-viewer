@@ -1,3 +1,4 @@
+import { useId, useState } from 'react';
 import { BG_PRESETS } from '../utils/threeHelpers';
 
 const SHADING_MODES = [
@@ -39,7 +40,14 @@ export default function BottomToolbar({
     setEnvIntensity,
     bgColor,
     setBgColor,
+    textureFilters = null,
+    showPlaylist = false,
+    playlistExpanded = false,
+    onTogglePlaylist,
 }) {
+    const panelId = useId();
+    const [activePanel, setActivePanel] = useState(null);
+
     const pillWellClass =
         'gmv-toolbar-group flex items-center gap-1 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 p-1 rounded-xl border';
 
@@ -50,13 +58,77 @@ export default function BottomToolbar({
                 : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300/80 dark:bg-slate-800/50 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-700/60'
         }`;
 
+    const compactTools = [
+        ...(showPlaylist ? [{
+            id: 'playlist',
+            label: 'Playlist',
+            icon: <><rect x="3" y="5" width="14" height="14" rx="2" /><path d="m17 9 4 3-4 3z" /></>,
+        }] : []),
+        {
+            id: 'material',
+            label: 'Appearance',
+            icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 0v18M3 12h18" />,
+        },
+        {
+            id: 'overlays',
+            label: 'Overlays',
+            icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />,
+        },
+        {
+            id: 'camera',
+            label: 'Camera',
+            icon: <><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 7h3l2-2h6l2 2h3v12H4z" /><circle cx="12" cy="13" r="3" /></>,
+        },
+        {
+            id: 'lighting',
+            label: 'Lighting',
+            icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6L7 7m10 10l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />,
+        },
+    ];
+    if (textureFilters) {
+        compactTools.splice(4, 0, {
+            id: 'texture',
+            label: 'Texture',
+            icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 5h16v14H4zM4 9h16M9 5v14m6-14v14" />,
+        });
+    }
+
     return (
         <nav
             aria-label="Viewport rendering and camera controls"
-            className="gmv-bottom-toolbar pointer-events-auto max-w-6xl w-full mx-auto bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-300 dark:border-slate-800/80 backdrop-blur-xl border rounded-xl p-1.5 shadow-2xl flex flex-wrap items-center justify-between gap-2 text-xs"
+            className={`gmv-bottom-toolbar pointer-events-auto max-w-6xl w-full mx-auto bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-300 dark:border-slate-800/80 backdrop-blur-xl border rounded-xl p-1.5 shadow-2xl flex flex-wrap items-center justify-between gap-2 text-xs ${activePanel ? 'gmv-compact-panel-open' : ''}`}
         >
+            <div className="gmv-compact-tool-rail" role="toolbar" aria-label="Viewport tool drawers">
+                {compactTools.map((tool) => (
+                    <button
+                        key={tool.id}
+                        type="button"
+                        aria-label={tool.id === 'playlist'
+                            ? `${playlistExpanded ? 'Hide' : 'Show'} model playlist`
+                            : `${activePanel === tool.id ? 'Close' : 'Open'} ${tool.label.toLowerCase()} tools`}
+                        aria-expanded={tool.id === 'playlist' ? playlistExpanded : activePanel === tool.id}
+                        aria-controls={tool.id === 'playlist' ? undefined : `${panelId}-${tool.id}`}
+                        title={tool.label}
+                        onClick={() => {
+                            if (tool.id === 'playlist') {
+                                onTogglePlaylist?.();
+                                return;
+                            }
+                            setActivePanel((current) => current === tool.id ? null : tool.id);
+                        }}
+                    >
+                        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            {tool.icon}
+                        </svg>
+                        <span>{tool.label}</span>
+                    </button>
+                ))}
+            </div>
+
             {/* Shading Modes */}
-            <div role="group" aria-label="Shading mode" className={pillWellClass}>
+            <div id={`${panelId}-material`} role="group" aria-label="Shading mode"
+                data-compact-panel="material"
+                className={`${pillWellClass} gmv-toolbar-section gmv-toolbar-material ${activePanel === 'material' ? 'gmv-section-active' : ''}`}>
                 {SHADING_MODES.map((mode) => (
                     <button
                         type="button"
@@ -75,7 +147,9 @@ export default function BottomToolbar({
             </div>
 
             {/* Viewport Overlays */}
-            <div role="group" aria-label="Viewport overlays" className="gmv-toolbar-group gmv-toolbar-options flex items-center gap-1">
+            <div id={`${panelId}-overlays`} role="group" aria-label="Viewport overlays"
+                data-compact-panel="overlays"
+                className={`gmv-toolbar-group gmv-toolbar-options gmv-toolbar-section flex items-center gap-1 ${activePanel === 'overlays' ? 'gmv-section-active' : ''}`}>
                 <button
                     type="button"
                     aria-pressed={wireframe}
@@ -129,7 +203,9 @@ export default function BottomToolbar({
             </div>
 
             {/* Projection & Camera Presets */}
-            <div role="group" aria-label="Camera projection and preset angles" className={pillWellClass}>
+            <div id={`${panelId}-camera`} role="group" aria-label="Camera projection and preset angles"
+                data-compact-panel="camera"
+                className={`${pillWellClass} gmv-toolbar-section gmv-toolbar-camera ${activePanel === 'camera' ? 'gmv-section-active' : ''}`}>
                 <button
                     type="button"
                     aria-pressed={projectionMode === 'orthographic'}
@@ -161,7 +237,8 @@ export default function BottomToolbar({
             </div>
 
             {/* Lighting & Background */}
-            <div className="gmv-toolbar-lighting flex items-center gap-2.5 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 px-2.5 py-1.5 rounded-xl border">
+            <div id={`${panelId}-lighting`} data-compact-panel="lighting"
+                className={`gmv-toolbar-lighting gmv-toolbar-section flex items-center gap-2.5 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 px-2.5 py-1.5 rounded-xl border ${activePanel === 'lighting' ? 'gmv-section-active' : ''}`}>
                 <label className="flex items-center gap-1" title="Raking Light Angle">
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Light</span>
                     <input
@@ -230,6 +307,12 @@ export default function BottomToolbar({
                     />
                 </div>
             </div>
+            {textureFilters && (
+                <div id={`${panelId}-texture`} data-compact-panel="texture"
+                    className={`gmv-toolbar-texture gmv-toolbar-section ${activePanel === 'texture' ? 'gmv-section-active' : ''}`}>
+                    {textureFilters}
+                </div>
+            )}
         </nav>
     );
 }

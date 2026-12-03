@@ -30,9 +30,17 @@ function PlaylistThumbnail({ modelUrl, dracoDecoderPath, ktx2TranscoderPath }) {
 
 export default function PlaylistFilmstrip({
     playlist, modelUrl, onSelectModel, dracoDecoderPath, ktx2TranscoderPath,
+    expanded: controlledExpanded,
+    onExpandedChange,
 }) {
-    const [expanded, setExpanded] = useState(true);
+    const [internalExpanded, setInternalExpanded] = useState(true);
+    const expanded = controlledExpanded ?? internalExpanded;
     const playlistId = useId();
+    const setExpanded = (nextValue) => {
+        const resolved = typeof nextValue === 'function' ? nextValue(expanded) : nextValue;
+        if (controlledExpanded === undefined) setInternalExpanded(resolved);
+        onExpandedChange?.(resolved);
+    };
     return (
         <div className="gmv-filmstrip-container pointer-events-auto">
             <nav id={playlistId} aria-label="Model playlist" className="gmv-filmstrip" hidden={!expanded}>

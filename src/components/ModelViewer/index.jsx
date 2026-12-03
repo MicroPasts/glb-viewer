@@ -221,6 +221,21 @@ export default function ModelViewer({
     const [animTime, setAnimTime] = useState(0);
     const [animDuration, setAnimDuration] = useState(0);
     const [animSpeed, setAnimSpeed] = useState(1);
+    const [playlistExpanded, setPlaylistExpanded] = useState(() => (
+        typeof window === 'undefined' ||
+        typeof window.matchMedia !== 'function' ||
+        !window.matchMedia('(max-width: 767px), (max-height: 600px)').matches
+    ));
+
+    useEffect(() => {
+        if (typeof window.matchMedia !== 'function') return undefined;
+        const compactQuery = window.matchMedia('(max-width: 767px), (max-height: 600px)');
+        const collapseOnCompact = (event) => {
+            if (event.matches) setPlaylistExpanded(false);
+        };
+        compactQuery.addEventListener?.('change', collapseOnCompact);
+        return () => compactQuery.removeEventListener?.('change', collapseOnCompact);
+    }, []);
 
     // Measurement Tool States
     const [measureMode, setMeasureMode] = useState(false);
@@ -1729,59 +1744,11 @@ export default function ModelViewer({
                     onToggleFullscreen={toggleFullscreen}
                 />
 
-                {annotationMode && enableAnnotationCreate && !draftAnchor && (
-                    <div
-                        role="status"
-                        className="pointer-events-auto mx-auto flex items-center gap-3 bg-white/95 border-amber-500/40 text-slate-800 dark:bg-slate-900/95 dark:border-amber-500/40 dark:text-slate-200 backdrop-blur-md border rounded-full px-4 py-1.5 shadow-2xl text-xs"
-                    >
-                        <span className="font-medium text-amber-600 dark:text-amber-300">
-                            Click any point on the 3D surface to drop an annotation pin
-                        </span>
-                        <button
-                            type="button"
-                            onClick={() => setAnnotationMode(false)}
-                            className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white underline font-medium"
-                        >
-                            Cancel
-                        </button>
-                    </div>
-                )}
-
-                <ToolBanners
-                    calibrationMode={calibrationMode && enableCalibrate}
-                    calibPoints={calibPoints}
-                    calibInputMm={calibInputMm}
-                    setCalibInputMm={setCalibInputMm}
-                    onApplyCalibration={handleApplyCalibration}
-                    onCancelCalibration={() => {
-                        setCalibrationMode(false);
-                        setCalibPoints([]);
-                    }}
-                    measureMode={measureMode && enableMeasure}
-                    pendingPoint={pendingPoint}
-                    isUnscaled={isUnscaled}
-                    enableCalibrate={enableCalibrate}
-                    measureUnit={measureUnit}
-                    setMeasureUnit={setMeasureUnit}
-                    onSwitchToCalibrate={() => {
-                        setMeasureMode(false);
-                        setPendingPoint(null);
-                        if (enableCalibrate) setCalibrationMode(true);
-                    }}
-                    measurementsCount={measurements.length}
-                    onClearMeasurements={clearMeasurements}
-                    clipEnabled={false}
-                    clipAxis={clipAxis}
-                    setClipAxis={setClipAxis}
-                    clipPercent={clipPercent}
-                    setClipPercent={setClipPercent}
-                />
-
                 {toastMessage && (
                     <div
                         role="status"
                         aria-live="polite"
-                        className="mx-auto px-4 py-1.5 rounded-full bg-white/95 border-amber-500/50 text-amber-700 dark:bg-slate-800/95 dark:border-amber-500/40 dark:text-amber-300 border text-xs font-medium shadow-2xl"
+                        className="gmv-toast mx-auto px-4 py-1.5 rounded-full bg-white/95 border-amber-500/50 text-amber-700 dark:bg-slate-800/95 dark:border-amber-500/40 dark:text-amber-300 border text-xs font-medium shadow-2xl"
                     >
                         {toastMessage}
                     </div>
@@ -1807,20 +1774,49 @@ export default function ModelViewer({
                         )}
                     </div>
 
+                </div>
+
+                <div className="gmv-bottom-status-stack">
+                    {annotationMode && enableAnnotationCreate && !draftAnchor && (
+                        <div
+                            role="status"
+                            className="gmv-annotation-banner pointer-events-auto mx-auto flex items-center gap-3 bg-white/95 border-amber-500/40 text-slate-800 dark:bg-slate-900/95 dark:border-amber-500/40 dark:text-slate-200 backdrop-blur-md border rounded-full px-4 py-1.5 shadow-2xl text-xs"
+                        >
+                            <span className="font-medium text-amber-600 dark:text-amber-300">
+                                Click any point on the 3D surface to drop an annotation pin
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setAnnotationMode(false)}
+                                className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white underline font-medium"
+                            >
+                                Cancel
+                            </button>
+                        </div>
+                    )}
+
                     <ToolBanners
-                        calibrationMode={false}
-                        calibPoints={[]}
-                        calibInputMm=""
+                        calibrationMode={calibrationMode && enableCalibrate}
+                        calibPoints={calibPoints}
+                        calibInputMm={calibInputMm}
                         setCalibInputMm={setCalibInputMm}
                         onApplyCalibration={handleApplyCalibration}
-                        onCancelCalibration={() => {}}
-                        measureMode={false}
-                        pendingPoint={null}
+                        onCancelCalibration={() => {
+                            setCalibrationMode(false);
+                            setCalibPoints([]);
+                        }}
+                        measureMode={measureMode && enableMeasure}
+                        pendingPoint={pendingPoint}
                         isUnscaled={isUnscaled}
+                        enableCalibrate={enableCalibrate}
                         measureUnit={measureUnit}
                         setMeasureUnit={setMeasureUnit}
-                        onSwitchToCalibrate={() => {}}
-                        measurementsCount={0}
+                        onSwitchToCalibrate={() => {
+                            setMeasureMode(false);
+                            setPendingPoint(null);
+                            if (enableCalibrate) setCalibrationMode(true);
+                        }}
+                        measurementsCount={measurements.length}
                         onClearMeasurements={clearMeasurements}
                         clipEnabled={clipEnabled}
                         clipAxis={clipAxis}
@@ -1847,9 +1843,6 @@ export default function ModelViewer({
                 )}
 
                 {/* Row 3: Main Bottom Toolbar */}
-                {showBottomToolbar && enableTextureFilters && hasTexture && shadingMode === 'pbr' && (
-                    <TextureFilters filters={textureFilters} onChange={setTextureFilters} />
-                )}
                 {showBottomToolbar && (
                     <BottomToolbar
                         shadingMode={shadingMode}
@@ -1875,11 +1868,18 @@ export default function ModelViewer({
                         setEnvIntensity={setEnvIntensity}
                         bgColor={bgColor}
                         setBgColor={setBgColor}
+                        textureFilters={enableTextureFilters && hasTexture && shadingMode === 'pbr'
+                            ? <TextureFilters filters={textureFilters} onChange={setTextureFilters} />
+                            : null}
+                        showPlaylist={showFilmstrip && playlist.length > 0 && Boolean(onSelectModel)}
+                        playlistExpanded={playlistExpanded}
+                        onTogglePlaylist={() => setPlaylistExpanded((expanded) => !expanded)}
                     />
                 )}
                 {showFilmstrip && playlist.length > 0 && onSelectModel && (
                     <PlaylistFilmstrip playlist={playlist} modelUrl={modelUrl} onSelectModel={onSelectModel}
-                        dracoDecoderPath={dracoDecoderPath} ktx2TranscoderPath={ktx2TranscoderPath} />
+                        dracoDecoderPath={dracoDecoderPath} ktx2TranscoderPath={ktx2TranscoderPath}
+                        expanded={playlistExpanded} onExpandedChange={setPlaylistExpanded} />
                 )}
             </div>
             </div>

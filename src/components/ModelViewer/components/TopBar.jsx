@@ -218,6 +218,11 @@ export default function TopBar({
                                 ref={exportButtonRef}
                                 type="button"
                                 aria-expanded={downloadMenuOpen}
+                                aria-label={recordingVideo
+                                    ? 'Turntable recording in progress'
+                                    : exporting
+                                      ? 'Export in progress'
+                                      : 'Export'}
                                 onClick={() => setDownloadMenuOpen((prev) => !prev)}
                                 disabled={loading || Boolean(error) || exporting || recordingVideo}
                                 className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border disabled:opacity-50 backdrop-blur-md transition-all shadow-xl ${pillBtnInactive}`}

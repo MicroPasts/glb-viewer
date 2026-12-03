@@ -120,11 +120,13 @@ You can also pass custom JSX overlays as `children` inside `<ModelViewer>`—the
 
 #### Clean View & Texture Filters
 
-On narrow or short screens, the viewer tools start in a compact right-side drawer behind the
-**Tools** button so the model remains unobstructed. The icon-based model tool strip (including
-Paradata when supplied) and XYZ orientation gimbal remain visible. The **Hide all** button still hides every control
-independently of the drawer; **Show all** restores the prior drawer state. On larger screens, the
-header and toolbars remain in their normal positions.
+On narrow or short screens, enabled model actions become an icon rail on the left so calibration,
+measurement, annotation, sharing, export, paradata, telemetry, theme, and fullscreen controls remain
+one tap away. Rendering settings are grouped into appearance, overlay, camera, lighting, and optional
+texture drawers opened from a second rail; only the selected group occupies space beside the model.
+The XYZ orientation gimbal remains visible. The **Hide all** button hides every control independently
+of the open drawer, and **Show all** restores the prior drawer state. On larger screens, the header and
+toolbars remain in their normal positions.
 
 The **Hide all** button in the upper-right hides the header, toolbars, playlist, scale,
 annotation UI, dialogs, and custom `children` overlays. **Show all** restores the UI without
