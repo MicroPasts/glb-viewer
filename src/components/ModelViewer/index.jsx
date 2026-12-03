@@ -1022,8 +1022,20 @@ export default function ModelViewer({
         activeCameraRef.current = perspCamera;
 
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-        renderer.setSize(width, height, false);
+        const preferredPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+        const updateRendererSize = (cssWidth, cssHeight) => {
+            const maxTextureSize = renderer.capabilities.maxTextureSize;
+            const maxPixels = 16_777_216;
+            const pixelRatio = Math.min(
+                preferredPixelRatio,
+                maxTextureSize / Math.max(1, cssWidth),
+                maxTextureSize / Math.max(1, cssHeight),
+                Math.sqrt(maxPixels / Math.max(1, cssWidth * cssHeight))
+            );
+            renderer.setPixelRatio(Math.max(0.01, pixelRatio));
+            renderer.setSize(cssWidth, cssHeight, false);
+        };
+        updateRendererSize(width, height);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.0;
         renderer.shadowMap.enabled = false;
@@ -1034,7 +1046,7 @@ export default function ModelViewer({
         // Studio Image-Based Lighting (IBL)
         const pmremGenerator = new THREE.PMREMGenerator(renderer);
         const roomEnv = new RoomEnvironment();
-        const envRT = pmremGenerator.fromScene(roomEnv, 0.04);
+        const envRT = pmremGenerator.fromScene(roomEnv);
         scene.environment = envRT.texture;
         roomEnv.dispose();
         pmremGenerator.dispose();
@@ -1294,7 +1306,8 @@ export default function ModelViewer({
             };
         };
 
-        const clock = new THREE.Clock();
+        const timer = new THREE.Timer();
+        timer.connect(document);
         let animationFrameId;
         const tempMid = new THREE.Vector3();
         const tempPinPos = new THREE.Vector3();
@@ -1304,7 +1317,8 @@ export default function ModelViewer({
 
         const animate = (now = 0) => {
             animationFrameId = requestAnimationFrame(animate);
-            const delta = clock.getDelta();
+            timer.update(now);
+            const delta = timer.getDelta();
             const activeCam = activeCameraRef.current || perspCamera;
 
             if (mixerRef.current && animPlayingRef.current) {
@@ -1426,7 +1440,7 @@ export default function ModelViewer({
                 orthoCamera.right = halfH * aspect;
                 orthoCamera.updateProjectionMatrix();
 
-                renderer.setSize(w, h, false);
+                updateRendererSize(w, h);
             }
         };
 
@@ -1440,6 +1454,7 @@ export default function ModelViewer({
             cancelAnimationFrame(animationFrameId);
             cancelAnimationFrame(rafSyncId);
             resizeObserver.disconnect();
+            timer.dispose();
             controls.dispose();
             envRT.dispose();
 
@@ -1460,7 +1475,6 @@ export default function ModelViewer({
                 renderer.domElement.parentNode.removeChild(renderer.domElement);
             }
             renderer.dispose();
-            renderer.forceContextLoss();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [setCameraView, switchProjection, clearMeasurements, disposeCurrentModel]);

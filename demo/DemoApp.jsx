@@ -99,7 +99,7 @@ export default function DemoApp() {
     };
 
     return (
-        <div style={{ width: '100vw', height: '100vh' }}>
+        <div style={{ width: '100%', height: '100dvh', minHeight: 1 }}>
             {current.paradataUrl && paradataError && (
                 <div role="alert" style={{ position: 'absolute', top: 0, left: 0, zIndex: 100, background: 'white', color: 'black', padding: 8 }}>
                     Failed to load the paradata record. See the browser console for details.

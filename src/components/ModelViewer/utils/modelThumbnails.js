@@ -26,7 +26,7 @@ export async function renderModelThumbnail(modelUrl, { dracoDecoderPath, ktx2Tra
         const room = new RoomEnvironment();
         const pmrem = new THREE.PMREMGenerator(renderer);
         try {
-            environment = pmrem.fromScene(room, 0.04);
+            environment = pmrem.fromScene(room);
         } finally {
             room.dispose();
             pmrem.dispose();
@@ -51,7 +51,6 @@ export async function renderModelThumbnail(modelUrl, { dracoDecoderPath, ktx2Tra
         draco.dispose();
         ktx2.dispose();
         renderer.dispose();
-        renderer.forceContextLoss();
     }
 }
 

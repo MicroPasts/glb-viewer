@@ -104,7 +104,7 @@ it('deduplicates requests, serializes rendering, and persists previews across mo
     const [image] = await Promise.all([first, second]);
     expect(image).toMatch(/^data:image\/png;base64,/);
     expect(mocks.dispose).toHaveBeenCalledTimes(2);
-    expect(mocks.contextLoss).toHaveBeenCalledTimes(2);
+    expect(mocks.contextLoss).not.toHaveBeenCalled();
     expect(localStorage.length).toBe(2);
     vi.resetModules();
     const { getModelThumbnail: getAfterReload } = await import('../src/components/ModelViewer/utils/modelThumbnails');
@@ -123,7 +123,7 @@ it('reports failed previews, continues the queue, and allows retry without selec
     await userEvent.click(screen.getByRole('button', { name: 'Retry preview' }));
     await waitFor(() => expect(screen.getAllByAltText('')).toHaveLength(2));
     expect(onSelectModel).not.toHaveBeenCalled();
-    expect(mocks.contextLoss).toHaveBeenCalledTimes(3);
+    expect(mocks.contextLoss).not.toHaveBeenCalled();
 });
 
 it('still displays a preview when persistent storage is unavailable and logs the limitation', async () => {
