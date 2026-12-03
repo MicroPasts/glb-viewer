@@ -519,12 +519,29 @@
     padding: 8px 10px;
     transform: translateX(-50%);
     border: 1px solid rgb(245 158 11 / 55%);
-    border-radius: 999px;
+    border-radius: 14px;
     background: rgb(15 23 42 / 92%);
     color: #f8fafc;
     box-shadow: 0 12px 30px rgb(0 0 0 / 28%);
     font-size: 12px;
-    white-space: nowrap;
+    white-space: normal;
+}
+
+.gmv-root .gmv-ar-instruction {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.gmv-root .gmv-ar-instruction small {
+    color: #fbbf24;
+    font-size: 10px;
+}
+
+.gmv-root .gmv-ar-surface-found {
+    border-color: #86efac;
+    box-shadow: 0 0 0 4px rgb(74 222 128 / 18%), 0 12px 30px rgb(0 0 0 / 28%);
 }
 
 .gmv-root .gmv-ar-status button {
@@ -540,6 +557,10 @@
 .gmv-root.gmv-ar-active .gmv-controls-toggle,
 .gmv-root.gmv-ar-active .gmv-controls-panel-toggle {
     display: none;
+}
+
+.gmv-root.gmv-ar-active {
+    background: transparent !important;
 }
 
 .gmv-root .gmv-compact-tool-rail {
@@ -675,6 +696,9 @@
         max-height: calc(50% - 62px);
         overflow-x: visible;
         overflow-y: auto;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
         flex-direction: column;
         flex-wrap: nowrap;
         justify-content: flex-start;
@@ -812,6 +836,9 @@
         width: 40px;
         max-height: calc(50% - 10px);
         overflow-y: auto;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
         flex-direction: column;
         gap: 5px;
         padding: 4px;

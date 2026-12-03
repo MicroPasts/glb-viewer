@@ -148,6 +148,7 @@ export default function TopBar({
                 <div
                     role="group"
                     aria-label="Model tools and export actions"
+                    onTouchMove={(event) => event.stopPropagation()}
                     className="gmv-top-actions pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end ml-auto"
                 >
                     {enableCalibrate && (

@@ -120,6 +120,7 @@ export default function ModelViewer({
     const arHitTestSourceRef = useRef(null);
     const arReticleRef = useRef(null);
     const arPlacedRef = useRef(false);
+    const arSurfaceFoundRef = useRef(false);
 
     // Scene Groups & Helpers
     const modelGroupRef = useRef(new THREE.Group());
@@ -222,6 +223,7 @@ export default function ModelViewer({
     const [arSupported, setArSupported] = useState(false);
     const [arActive, setArActive] = useState(false);
     const [arPlaced, setArPlaced] = useState(false);
+    const [arSurfaceFound, setArSurfaceFound] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [recordingVideo, setRecordingVideo] = useState(false);
     const [toastMessage, setToastMessage] = useState(null);
@@ -1148,10 +1150,16 @@ export default function ModelViewer({
             gizmoRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         }
 
-        const arReticle = new THREE.Mesh(
-            new THREE.RingGeometry(0.08, 0.1, 32).rotateX(-Math.PI / 2),
-            new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.95 })
+        const arReticle = new THREE.Group();
+        const arReticleRing = new THREE.Mesh(
+            new THREE.RingGeometry(0.1, 0.14, 48).rotateX(-Math.PI / 2),
+            new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false })
         );
+        const arReticleDot = new THREE.Mesh(
+            new THREE.CircleGeometry(0.026, 32).rotateX(-Math.PI / 2),
+            new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide, depthWrite: false })
+        );
+        arReticle.add(arReticleRing, arReticleDot);
         arReticle.matrixAutoUpdate = false;
         arReticle.visible = false;
         scene.add(arReticle);
@@ -1193,6 +1201,7 @@ export default function ModelViewer({
                 arHitTestSourceRef.current = null;
                 arSessionRef.current = null;
                 arPlacedRef.current = false;
+                arSurfaceFoundRef.current = false;
                 arReticle.visible = false;
                 scene.background = originalBackground;
                 controls.enabled = true;
@@ -1208,6 +1217,7 @@ export default function ModelViewer({
                 model.visible = originalTransform.visible;
                 setArActive(false);
                 setArPlaced(false);
+                setArSurfaceFound(false);
             };
             const placeModel = () => {
                 if (!arReticle.visible || arPlacedRef.current) return;
@@ -1237,7 +1247,9 @@ export default function ModelViewer({
             try {
                 arSessionRef.current = session;
                 arPlacedRef.current = false;
+                arSurfaceFoundRef.current = false;
                 setArPlaced(false);
+                setArSurfaceFound(false);
 
                 controls.enabled = false;
                 controls.autoRotate = false;
@@ -1500,7 +1512,15 @@ export default function ModelViewer({
                     const hit = frame.getHitTestResults(arHitTestSourceRef.current)[0];
                     const pose = hit?.getPose(referenceSpace);
                     arReticle.visible = Boolean(pose);
-                    if (pose) arReticle.matrix.fromArray(pose.transform.matrix);
+                    if (pose) {
+                        arReticle.matrix.fromArray(pose.transform.matrix);
+                        const pulse = 1 + Math.sin(now * 0.006) * 0.08;
+                        arReticleRing.scale.setScalar(pulse);
+                    }
+                    if (arSurfaceFoundRef.current !== Boolean(pose)) {
+                        arSurfaceFoundRef.current = Boolean(pose);
+                        setArSurfaceFound(arSurfaceFoundRef.current);
+                    }
                 }
             }
 
@@ -1655,8 +1675,10 @@ export default function ModelViewer({
                 }
             });
             if (gizmoRenderer) gizmoRenderer.dispose();
-            arReticle.geometry.dispose();
-            arReticle.material.dispose();
+            arReticle.traverse((child) => {
+                child.geometry?.dispose();
+                child.material?.dispose();
+            });
 
             if (renderer.domElement.parentNode) {
                 renderer.domElement.parentNode.removeChild(renderer.domElement);
@@ -2160,8 +2182,21 @@ export default function ModelViewer({
             )}
 
             {arActive && (
-                <div className="gmv-ar-status pointer-events-auto" role="status" aria-live="polite">
-                    <span>{arPlaced ? 'Model placed in AR' : 'Move your device, then tap a surface to place'}</span>
+                <div className={`gmv-ar-status pointer-events-auto ${arSurfaceFound ? 'gmv-ar-surface-found' : ''}`} role="status" aria-live="polite">
+                    <span className="gmv-ar-instruction">
+                        <strong>
+                            {arPlaced
+                                ? 'Model placed'
+                                : arSurfaceFound
+                                  ? 'Surface found — tap to place'
+                                  : 'Move slowly to detect a flat surface'}
+                        </strong>
+                        <small>
+                            {isUnscaled
+                                ? 'Native model scale — physical size is unverified'
+                                : `True-scale placement · ${formattedDims}`}
+                        </small>
+                    </span>
                     <button type="button" onClick={exitAR}>Exit AR</button>
                 </div>
             )}
