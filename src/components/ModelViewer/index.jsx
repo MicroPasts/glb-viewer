@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo, useId } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -249,6 +249,9 @@ export default function ModelViewer({
         typeof window.matchMedia !== 'function' ||
         !window.matchMedia('(max-width: 767px), (max-height: 600px)').matches
     ));
+    const playlistId = useId();
+    const telemetryDrawerId = useId();
+    const paradataDrawerId = useId();
 
     useEffect(() => {
         if (typeof window.matchMedia !== 'function') return undefined;
@@ -1795,6 +1798,13 @@ export default function ModelViewer({
     }, [bgColor]);
 
     useEffect(() => {
+        const ring = arReticleRef.current?.children[0];
+        if (ring?.material) {
+            ring.material.color.set(themeOverrides.accent || '#fbbf24');
+        }
+    }, [themeOverrides.accent]);
+
+    useEffect(() => {
         if (gridHelperRef.current) gridHelperRef.current.visible = showGrid;
     }, [showGrid, loading]);
 
@@ -1841,7 +1851,7 @@ export default function ModelViewer({
                 onPointerDown={handleCanvasPointerDown}
                 onPointerUp={controlsVisible && !loading && !error ? handleCanvasPointerUp : undefined}
                 onDoubleClick={handleCanvasDoubleClick}
-                className={`w-full h-full focus:outline-hidden ${
+                className={`w-full h-full ${
                     controlsVisible && !loading && !error && (measureMode || calibrationMode || annotationMode)
                         ? 'cursor-crosshair'
                         : 'cursor-grab active:cursor-grabbing'
@@ -1852,7 +1862,7 @@ export default function ModelViewer({
             {loading && (
                 <div
                     role="status"
-                    aria-live="polite"
+                    aria-live="off"
                     aria-busy="true"
                     className={hasLoadedModel
                         ? 'gmv-model-load-status'
@@ -1900,6 +1910,9 @@ export default function ModelViewer({
 
             <ViewerControls visible={controlsVisible} showToggle={showControlsToggle}
                 onToggle={() => setControlsHidden((hidden) => !hidden)}>
+            <span className="gmv-sr-only" role="status" aria-live="polite">
+                {`${shadingMode} shading, ${projectionMode} projection`}
+            </span>
             {/* Projected 2D Measurement Badges */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
                 {measurements.map(
@@ -1948,6 +1961,8 @@ export default function ModelViewer({
                     enableAR={enableAR}
                     arSupported={arSupported}
                     arActive={arActive}
+                    telemetryControlsId={telemetryDrawerId}
+                    paradataControlsId={paradataDrawerId}
                     downloadMenuOpen={downloadMenuOpen}
                     setDownloadMenuOpen={setDownloadMenuOpen}
                     loading={loading}
@@ -2011,7 +2026,7 @@ export default function ModelViewer({
                         <div aria-hidden="true" className="gmv-gizmo flex flex-col items-center shrink-0">
                             <div className="gmv-gizmo-viewport">
                                 <canvas ref={gizmoCanvasRef} width={64} height={64} className="w-14 h-14 sm:w-16 sm:h-16 opacity-85" />
-                                <svg className="gmv-gizmo-fallback" viewBox="0 0 64 64" fill="none">
+                                <svg aria-hidden="true" className="gmv-gizmo-fallback" viewBox="0 0 64 64" fill="none">
                                     <path d="M32 34V10" stroke="#7dd3fc" strokeWidth="3" />
                                     <path d="m32 34 20 11" stroke="#f87171" strokeWidth="3" />
                                     <path d="M32 34 12 45" stroke="#86efac" strokeWidth="3" />
@@ -2063,6 +2078,7 @@ export default function ModelViewer({
                         onCancelCalibration={() => {
                             setCalibrationMode(false);
                             setCalibPoints([]);
+                            requestAnimationFrame(() => mountRef.current?.focus());
                         }}
                         measureMode={measureMode && enableMeasure}
                         pendingPoint={pendingPoint}
@@ -2131,12 +2147,14 @@ export default function ModelViewer({
                             ? <TextureFilters filters={textureFilters} onChange={setTextureFilters} />
                             : null}
                         showPlaylist={showFilmstrip && playlist.length > 0 && Boolean(onSelectModel)}
+                        playlistId={playlistId}
                         playlistExpanded={playlistExpanded}
                         onTogglePlaylist={() => setPlaylistExpanded((expanded) => !expanded)}
                     />
                 )}
                 {showFilmstrip && playlist.length > 0 && onSelectModel && (
                     <PlaylistFilmstrip playlist={playlist} modelUrl={modelUrl} onSelectModel={onSelectModel}
+                        id={playlistId}
                         dracoDecoderPath={dracoDecoderPath} ktx2TranscoderPath={ktx2TranscoderPath}
                         expanded={playlistExpanded} onExpandedChange={setPlaylistExpanded} />
                 )}
@@ -2167,6 +2185,7 @@ export default function ModelViewer({
 
             {showTelemetry && (
                 <TelemetryDrawer
+                    id={telemetryDrawerId}
                     isOpen={controlsVisible && inspectOpen}
                     onClose={() => setInspectOpen(false)}
                     formattedDims={formattedDims}
@@ -2204,7 +2223,7 @@ export default function ModelViewer({
             {/* Custom App-Specific HUD Overlays */}
             {children}
             {showParadata && paradata && (
-                <ParadataDrawer isOpen={controlsVisible && paradataOpen} onClose={() => setParadataOpenFor(null)} paradata={paradata} />
+                <ParadataDrawer id={paradataDrawerId} isOpen={controlsVisible && paradataOpen} onClose={() => setParadataOpenFor(null)} paradata={paradata} />
             )}
             </ViewerControls>
         </div>

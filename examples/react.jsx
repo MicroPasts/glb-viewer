@@ -12,6 +12,7 @@ function App() {
                 knownMaxDimensionMm={240}
                 initialTheme="dark"
                 theme={{ accent: '#38bdf8', accentContrast: '#082f49' }}
+                enableAR
             />
         </main>
     );

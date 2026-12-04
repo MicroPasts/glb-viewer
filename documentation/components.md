@@ -67,6 +67,7 @@ Render standalone HUD components under `.gmv-root`; add `.dark` for dark mode.
 
 | Props | Purpose |
 | --- | --- |
+| `id` | Optional controlled ID for `aria-controls` wiring. |
 | `isOpen`, `onClose` | Visibility and close handler. |
 | `formattedDims` | Display-ready bounding-box dimensions. |
 | `isUnscaled`, `scaleSource` | Calibration status. |
@@ -81,6 +82,9 @@ Render standalone HUD components under `.gmv-root`; add `.dark` for dark mode.
 ```jsx
 <ParadataDrawer isOpen={open} onClose={() => setOpen(false)} paradata={record} />
 ```
+
+`ParadataDrawer` accepts an optional `id` for disclosure relationships. Closing
+the dialog restores focus to the element that opened it.
 
 ## `AnimationTimeline`
 
@@ -109,6 +113,9 @@ The host supplies React state and setters:
 - `envIntensity`, `setEnvIntensity`
 - `exposure`, `setExposure`
 - `bgColor`, `setBgColor`
+- Optional `textureFilters`, `showPlaylist`, `playlistId`,
+  `playlistExpanded`, and `onTogglePlaylist` props for compact texture and
+  playlist drawers
 
 ## `TopBar`
 
@@ -116,6 +123,17 @@ The host supplies React state and setters:
 feature flags, export statuses, and all corresponding `onToggle`, sharing and
 export callbacks. See `TopBarProps` in the package declarations for the exact
 TypeScript signatures.
+
+For AR, pass `enableAR`, capability state `arSupported`, active state
+`arActive`, and `onToggleAR`. Keep the button mounted on unsupported devices so
+its `aria-disabled` explanation remains keyboard-discoverable.
+
+## Accessibility behavior
+
+See the [Accessibility guide](./accessibility.md). Standalone components retain
+the same named regions, native controls, tooltips, pressed/expanded state, and
+minimum target behavior as the full viewer. Hosts must preserve focus movement
+and callbacks when composing them.
 
 ## Annotation helpers
 

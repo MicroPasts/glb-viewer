@@ -109,7 +109,7 @@ it('retains the renderer, controls, open filter panel, and settings while replac
     expect(first.scene.parent).toBe(group);
     expect(screen.getByRole('application').getAttribute('aria-busy')).toBe('true');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Normals', exact: true }));
+    await userEvent.click(screen.getByRole('button', { name: 'Shading mode: Normals', exact: true }));
     const normals = first.scene.children[0].material;
     const disposeNormals = vi.spyOn(normals, 'dispose');
     act(() => mocks.loads[1].onLoad(second));

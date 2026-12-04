@@ -100,6 +100,16 @@ export default function AnnotationOverlay({
     const selectedAnnotation = selectedIndex >= 0 ? annotations[selectedIndex] : null;
     const selectedPin = projectedPins.find((p) => p.id === selectedId);
     const isSheetOpen = Boolean(selectedAnnotation || (canCreate && draftAnchor));
+    const previousSheetFocusRef = useRef(null);
+    useEffect(() => {
+        if (!isSheetOpen) return undefined;
+        previousSheetFocusRef.current = document.activeElement;
+        return () => {
+            if (previousSheetFocusRef.current?.isConnected) {
+                previousSheetFocusRef.current.focus();
+            }
+        };
+    }, [isSheetOpen]);
 
     const startEditing = (ann) => {
         setError('');
@@ -211,7 +221,7 @@ export default function AnnotationOverlay({
     return (
         <>
             {/* 1. Projected 2D Spatial Pins */}
-            <div aria-label="3D model annotations" className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 10 }}>
+            <div role="group" aria-label="3D model annotations" className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 10 }}>
                 {projectedPins.map((pin) => {
                     if (!pin.visible) return null;
                     const isSelected = pin.id === selectedId;
@@ -262,6 +272,7 @@ export default function AnnotationOverlay({
                                 <button
                                     type="button"
                                     disabled={submitting}
+                                    aria-label="Cancel annotation edit"
                                     onClick={() => { setEditingId(null); setError(''); }}
                                     className="px-1.5 py-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                                 >
@@ -296,7 +307,7 @@ export default function AnnotationOverlay({
                                                 onClick={() => handleStepTour(-1)}
                                                 className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                                             >
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
                                                 </svg>
                                             </button>
@@ -306,7 +317,7 @@ export default function AnnotationOverlay({
                                                 onClick={() => handleStepTour(1)}
                                                 className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                                             >
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                                                 </svg>
                                             </button>
@@ -318,7 +329,7 @@ export default function AnnotationOverlay({
                                         onClick={() => onSelect?.(null)}
                                         className="p-1.5 lg:p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800"
                                     >
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                         </svg>
                                     </button>
@@ -414,6 +425,7 @@ export default function AnnotationOverlay({
                                 type="button"
                                 disabled={submitting}
                                 onClick={onCancelDraft}
+                                aria-label="Cancel new annotation"
                                 className="px-1.5 py-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                             >
                                 Cancel
@@ -460,7 +472,7 @@ export default function AnnotationOverlay({
                         onClick={() => handleStepTour(-1)}
                         className="p-1.5 lg:p-1 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0"
                     >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
@@ -468,6 +480,9 @@ export default function AnnotationOverlay({
                     <button
                         type="button"
                         onClick={() => handleStepTour(1)}
+                        aria-label={selectedAnnotation
+                            ? `View next annotation after ${selectedAnnotation.body.title}`
+                            : `Start annotation tour with ${annotations.length} pins`}
                         className="px-1.5 lg:px-2 font-mono text-[11px] font-medium truncate"
                     >
                         {selectedAnnotation ? (
@@ -488,7 +503,7 @@ export default function AnnotationOverlay({
                         onClick={() => handleStepTour(1)}
                         className="p-1.5 lg:p-1 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0"
                     >
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
                         </svg>
                     </button>

@@ -11,6 +11,7 @@
   <div class="layout">
     <nav aria-label="Documentation"><a href="./index.html">Overview</a>
 <a href="./getting-started.html" aria-current="page">Getting Started</a>
+<a href="./accessibility.html">Accessibility</a>
 <a href="./examples.html">Examples</a>
 <a href="./configuration.html">Configuration</a>
 <a href="./data-shapes.html">Data Shapes</a>
@@ -65,11 +66,13 @@ export function Artifact() {
 <h2>Asset and decoder URLs</h2>
 <p>Serve the app and model over HTTP(S). Models, external buffers, textures and decoder files on another origin need appropriate CORS headers. Paths configured with <code>dracoDecoderPath</code> and <code>ktx2TranscoderPath</code> are directory URLs and should end with <code>/</code>.</p>
 <h2>Production checklist</h2>
-<p>1. Confirm the model returns the expected binary or glTF JSON response. 2. Configure a physical dimension or accept unscaled display. 3. Self-host decoders when the deployment must work offline. 4. Test WebGL, memory and download size on the lowest-spec intended device. 5. Add <code>onError</code> during integration so failed assets are visible to your app.</p>
+<p>1. Confirm the model returns the expected binary or glTF JSON response. 2. Configure a physical dimension or accept unscaled display. 3. Self-host decoders when the deployment must work offline. 4. Test WebGL, memory and download size on the lowest-spec intended device. 5. Add <code>onError</code> during integration so failed assets are visible to your app. 6. Review the <a href="./accessibility.html">Accessibility guide</a> and test keyboard, zoom, reflow, contrast, and custom overlays in the host page.</p>
 <h2>Next steps</h2>
 <ul>
 <li>See <a href="./configuration.html">Configuration</a> for every <code>ModelViewer</code> prop.</li>
 <li>See <a href="./examples.html">Examples</a> for copyable integration patterns.</li>
+<li>See <a href="./accessibility.html">Accessibility</a> for keyboard, screen-reader, focus,</li>
+<p>touch target, contrast, and AR guidance.</p>
 <li>See <a href="./data-shapes.html">Data shapes</a> for playlist, annotation and paradata JSON.</li>
 <li>See <a href="./shadow-dom.html">Shadow DOM</a> for attribute and event details.</li>
 </ul></main>

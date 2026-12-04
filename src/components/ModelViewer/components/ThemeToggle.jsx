@@ -1,16 +1,19 @@
+import AccessibleTooltip from './AccessibleTooltip';
+
 export default function ThemeToggle({ theme, onToggleTheme }) {
     const isDark = theme === 'dark';
 
     return (
-        <button
+        <AccessibleTooltip content={isDark ? 'Switch to light mode' : 'Switch to dark mode'} placement="right"><button
             type="button"
             onClick={onToggleTheme}
+            aria-pressed={!isDark}
             aria-label={isDark ? 'Switch viewer UI to light mode' : 'Switch viewer UI to dark mode'}
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             className="flex items-center justify-center p-2 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl bg-white/90 text-slate-700 border-slate-200/90 hover:bg-slate-100 dark:bg-slate-900/85 dark:text-slate-200 dark:border-slate-800/80 dark:hover:bg-slate-800"
         >
             {isDark ? (
-                <svg aria-hidden="true" className="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -19,7 +22,7 @@ export default function ThemeToggle({ theme, onToggleTheme }) {
                     />
                 </svg>
             ) : (
-                <svg aria-hidden="true" className="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -28,6 +31,6 @@ export default function ThemeToggle({ theme, onToggleTheme }) {
                     />
                 </svg>
             )}
-        </button>
+        </button></AccessibleTooltip>
     );
 }

@@ -25,17 +25,19 @@ function PlaylistThumbnail({ modelUrl, dracoDecoderPath, ktx2TranscoderPath }) {
     }
     return result?.src
         ? <img src={result.src} alt="" width={160} height={112} />
-        : <span className="gmv-thumbnail-message">Generating preview...</span>;
+        : <span role="status" aria-live="polite" className="gmv-thumbnail-message">Generating preview...</span>;
 }
 
 export default function PlaylistFilmstrip({
     playlist, modelUrl, onSelectModel, dracoDecoderPath, ktx2TranscoderPath,
     expanded: controlledExpanded,
     onExpandedChange,
+    id,
 }) {
     const [internalExpanded, setInternalExpanded] = useState(true);
     const expanded = controlledExpanded ?? internalExpanded;
-    const playlistId = useId();
+    const generatedId = useId();
+    const playlistId = id || generatedId;
     const setExpanded = (nextValue) => {
         const resolved = typeof nextValue === 'function' ? nextValue(expanded) : nextValue;
         if (controlledExpanded === undefined) setInternalExpanded(resolved);
@@ -63,6 +65,7 @@ export default function PlaylistFilmstrip({
                 })}
             </nav>
             <button type="button" className="gmv-filmstrip-toggle"
+                aria-label={expanded ? 'Hide playlist' : 'Show playlist'}
                 aria-expanded={expanded} aria-controls={playlistId}
                 onClick={() => setExpanded((value) => !value)}>
                 {expanded ? 'Hide playlist' : 'Show playlist'}

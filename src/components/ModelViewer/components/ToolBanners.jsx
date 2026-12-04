@@ -60,6 +60,7 @@ export default function ToolBanners({
                     )}
                     <button
                         type="button"
+                        aria-label="Cancel scale calibration"
                         onClick={onCancelCalibration}
                         className="text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 ml-1"
                     >
@@ -87,6 +88,7 @@ export default function ToolBanners({
                                     type="button"
                                     key={u}
                                     aria-pressed={measureUnit === u}
+                                    aria-label={`Use ${u === 'mm' ? 'millimetres' : u === 'cm' ? 'centimetres' : 'inches'} for measurements`}
                                     onClick={() => setMeasureUnit(u)}
                                     className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono uppercase transition ${
                                         measureUnit === u
@@ -112,6 +114,7 @@ export default function ToolBanners({
                         <button
                             type="button"
                             onClick={onClearMeasurements}
+                            aria-label={`Clear ${measurementsCount} recorded measurement${measurementsCount === 1 ? '' : 's'}`}
                             className="underline font-semibold hover:text-slate-800 ml-1"
                         >
                             Clear ({measurementsCount})
@@ -149,6 +152,7 @@ export default function ToolBanners({
                     <input
                         type="range"
                         aria-label="Cross-section slice position percentage"
+                        aria-valuetext={`${clipPercent} percent`}
                         min="0"
                         max="100"
                         step="1"

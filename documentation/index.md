@@ -6,6 +6,7 @@ The viewer can be embedded as a React component or as a framework-independent
 ## Guides
 
 - [Getting started](./getting-started.md)
+- [Accessibility](./accessibility.md)
 - [Examples](./examples.md)
 - [Configuration reference](./configuration.md)
 - [Data shapes](./data-shapes.md)

@@ -1,6 +1,8 @@
-import { useRef, useCallback } from 'react';
+import { useId, useRef, useCallback } from 'react';
 import { useClickOutside } from '../hooks/useClickOutside';
 import ThemeToggle from './ThemeToggle';
+import AccessibleTooltip from './AccessibleTooltip';
+import { useRovingToolbar } from '../hooks/useRovingToolbar';
 
 export default function TopBar({
     title,
@@ -16,6 +18,8 @@ export default function TopBar({
     inspectOpen,
     paradata = null,
     paradataOpen = false,
+    paradataControlsId,
+    telemetryControlsId,
     showHeader = true,
     enableCalibrate = true,
     enableMeasure = true,
@@ -53,6 +57,8 @@ export default function TopBar({
 }) {
     const exportMenuRef = useRef(null);
     const exportButtonRef = useRef(null);
+    const exportMenuId = useId();
+    const handleToolbarKeyDown = useRovingToolbar();
     const closeMenu = useCallback(() => setDownloadMenuOpen(false), [setDownloadMenuOpen]);
     useClickOutside(exportMenuRef, downloadMenuOpen, closeMenu);
 
@@ -83,7 +89,6 @@ export default function TopBar({
                     {backUrl && (
                         <a
                             href={backUrl}
-                            title="Back"
                             aria-label="Go back"
                             className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300/80 dark:bg-slate-800/80 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white border dark:border-slate-700/70 transition shrink-0"
                         >
@@ -108,7 +113,7 @@ export default function TopBar({
                     )}
                     <div className="min-w-0">
                         <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
-                            <span className="truncate">{title}</span>
+                            <span className="gmv-title-text truncate">{title}</span>
                             {badge && (
                                 <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 border dark:border-amber-500/20 shrink-0">
                                     {badge}
@@ -119,7 +124,7 @@ export default function TopBar({
                                     <button
                                         type="button"
                                         onClick={onToggleCalibrate}
-                                        title="Mesh has no physical scale. Click to calibrate using a known dimension."
+                                        aria-label="Mesh is unscaled. Start scale calibration"
                                         className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-red-500/15 text-red-700 border-red-500/30 hover:bg-red-500/25 dark:text-red-300 border transition shrink-0"
                                     >
                                         Unscaled &bull; Calibrate
@@ -131,7 +136,7 @@ export default function TopBar({
                                 )
                             ) : (
                                 <span
-                                    title={`Scale source: ${scaleSource}`}
+                                    aria-label={`Model is scaled. Scale source: ${scaleSource}`}
                                     className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 border dark:border-emerald-500/20 shrink-0"
                                 >
                                     Scaled ({scaleSource})
@@ -146,16 +151,18 @@ export default function TopBar({
             {/* Top Right Actions */}
             {hasAnyTool && (
                 <div
-                    role="group"
-                    aria-label="Model tools and export actions"
+                    role="toolbar"
+                    aria-label="Model action rail"
+                    onKeyDown={handleToolbarKeyDown}
                     onTouchMove={(event) => event.stopPropagation()}
                     className="gmv-top-actions pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end ml-auto"
                 >
                     {enableCalibrate && (
-                        <button
+                        <AccessibleTooltip content="2-Point scale calibration (C)" placement="right"><button
                             type="button"
                             aria-pressed={calibrationMode}
                             aria-label="Toggle scale calibration"
+                            aria-keyshortcuts="C"
                             onClick={onToggleCalibrate}
                             title="2-Point Scale Calibration (Shortcut: C)"
                             className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl ${
@@ -168,14 +175,15 @@ export default function TopBar({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
                             </svg>
                             <span className="hidden md:inline">Calibrate</span>
-                        </button>
+                        </button></AccessibleTooltip>
                     )}
 
                     {enableMeasure && (
-                        <button
+                        <AccessibleTooltip content="Point-to-point measurement (M)" placement="right"><button
                             type="button"
                             aria-pressed={measureMode}
                             aria-label="Toggle measurement"
+                            aria-keyshortcuts="M"
                             onClick={onToggleMeasure}
                             title="Toggle Point-to-Point Measurement (Shortcut: M)"
                             className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl ${
@@ -188,11 +196,11 @@ export default function TopBar({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                             </svg>
                             <span className="hidden sm:inline">Measure</span>
-                        </button>
+                        </button></AccessibleTooltip>
                     )}
 
                     {enableAnnotationCreate && (
-                        <button
+                        <AccessibleTooltip content="Place a 3D annotation pin" placement="right"><button
                             type="button"
                             aria-pressed={annotationMode}
                             aria-label="Toggle annotation placement"
@@ -209,21 +217,21 @@ export default function TopBar({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                             <span className="hidden sm:inline">Annotate</span>
-                        </button>
+                        </button></AccessibleTooltip>
                     )}
 
                     {enableDeepLink && (
-                        <button
+                        <AccessibleTooltip content="Copy a link to the current view" placement="right"><button
                             type="button"
                             onClick={onCopyShareLink}
                             aria-label="Copy shareable link to current view"
                             title="Copy direct link to current camera angle, shading & calibration"
                             className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl ${pillBtnInactive}`}
                         >
-                            <svg aria-hidden="true" className="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                             </svg>
-                        </button>
+                        </button></AccessibleTooltip>
                     )}
 
                     {/* Export & Download Dropdown */}
@@ -235,10 +243,16 @@ export default function TopBar({
                                 exportButtonRef.current?.focus();
                             }
                         }}>
-                            <button
+                            <AccessibleTooltip content={recordingVideo ? 'Turntable recording in progress' : exporting ? 'Export in progress' : 'Export or capture model'} placement="right"><button
                                 ref={exportButtonRef}
                                 type="button"
                                 aria-expanded={downloadMenuOpen}
+                                aria-controls={downloadMenuOpen ? exportMenuId : undefined}
+                                title={recordingVideo
+                                    ? 'Turntable recording in progress'
+                                    : exporting
+                                      ? 'Export in progress'
+                                      : 'Export or capture model'}
                                 aria-label={recordingVideo
                                     ? 'Turntable recording in progress'
                                     : exporting
@@ -246,17 +260,18 @@ export default function TopBar({
                                       : 'Export'}
                                 onClick={() => setDownloadMenuOpen((prev) => !prev)}
                                 disabled={loading || Boolean(error) || exporting || recordingVideo}
-                                className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border disabled:opacity-50 backdrop-blur-md transition-all shadow-xl ${pillBtnInactive}`}
+                                className={`gmv-export-action flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border disabled:opacity-50 backdrop-blur-md transition-all shadow-xl ${pillBtnInactive}`}
                             >
                                 <svg aria-hidden="true" className="w-4 h-4 text-amber-500 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                 </svg>
                                 <span>{recordingVideo ? 'Recording 360°...' : exporting ? 'Exporting...' : 'Export'}</span>
-                            </button>
+                            </button></AccessibleTooltip>
 
                             {downloadMenuOpen && (
                                 <div
-                                    role="group"
+                                    id={exportMenuId}
+                                    role="region"
                                     aria-label="Export formats"
                                     className="absolute right-0 mt-2 w-60 bg-white/95 text-slate-800 border-slate-200 dark:bg-slate-900/95 dark:text-slate-200 dark:border-slate-800 backdrop-blur-xl border rounded-xl shadow-2xl py-1.5 z-30 text-xs"
                                 >
@@ -314,11 +329,13 @@ export default function TopBar({
 
                     {/* Paradata Drawer Toggle */}
                     {hasParadata && (
-                        <button
+                        <AccessibleTooltip content="Paradata record" placement="right"><button
                             type="button"
                             aria-pressed={paradataOpen}
                             aria-expanded={paradataOpen}
                             aria-label="Toggle paradata record"
+                            aria-controls={paradataOpen ? paradataControlsId : undefined}
+                            title="Paradata record"
                             onClick={onToggleParadata}
                             className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl ${
                                 paradataOpen
@@ -330,16 +347,18 @@ export default function TopBar({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                             <span className="hidden sm:inline">Paradata</span>
-                        </button>
+                        </button></AccessibleTooltip>
                     )}
 
                     {/* Telemetry Drawer Toggle */}
                     {showTelemetry && (
-                        <button
+                        <AccessibleTooltip content="Mesh telemetry and measurements" placement="right"><button
                             type="button"
                             aria-pressed={inspectOpen}
                             aria-expanded={inspectOpen}
                             aria-label="Toggle telemetry"
+                            aria-controls={inspectOpen ? telemetryControlsId : undefined}
+                            title="Mesh telemetry and measurements"
                             onClick={onToggleInspect}
                             className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl ${
                                 inspectOpen
@@ -351,7 +370,7 @@ export default function TopBar({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             <span className="hidden sm:inline">Telemetry</span>
-                        </button>
+                        </button></AccessibleTooltip>
                     )}
 
                     {/* Theme Toggle (Light / Dark) */}
@@ -359,9 +378,10 @@ export default function TopBar({
 
                     {/* Fullscreen Toggle */}
                     {enableFullscreen && (
-                        <button
+                        <AccessibleTooltip content={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} placement="right"><button
                             type="button"
                             onClick={onToggleFullscreen}
+                            aria-pressed={isFullscreen}
                             aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                             title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
                             className={`flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl ${pillBtnInactive}`}
@@ -375,14 +395,20 @@ export default function TopBar({
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5" />
                                 </svg>
                             )}
-                        </button>
+                        </button></AccessibleTooltip>
                     )}
 
                     {enableAR && (
-                        <button
+                        <AccessibleTooltip content={arSupported || arActive ? (arActive ? 'Exit AR' : 'Place this model in AR') : 'AR requires a WebXR-compatible mobile browser over HTTPS'} placement="right"><button
                             type="button"
-                            onClick={onToggleAR}
-                            disabled={!arSupported && !arActive}
+                            onClick={(event) => {
+                                if (!arSupported && !arActive) {
+                                    event.preventDefault();
+                                    return;
+                                }
+                                onToggleAR?.();
+                            }}
+                            aria-disabled={!arSupported && !arActive}
                             aria-pressed={arActive}
                             aria-label={arActive
                                 ? 'Exit augmented reality'
@@ -404,7 +430,7 @@ export default function TopBar({
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3zm0 0v18M3.5 7.5 12 12l8.5-4.5" />
                             </svg>
                             <span className="hidden sm:inline">{arActive ? 'Exit AR' : 'AR'}</span>
-                        </button>
+                        </button></AccessibleTooltip>
                     )}
                 </div>
             )}

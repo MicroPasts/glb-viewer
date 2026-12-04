@@ -53,7 +53,7 @@ function KeyValueGrid({ fields }) {
     );
 }
 
-export default function ParadataDrawer({ isOpen, onClose, paradata }) {
+export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
     const dialogRef = useRef(null);
     const closeRef = useRef(null);
     useEffect(() => {
@@ -83,6 +83,7 @@ export default function ParadataDrawer({ isOpen, onClose, paradata }) {
 
     return (
         <div
+            id={id}
             role="dialog"
             aria-modal="true"
             aria-label={headerTitle}

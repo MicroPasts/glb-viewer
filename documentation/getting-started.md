@@ -82,10 +82,14 @@ end with `/`.
 3. Self-host decoders when the deployment must work offline.
 4. Test WebGL, memory and download size on the lowest-spec intended device.
 5. Add `onError` during integration so failed assets are visible to your app.
+6. Review the [Accessibility guide](./accessibility.md) and test keyboard, zoom,
+   reflow, contrast, and custom overlays in the host page.
 
 ## Next steps
 
 - See [Configuration](./configuration.md) for every `ModelViewer` prop.
 - See [Examples](./examples.md) for copyable integration patterns.
+- See [Accessibility](./accessibility.md) for keyboard, screen-reader, focus,
+  touch target, contrast, and AR guidance.
 - See [Data shapes](./data-shapes.md) for playlist, annotation and paradata JSON.
 - See [Shadow DOM](./shadow-dom.md) for attribute and event details.
