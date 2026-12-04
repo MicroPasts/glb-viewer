@@ -1,4 +1,10 @@
 import * as THREE from 'three';
+
+export function isIOSLikeDevice(nav = typeof navigator !== 'undefined' ? navigator : null) {
+    if (!nav) return false;
+    return /iPad|iPhone|iPod/i.test(nav.userAgent || '') ||
+        (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+}
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 
 // Patch Three.js prototypes once for BVH-accelerated raycasting on dense scans

@@ -17,10 +17,17 @@ import TextureFilters from '../src/components/ModelViewer/components/TextureFilt
 import { attributesToViewerProps } from '../src/web-component.js';
 import { DEFAULT_TEXTURE_FILTERS, createTextureFilterUniforms, installTextureFilters } from '../src/components/ModelViewer/utils/textureFilters';
 import { MeshStandardMaterial, Texture } from 'three';
+import { isIOSLikeDevice } from '../src/components/ModelViewer/utils/threeHelpers';
 
 afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+});
+
+it('detects iPhone and touch-enabled iPadOS for constrained rendering', () => {
+    expect(isIOSLikeDevice({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)', platform: 'iPhone', maxTouchPoints: 5 })).toBe(true);
+    expect(isIOSLikeDevice({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X)', platform: 'MacIntel', maxTouchPoints: 5 })).toBe(true);
+    expect(isIOSLikeDevice({ userAgent: 'Mozilla/5.0 (X11; Linux)', platform: 'Linux x86_64', maxTouchPoints: 0 })).toBe(false);
 });
 
 const annotation = (id, title) => ({

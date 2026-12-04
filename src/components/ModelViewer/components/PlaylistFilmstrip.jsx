@@ -8,7 +8,7 @@ function PlaylistThumbnail({ modelUrl, dracoDecoderPath, ktx2TranscoderPath }) {
         let cancelled = false;
         setResult(null);
         getModelThumbnail(modelUrl, { dracoDecoderPath, ktx2TranscoderPath }).then(
-            (src) => { if (!cancelled) setResult({ src }); },
+            (src) => { if (!cancelled) setResult(src ? { src } : { unavailable: true }); },
             (error) => {
                 console.error(`Could not generate thumbnail for ${modelUrl}:`, error);
                 if (!cancelled) setResult({ error: true });
@@ -17,10 +17,10 @@ function PlaylistThumbnail({ modelUrl, dracoDecoderPath, ktx2TranscoderPath }) {
         return () => { cancelled = true; };
     }, [modelUrl, dracoDecoderPath, ktx2TranscoderPath, attempt]);
 
-    if (result?.error) {
+    if (result?.error || result?.unavailable) {
         return <span role="status" className="gmv-thumbnail-message">
             Preview unavailable
-            <button type="button" onClick={() => setAttempt((value) => value + 1)}>Retry preview</button>
+            {!result?.unavailable && <button type="button" onClick={() => setAttempt((value) => value + 1)}>Retry preview</button>}
         </span>;
     }
     return result?.src

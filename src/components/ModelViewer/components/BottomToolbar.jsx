@@ -18,6 +18,54 @@ const CAMERA_VIEWS = [
     { id: 'side', label: 'Side' },
 ];
 
+function OverlayToggle({ active, onClick, label, children, shortcut, activeClass }) {
+    const isActiveStyles = activeClass || 'bg-amber-500/20 text-amber-800 border-amber-500/50 dark:text-amber-300 dark:border-amber-500/40';
+    return (
+        <button
+            type="button"
+            aria-pressed={active}
+            aria-label={`Toggle ${label}`}
+            aria-keyshortcuts={shortcut}
+            onClick={onClick}
+            className={`px-2 py-1.5 rounded-lg font-medium border transition ${
+                active
+                    ? isActiveStyles
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300/80 dark:bg-slate-800/50 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-700/60'
+            }`}
+        >
+            {children}
+        </button>
+    );
+}
+
+function ToolbarSlider({
+    label,
+    ariaLabel,
+    value,
+    onChange,
+    min,
+    max,
+    step,
+    valueText,
+}) {
+    return (
+        <label className="flex items-center gap-1">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{label}</span>
+            <input
+                type="range"
+                aria-label={ariaLabel}
+                aria-valuetext={valueText}
+                min={min}
+                max={max}
+                step={step}
+                value={value}
+                onChange={(event) => onChange(parseFloat(event.target.value))}
+                className="w-11 accent-amber-500 cursor-pointer h-1 bg-slate-300 dark:bg-slate-800 rounded"
+            />
+        </label>
+    );
+}
+
 export default function BottomToolbar({
     shadingMode,
     setShadingMode,
@@ -54,13 +102,6 @@ export default function BottomToolbar({
 
     const pillWellClass =
         'gmv-toolbar-group flex items-center gap-1 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 p-1 rounded-xl border';
-
-    const overlayBtnClass = (isActive, activeStyles = 'bg-amber-500/20 text-amber-800 border-amber-500/50 dark:text-amber-300 dark:border-amber-500/40') =>
-        `px-2 py-1.5 rounded-lg font-medium border transition ${
-            isActive
-                ? activeStyles
-                : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300/80 dark:bg-slate-800/50 dark:hover:bg-slate-800 dark:text-slate-300 dark:border-slate-700/60'
-        }`;
 
     const compactTools = [
         ...(showPlaylist ? [{
@@ -163,60 +204,17 @@ export default function BottomToolbar({
                 aria-describedby={`${panelId}-overlay-description`}
                 data-compact-panel="overlays"
                 className={`gmv-toolbar-group gmv-toolbar-options gmv-toolbar-section flex items-center gap-1 ${activePanel === 'overlays' ? 'gmv-section-active' : ''}`}>
-                <button
-                    type="button"
-                    aria-pressed={wireframe}
-                    aria-label="Toggle wireframe overlay"
-                    onClick={() => setWireframe((prev) => !prev)}
-                    className={overlayBtnClass(wireframe)}
-                >
-                    Wire
-                </button>
-
-                <button
-                    type="button"
-                    aria-pressed={clipEnabled}
-                    aria-label="Toggle cross-section slicing"
-                    onClick={() => setClipEnabled((prev) => !prev)}
-                    className={overlayBtnClass(
-                        clipEnabled,
-                        'bg-sky-500/20 text-sky-800 border-sky-500/50 dark:text-sky-300 dark:border-sky-500/40'
-                    )}
-                >
-                    Slice
-                </button>
-
-                <button
-                    type="button"
-                    aria-pressed={showGrid}
-                    aria-label="Toggle scale grid"
-                    aria-keyshortcuts="G"
-                    onClick={() => setShowGrid((prev) => !prev)}
-                    className={overlayBtnClass(showGrid)}
-                >
-                    Grid
-                </button>
-
-                <button
-                    type="button"
-                    aria-pressed={showBBox}
-                    aria-label="Toggle model bounds"
-                    onClick={() => setShowBBox((prev) => !prev)}
-                    className={overlayBtnClass(showBBox)}
-                >
-                    Bounds
-                </button>
-
-                <button
-                    type="button"
-                    aria-pressed={autoRotate}
-                    aria-label="Toggle automatic rotation"
-                    aria-keyshortcuts="R"
-                    onClick={() => setAutoRotate((prev) => !prev)}
-                    className={overlayBtnClass(autoRotate)}
-                >
-                    Rotate
-                </button>
+                <OverlayToggle active={wireframe} onClick={() => setWireframe((prev) => !prev)}
+                    label="wireframe overlay">Wire</OverlayToggle>
+                <OverlayToggle active={clipEnabled} onClick={() => setClipEnabled((prev) => !prev)}
+                    label="cross-section slicing"
+                    activeClass="bg-sky-500/20 text-sky-800 border-sky-500/50 dark:text-sky-300 dark:border-sky-500/40">Slice</OverlayToggle>
+                <OverlayToggle active={showGrid} onClick={() => setShowGrid((prev) => !prev)}
+                    label="scale grid" shortcut="G">Grid</OverlayToggle>
+                <OverlayToggle active={showBBox} onClick={() => setShowBBox((prev) => !prev)}
+                    label="model bounds">Bounds</OverlayToggle>
+                <OverlayToggle active={autoRotate} onClick={() => setAutoRotate((prev) => !prev)}
+                    label="automatic rotation" shortcut="R">Rotate</OverlayToggle>
                 <span id={`${panelId}-overlay-description`} className="gmv-sr-only">
                     Toggle independent model inspection overlays.
                 </span>
@@ -264,50 +262,15 @@ export default function BottomToolbar({
             <div id={`${panelId}-lighting`} role="group" aria-label="Lighting and background"
                 data-compact-panel="lighting"
                 className={`gmv-toolbar-lighting gmv-toolbar-section flex items-center gap-2.5 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 px-2.5 py-1.5 rounded-xl border ${activePanel === 'lighting' ? 'gmv-section-active' : ''}`}>
-                <label className="flex items-center gap-1">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Light</span>
-                    <input
-                        type="range"
-                        aria-label="Raking light angle in degrees"
-                        aria-valuetext={`${lightAngle} degrees`}
-                        min="0"
-                        max="360"
-                        step="5"
-                        value={lightAngle}
-                        onChange={(e) => setLightAngle(parseFloat(e.target.value))}
-                        className="w-11 accent-amber-500 cursor-pointer h-1 bg-slate-300 dark:bg-slate-800 rounded"
-                    />
-                </label>
-
-                <label className="flex items-center gap-1">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Env</span>
-                    <input
-                        type="range"
-                        aria-label="Studio environment intensity"
-                        aria-valuetext={`${envIntensity.toFixed(1)} intensity`}
-                        min="0"
-                        max="2.5"
-                        step="0.1"
-                        value={envIntensity}
-                        onChange={(e) => setEnvIntensity(parseFloat(e.target.value))}
-                        className="w-11 accent-amber-500 cursor-pointer h-1 bg-slate-300 dark:bg-slate-800 rounded"
-                    />
-                </label>
-
-                <label className="flex items-center gap-1">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Exp</span>
-                    <input
-                        type="range"
-                        aria-label="Tone mapping exposure"
-                        aria-valuetext={`${exposure.toFixed(1)} exposure`}
-                        min="0.2"
-                        max="3.0"
-                        step="0.1"
-                        value={exposure}
-                        onChange={(e) => setExposure(parseFloat(e.target.value))}
-                        className="w-11 accent-amber-500 cursor-pointer h-1 bg-slate-300 dark:bg-slate-800 rounded"
-                    />
-                </label>
+                <ToolbarSlider label="Light" ariaLabel="Raking light angle in degrees"
+                    value={lightAngle} onChange={setLightAngle} min="0" max="360" step="5"
+                    valueText={`${lightAngle} degrees`} />
+                <ToolbarSlider label="Env" ariaLabel="Studio environment intensity"
+                    value={envIntensity} onChange={setEnvIntensity} min="0" max="2.5" step="0.1"
+                    valueText={`${envIntensity.toFixed(1)} intensity`} />
+                <ToolbarSlider label="Exp" ariaLabel="Tone mapping exposure"
+                    value={exposure} onChange={setExposure} min="0.2" max="3.0" step="0.1"
+                    valueText={`${exposure.toFixed(1)} exposure`} />
 
                 <div role="group" aria-label="Background color" className="flex items-center gap-1">
                     {BG_PRESETS.map((preset) => (

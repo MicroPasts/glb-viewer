@@ -58,6 +58,7 @@ cp node_modules/three/examples/jsm/libs/basis/basis_transcoder.js \
 <li>Unmount viewers that are no longer visible.</li>
 </ul>
 <p><code>onError</code> covers model-loading failures, not every possible WebGL or context-loss event.</p>
+<p>On iPhone/iPad and iPadOS browsers, the viewer automatically uses a constrained rendering profile: one WebGL context, 1× pixel ratio, antialiasing disabled, a 4-megapixel backing-store cap, 30fps non-XR rendering, no separate WebGL orientation-gizmo renderer, and no WebGL playlist-thumbnail generation. This trades some reflection/thumbnail fidelity for stability on devices with strict WebGL context and memory limits. A temporary context interruption is handled as a paused/restored state rather than repeatedly recreating the renderer.</p>
 <h2>Physical scale appears wrong</h2>
 <p>The preferred source is a known physical maximum dimension:</p>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer

@@ -124,7 +124,7 @@ You can also pass custom JSX overlays as `children` inside `<ModelViewer>`—the
 
 #### Clean View & Texture Filters
 
-On narrow or short screens, enabled model actions become an icon rail on the left so calibration,
+On narrow or short screens, and touch devices up to 1366px wide such as iPad, enabled model actions become an icon rail on the left so calibration,
 measurement, annotation, sharing, export, paradata, telemetry, theme, and fullscreen controls remain
 one tap away. Rendering settings are grouped into appearance, overlay, camera, lighting, and optional
 texture drawers opened from a second rail; only the selected group occupies space beside the model.
@@ -865,8 +865,9 @@ Paths are public **directory URLs**, including the trailing slash, not filesyste
 
 - Give the viewer's parent an explicit, nonzero height and width. Check the Console for WebGL initialization errors, and test browser hardware acceleration, graphics drivers, and WebGL support on the target device.
 - Reduce mesh complexity or texture dimensions, use appropriate compressed assets, and test on the lowest-spec target device. BVH acceleration helps raycasting but does not remove GPU memory or draw-call limits. A device's texture-size and memory limits vary; there is no universal safe model size.
-- Avoid mounting many viewers simultaneously: each instance creates a main WebGL renderer and may create a second renderer for the orientation gizmo. Unmount viewers that are no longer needed, and watch for browser messages about too many contexts or lost contexts.
-- `onError` reports model loader errors; it is not a general WebGL initialization/context-loss handler. Inspect the browser Console for those failures.
+- Avoid mounting many viewers simultaneously. On iPhone/iPad and touch-enabled iPadOS, the viewer automatically limits itself to one WebGL context, 1× DPR, no antialiasing, a 4-megapixel backing store, no WebGL gizmo/playlist previews, and 30fps non-XR rendering. The main model remains interactive and the orientation gizmo uses its SVG fallback.
+- WebGL initialization failures now render a stable in-view error instead of throwing from the React renderer effect. Temporary context loss pauses the animation loop and resumes it after restoration rather than repeatedly recreating the renderer.
+- `onError` also receives WebGL initialization failures; inspect the Console for browser graphics-driver details.
 
 ---
 

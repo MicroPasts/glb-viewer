@@ -45,7 +45,9 @@ Dialogs return focus to the control that opened them.
 ## Pointer and touch
 
 Compact rails support vertical touch scrolling with momentum and are contained
-so rail scrolling does not control the model. Interactive targets are at least
+so rail scrolling does not control the model. The compact rail layout is also
+used on coarse-pointer touch devices up to 1366px wide, including iPad portrait
+and landscape. Interactive targets are at least
 24×24 CSS pixels. Sliders include readable `aria-valuetext` values with units.
 
 ## Contrast and theming

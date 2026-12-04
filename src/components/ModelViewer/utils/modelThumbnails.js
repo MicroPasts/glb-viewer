@@ -3,12 +3,13 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { DEFAULT_DRACO_PATH, DEFAULT_KTX2_PATH, disposeObjectTree } from './threeHelpers';
+import { DEFAULT_DRACO_PATH, DEFAULT_KTX2_PATH, disposeObjectTree, isIOSLikeDevice } from './threeHelpers';
 
 const thumbnails = new Map();
 let queue = Promise.resolve();
 
 export async function renderModelThumbnail(modelUrl, { dracoDecoderPath, ktx2TranscoderPath }) {
+    if (isIOSLikeDevice()) return null;
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     const draco = new DRACOLoader().setDecoderPath(dracoDecoderPath);
     const ktx2 = new KTX2Loader().setTranscoderPath(ktx2TranscoderPath);
@@ -70,6 +71,7 @@ export function getModelThumbnail(modelUrl, {
             console.warn('Could not read the model thumbnail cache:', error);
         }
         const thumbnail = await renderModelThumbnail(url, { dracoDecoderPath, ktx2TranscoderPath });
+        if (!thumbnail) return null;
         try {
             window.localStorage.setItem(key, thumbnail);
         } catch (error) {

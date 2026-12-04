@@ -65,6 +65,15 @@ These paths are public directory URLs ending in `/`. Serve WASM with
 `onError` covers model-loading failures, not every possible WebGL or
 context-loss event.
 
+On iPhone/iPad and iPadOS browsers, the viewer automatically uses a
+constrained rendering profile: one WebGL context, 1× pixel ratio, antialiasing
+disabled, a 4-megapixel backing-store cap, 30fps non-XR rendering, no separate
+WebGL orientation-gizmo renderer, and no WebGL playlist-thumbnail generation.
+This trades some reflection/thumbnail fidelity for stability on devices with
+strict WebGL context and memory limits. A temporary context interruption is
+handled as a paused/restored state rather than repeatedly recreating the
+renderer.
+
 ## Physical scale appears wrong
 
 The preferred source is a known physical maximum dimension:

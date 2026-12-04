@@ -18,6 +18,7 @@ import {
     disposeObjectTree,
     createSharedMaterials,
     disposeSharedMaterials,
+    isIOSLikeDevice,
 } from './utils/threeHelpers';
 import {
     normalizeAnnotation,
@@ -247,7 +248,7 @@ export default function ModelViewer({
     const [playlistExpanded, setPlaylistExpanded] = useState(() => (
         typeof window === 'undefined' ||
         typeof window.matchMedia !== 'function' ||
-        !window.matchMedia('(max-width: 767px), (max-height: 600px)').matches
+        !window.matchMedia('(max-width: 767px), (max-height: 600px), (pointer: coarse) and (max-width: 1366px)').matches
     ));
     const playlistId = useId();
     const telemetryDrawerId = useId();
@@ -255,7 +256,7 @@ export default function ModelViewer({
 
     useEffect(() => {
         if (typeof window.matchMedia !== 'function') return undefined;
-        const compactQuery = window.matchMedia('(max-width: 767px), (max-height: 600px)');
+        const compactQuery = window.matchMedia('(max-width: 767px), (max-height: 600px), (pointer: coarse) and (max-width: 1366px)');
         const collapseOnCompact = (event) => {
             if (event.matches) setPlaylistExpanded(false);
         };
@@ -1085,11 +1086,25 @@ export default function ModelViewer({
         orthoCameraRef.current = orthoCamera;
         activeCameraRef.current = perspCamera;
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-        const preferredPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+        const constrainedMobile = isIOSLikeDevice();
+        let renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({
+                antialias: !constrainedMobile,
+                alpha: true,
+                powerPreference: constrainedMobile ? 'low-power' : 'high-performance',
+            });
+        } catch (rendererError) {
+            console.error('Could not initialize WebGL:', rendererError);
+            setError('WebGL could not be initialized on this device. Try closing other 3D pages or enabling hardware acceleration.');
+            setLoading(false);
+            if (typeof configRef.current.onError === 'function') configRef.current.onError(rendererError);
+            return undefined;
+        }
+        const preferredPixelRatio = constrainedMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         const updateRendererSize = (cssWidth, cssHeight) => {
             const maxTextureSize = renderer.capabilities.maxTextureSize || 16384;
-            const maxPixels = 16_777_216;
+            const maxPixels = constrainedMobile ? 4_194_304 : 16_777_216;
             const pixelRatio = Math.min(
                 preferredPixelRatio,
                 maxTextureSize / Math.max(1, cssWidth),
@@ -1108,12 +1123,15 @@ export default function ModelViewer({
         container.appendChild(renderer.domElement);
 
         // Studio Image-Based Lighting (IBL)
-        const pmremGenerator = new THREE.PMREMGenerator(renderer);
-        const roomEnv = new RoomEnvironment();
-        const envRT = pmremGenerator.fromScene(roomEnv);
-        scene.environment = envRT.texture;
-        roomEnv.dispose();
-        pmremGenerator.dispose();
+        let envRT = null;
+        if (!constrainedMobile) {
+            const pmremGenerator = new THREE.PMREMGenerator(renderer);
+            const roomEnv = new RoomEnvironment();
+            envRT = pmremGenerator.fromScene(roomEnv);
+            scene.environment = envRT.texture;
+            roomEnv.dispose();
+            pmremGenerator.dispose();
+        }
 
         const controls = new OrbitControls(perspCamera, renderer.domElement);
         controls.enableDamping = true;
@@ -1147,10 +1165,15 @@ export default function ModelViewer({
         const axesHelper = new THREE.AxesHelper(1);
         gizmoScene.add(axesHelper);
 
-        if (gizmoCanvasRef.current) {
-            gizmoRenderer = new THREE.WebGLRenderer({ canvas: gizmoCanvasRef.current, alpha: true, antialias: true });
-            gizmoRenderer.setSize(64, 64);
-            gizmoRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        if (gizmoCanvasRef.current && !constrainedMobile) {
+            try {
+                gizmoRenderer = new THREE.WebGLRenderer({ canvas: gizmoCanvasRef.current, alpha: true, antialias: true });
+                gizmoRenderer.setSize(64, 64);
+                gizmoRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+            } catch (gizmoError) {
+                console.warn('Could not initialize the WebGL gizmo; using the SVG fallback:', gizmoError);
+                gizmoRenderer = null;
+            }
         }
 
         const arReticle = new THREE.Group();
@@ -1503,11 +1526,22 @@ export default function ModelViewer({
         const tempNormal = new THREE.Vector3();
         const tempToCam = new THREE.Vector3();
         let lastUiSync = 0;
+        let lastRenderTime = 0;
 
         const animate = (now = 0, frame = null) => {
             timer.update(now);
             const delta = timer.getDelta();
             const activeCam = activeCameraRef.current || perspCamera;
+            if (
+                constrainedMobile &&
+                !frame &&
+                now - lastRenderTime < 1000 / 30 &&
+                !cameraTweenRef.current &&
+                controls.enabled
+            ) {
+                return;
+            }
+            lastRenderTime = now;
 
             if (frame && arHitTestSourceRef.current && !arPlacedRef.current) {
                 const referenceSpace = renderer.xr.getReferenceSpace();
@@ -1631,6 +1665,20 @@ export default function ModelViewer({
                 setProjectedPins([]);
             }
         };
+        const handleContextLost = (event) => {
+            event.preventDefault();
+            controls.enabled = false;
+            renderer.setAnimationLoop(null);
+            showToast('Graphics paused after a WebGL interruption');
+        };
+        const handleContextRestored = () => {
+            controls.enabled = true;
+            renderer.setAnimationLoop(animate);
+            updateRendererSize(rootWrapper.clientWidth, rootWrapper.clientHeight);
+            showToast('Graphics restored');
+        };
+        renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
+        renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored, false);
         renderer.setAnimationLoop(animate);
 
         const syncSize = () => {
@@ -1664,7 +1712,9 @@ export default function ModelViewer({
             resizeObserver.disconnect();
             timer.dispose();
             controls.dispose();
-            envRT.dispose();
+            renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
+            renderer.domElement.removeEventListener('webglcontextrestored', handleContextRestored);
+            envRT?.dispose();
 
             disposeCurrentModel();
 
