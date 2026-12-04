@@ -21,6 +21,7 @@ non-React host.
   initial-theme="dark"
   show-scale-bar
   enable-measure
+  enable-ar
   style="display:block;width:100%;height:640px"
 ></glb-model-viewer>
 ```
@@ -55,7 +56,7 @@ Boolean attributes:
 | `show-theme-toggle`, `show-telemetry`, `show-paradata` | Header panels |
 | `show-controls-toggle`, `show-filmstrip` | Clean view and playlist |
 | `enable-texture-filters`, `enable-measure`, `enable-calibrate` | Inspection tools |
-| `enable-export`, `enable-fullscreen`, `enable-deep-link` | Distribution tools |
+| `enable-export`, `enable-fullscreen`, `enable-ar`, `enable-deep-link` | Distribution and mobile AR tools |
 | `show-annotations`, `show-annotation-tour` | Annotation display |
 | `enable-annotation-create`, `enable-annotation-edit`, `enable-annotation-delete` | Annotation mutation |
 

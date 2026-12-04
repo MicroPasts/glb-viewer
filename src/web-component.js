@@ -9,7 +9,7 @@ const BOOLEAN_ATTRIBUTES = [
     'show-header', 'show-bottom-toolbar', 'show-scale-bar', 'show-reference-objects',
     'show-animation-timeline', 'show-theme-toggle', 'show-telemetry', 'show-paradata',
     'show-controls-toggle', 'enable-texture-filters', 'enable-measure', 'enable-calibrate',
-    'enable-export', 'enable-fullscreen', 'enable-deep-link', 'show-annotations',
+    'enable-export', 'enable-fullscreen', 'enable-ar', 'enable-deep-link', 'show-annotations',
     'show-annotation-tour', 'enable-annotation-create', 'enable-annotation-edit',
     'enable-annotation-delete', 'show-filmstrip',
 ];
@@ -52,7 +52,9 @@ export function attributesToViewerProps(element) {
     }
     BOOLEAN_ATTRIBUTES.forEach((attribute) => {
         const value = booleanAttributeValue(element, attribute);
-        if (value !== undefined) props[camelCase(attribute)] = value;
+        if (value !== undefined) {
+            props[attribute === 'enable-ar' ? 'enableAR' : camelCase(attribute)] = value;
+        }
     });
     if (element.hasAttribute('known-max-dimension-mm')) {
         const value = Number(element.getAttribute('known-max-dimension-mm'));

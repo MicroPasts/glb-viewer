@@ -45,6 +45,7 @@ it('maps web-component attributes to viewer props', () => {
     element.setAttribute('known-max-dimension-mm', '240');
     element.setAttribute('show-scale-bar', 'false');
     element.setAttribute('show-filmstrip', '');
+    element.setAttribute('enable-ar', '');
     element.setAttribute('logo-src', '/brand.svg');
     element.setAttribute('logo-alt', 'Museum');
     element.setAttribute('logo-href', '/');
@@ -53,6 +54,7 @@ it('maps web-component attributes to viewer props', () => {
         knownMaxDimensionMm: 240,
         showScaleBar: false,
         showFilmstrip: true,
+        enableAR: true,
         logo: { src: '/brand.svg', alt: 'Museum', href: '/' },
     });
 });
