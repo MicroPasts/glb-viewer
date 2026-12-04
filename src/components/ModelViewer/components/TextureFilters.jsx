@@ -2,7 +2,7 @@ import { DEFAULT_TEXTURE_FILTERS } from '../utils/textureFilters';
 
 export default function TextureFilters({ filters, onChange }) {
     return (
-        <details className="gmv-texture-filters pointer-events-auto">
+        <details className="gmv-texture-filters pointer-events-auto" aria-label="Texture filter controls">
             <summary>Texture filters</summary>
             <div className="gmv-texture-filter-settings">
                 <p>Display only - PBR base color</p>
@@ -13,13 +13,14 @@ export default function TextureFilters({ filters, onChange }) {
                 ].map(({ key, label, min, max, step }) => (
                     <label key={key}>
                         <span>{label}</span>
-                        <input type="range" aria-label={`Texture ${key}`} min={min} max={max} step={step}
+                        <input type="range" aria-label={`Texture ${key}`} aria-valuetext={`${filters[key]} ${key}`} min={min} max={max} step={step}
                             value={filters[key]}
                             onChange={(event) => onChange({ ...filters, [key]: Number(event.target.value) })} />
                         <output>{filters[key].toFixed(2)}</output>
                     </label>
                 ))}
-                <button type="button" onClick={() => onChange({ ...DEFAULT_TEXTURE_FILTERS })}>Reset texture filters</button>
+                <button type="button" aria-label="Reset texture filters"
+                    onClick={() => onChange({ ...DEFAULT_TEXTURE_FILTERS })}>Reset texture filters</button>
             </div>
         </details>
     );

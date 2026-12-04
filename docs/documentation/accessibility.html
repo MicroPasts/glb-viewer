@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
+<a href="./getting-started.html">Getting Started</a>
+<a href="./accessibility.html" aria-current="page">Accessibility</a>
+<a href="./examples.html">Examples</a>
+<a href="./configuration.html">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html">Theming</a>
+<a href="./shadow-dom.html">Shadow Dom</a>
+<a href="./components.html">Components</a>
+<a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <main><h1>Accessibility</h1>
+<p>The viewer is designed to be operable with keyboard, pointer, touch, and assistive technology. This section describes the public guarantees and the integration responsibilities that remain with the host application.</p>
+<h2>Keyboard operation</h2>
+<p>Focus the 3D viewport to use:</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Input</th><th>Action</th></tr></thead>
+<tbody><tr><td>Arrow keys</td><td>Orbit</td></tr><tr><td>Shift + arrow keys</td><td>Pan</td></tr><tr><td><code>+</code> / <code>-</code></td><td>Zoom</td></tr><tr><td><code>M</code></td><td>Toggle measurement</td></tr><tr><td><code>C</code></td><td>Toggle calibration</td></tr><tr><td><code>P</code></td><td>Toggle projection</td></tr><tr><td><code>G</code></td><td>Toggle scale grid</td></tr><tr><td><code>R</code></td><td>Toggle auto-rotation</td></tr><tr><td><code>F</code></td><td>Fit to view</td></tr><tr><td>Escape</td><td>Cancel the active point, menu, or dialog</td></tr></tbody></table></div>
+<p>Toolbar buttons support normal Tab activation plus arrow, Home, and End navigation. Focus indicators remain visible at compact and desktop sizes. Dialogs return focus to the control that opened them.</p>
+<h2>Screen-reader behavior</h2>
+<ul>
+<li>Interactive controls use native buttons, inputs, selects, links, and</li>
+<p>disclosure elements.</p>
+<li>Toggle and disclosure state is exposed with <code>aria-pressed</code> and</li>
+<p><code>aria-expanded</code>.</p>
+<li>Compact rails, drawers, measurement controls, AR placement, telemetry, and</li>
+<p>animation playback have named groups or regions.</p>
+<li>Loading and error states use status/progress/alert semantics.</li>
+<li>Shading and projection changes are announced without announcing every orbit</li>
+<p>or drag update.</p>
+<li>Decorative SVGs, the orientation gizmo, and projected measurement badges</li>
+<p>are hidden from assistive technology where their information is exposed elsewhere.</p>
+<li>Tooltips appear on hover or focus, remain hoverable, and dismiss with Escape.</li>
+<p>Their <code>role=&quot;tooltip&quot;</code> is connected to the trigger with <code>aria-describedby</code>.</p>
+</ul>
+<h2>Pointer and touch</h2>
+<p>Compact rails support vertical touch scrolling with momentum and are contained so rail scrolling does not control the model. Interactive targets are at least 24×24 CSS pixels. Sliders include readable <code>aria-valuetext</code> values with units.</p>
+<h2>Contrast and theming</h2>
+<p>The supplied <code>theme</code> accent affects active buttons, icons, focus indicators, sliders, photoscale elements, and AR placement. Light mode derives a darker readable accent for text and focus contrast while retaining the selected background accent. Test custom themes against the host surfaces:</p>
+<ul>
+<li>Normal text: 4.5:1 minimum.</li>
+<li>Large text: 3:1 minimum.</li>
+<li>UI boundaries, focus indicators, and selected-state indicators: 3:1 minimum.</li>
+</ul>
+<p>Do not communicate active state only through color. The viewer also exposes ARIA state and text labels, and custom integrations should preserve those cues.</p>
+<h2>AR accessibility</h2>
+<p><code>enableAR</code> shows the AR action even on unsupported devices, using <code>aria-disabled</code> and an explanatory tooltip so keyboard users can discover why it is unavailable. During an AR session, the normal HUD is hidden and the placement panel announces surface detection, placement, scale certainty, and the Exit action.</p>
+<p>WebXR remains dependent on HTTPS/localhost, camera permission, a compatible browser/device, and hit testing. There is no USDZ fallback.</p>
+<h2>Host integration responsibilities</h2>
+<ul>
+<li>Give the viewer a nonzero, responsive height.</li>
+<li>Do not remove the viewport focus indicator in host styles.</li>
+<li>Supply meaningful titles and annotation content.</li>
+<li>Keep additional overlays outside the viewer's keyboard focus path unless</li>
+<p>they are interactive.</p>
+<li>Provide equivalent information for custom <code>children</code> overlays.</li>
+<li>Preserve CORS and loading/error feedback.</li>
+<li>Test your application with keyboard-only use, zoom, reflow, light/dark modes,</li>
+<p>and the supported mobile browsers.</p>
+</ul>
+<h2>Automated regression test</h2>
+<p>Run:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-sh">npm run test:a11y</code></pre></div>
+<p>The suite covers accessible names and native controls, ARIA states and control relationships, decorative icons, toolbar navigation, tooltip focus/Escape behavior, viewport focus visibility, target sizing, slider value text, live regions, disabled-state discoverability, and contrast tokens. The audit history is recorded in the repository at <code>audits/accessibility-audit-2026-12-04.md</code>.</p></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

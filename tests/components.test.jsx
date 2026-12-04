@@ -86,7 +86,7 @@ it('opens and closes the compact viewer tools without remounting control state',
 });
 
 it('switches compact rendering drawers without losing selected values', async () => {
-    const { rerender } = render(
+    const { rerender, container } = render(
         <BottomToolbar
             shadingMode="pbr" setShadingMode={vi.fn()}
             wireframe={false} setWireframe={vi.fn()}
@@ -99,11 +99,24 @@ it('switches compact rendering drawers without losing selected values', async ()
             exposure={1} setExposure={vi.fn()}
             envIntensity={0.8} setEnvIntensity={vi.fn()}
             bgColor="#090d16" setBgColor={vi.fn()}
+            showPlaylist playlistId="model-playlist"
         />
     );
+    const rail = screen.getByRole('toolbar', { name: 'Compact viewport tool rail' });
+    expect(rail.getAttribute('aria-orientation')).toBe('vertical');
+    screen.getAllByRole('button', { hidden: true }).filter((button) =>
+        button.closest('.gmv-compact-tool-rail')
+    ).forEach((button) => {
+        expect(button.getAttribute('aria-label')).toBeTruthy();
+        if (button.getAttribute('aria-controls')) {
+            const targetId = button.getAttribute('aria-controls');
+            expect(targetId === 'model-playlist' || container.querySelector(`[id="${targetId}"]`)).toBeTruthy();
+        }
+    });
+    expect(screen.getByRole('button', { name: 'Show model playlist' }).getAttribute('aria-controls')).toBe('model-playlist');
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Open appearance tools' }));
-    expect(screen.getByRole('button', { name: 'PBR' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Shading mode: PBR' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Close appearance tools' }).getAttribute('aria-expanded')).toBe('true');
 
     await user.click(screen.getByRole('button', { name: 'Open camera tools' }));
@@ -124,7 +137,7 @@ it('switches compact rendering drawers without losing selected values', async ()
             bgColor="#090d16" setBgColor={vi.fn()}
         />
     );
-    expect(screen.getByRole('button', { name: 'Relief' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Shading mode: Relief' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Close camera tools' })).toBeTruthy();
 });
 
@@ -213,7 +226,7 @@ describe('annotations', () => {
         await user.click(screen.getByRole('button', { name: 'Save Changes' }));
         expect((await screen.findByRole('alert')).textContent).toContain('Could not save');
         expect(screen.getByLabelText('Title').value).toBe('First');
-        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        await user.click(screen.getByRole('button', { name: 'Cancel annotation edit' }));
         await user.click(screen.getByRole('button', { name: 'Delete' }));
         expect((await screen.findByRole('alert')).textContent).toContain('Could not delete');
         expect(onDelete).toHaveBeenCalledWith('a');
@@ -307,7 +320,9 @@ it('shows an AR action only when enabled and reports its active state', async ()
     expect(screen.queryByRole('button', { name: /augmented reality/i })).toBeNull();
 
     rerender(<TopBar {...props} enableAR onToggleAR={onToggleAR} />);
-    expect(screen.getByRole('button', { name: 'Augmented reality unavailable on this device' }).disabled).toBe(true);
+    const unavailableAR = screen.getByRole('button', { name: 'Augmented reality unavailable on this device' });
+    expect(unavailableAR.disabled).toBe(false);
+    expect(unavailableAR.getAttribute('aria-disabled')).toBe('true');
 
     rerender(<TopBar {...props} enableAR arSupported onToggleAR={onToggleAR} />);
     const enter = screen.getByRole('button', { name: 'View model in augmented reality' });

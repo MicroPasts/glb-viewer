@@ -119,6 +119,29 @@ PNG and WebM export require a canvas that is not tainted by blocked
 cross-origin textures. WebM additionally requires a browser with
 `captureStream` and `MediaRecorder` support for `video/webm`.
 
+## AR action is disabled
+
+`enableAR` exposes the action, but immersive WebXR must be supported before it
+becomes active. Serve the page over HTTPS or localhost, allow camera permission,
+and use a browser/device with immersive AR hit testing. The action remains
+focusable with an explanatory tooltip when unsupported.
+
+Models with `knownMaxDimensionMm` or an active calibration use verified
+real-world scale in AR. Unscaled models use native glTF units and display an
+explicit unverified-scale message.
+
+## Accessibility checks fail
+
+Run:
+
+```sh
+npm run test:a11y
+```
+
+Use the [Accessibility guide](./accessibility.md) for custom controls and host
+overlays. Do not replace the viewer's focus outlines with `outline: none`
+without an equivalent visible indicator.
+
 ## Keyboard and mouse controls
 
 | Input | Action |

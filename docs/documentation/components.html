@@ -11,6 +11,7 @@
   <div class="layout">
     <nav aria-label="Documentation"><a href="./index.html">Overview</a>
 <a href="./getting-started.html">Getting Started</a>
+<a href="./accessibility.html">Accessibility</a>
 <a href="./examples.html">Examples</a>
 <a href="./configuration.html">Configuration</a>
 <a href="./data-shapes.html">Data Shapes</a>
@@ -58,9 +59,10 @@ import '@micropasts/glb-model-viewer/style.css';</code></pre></div>
 <h2><code>TelemetryDrawer</code></h2>
 <div class="table-scroll"><table>
 <thead><tr><th>Props</th><th>Purpose</th></tr></thead>
-<tbody><tr><td><code>isOpen</code>, <code>onClose</code></td><td>Visibility and close handler.</td></tr><tr><td><code>formattedDims</code></td><td>Display-ready bounding-box dimensions.</td></tr><tr><td><code>isUnscaled</code>, <code>scaleSource</code></td><td>Calibration status.</td></tr><tr><td><code>stats</code></td><td><code>MeshStats</code>.</td></tr><tr><td><code>fileName</code>, <code>fileSize</code></td><td>Optional asset metadata.</td></tr><tr><td><code>measurements</code></td><td><code>{ id, rawDistance }[]</code>.</td></tr><tr><td><code>onClearMeasurements</code></td><td>Clears host measurement state.</td></tr><tr><td><code>formatDistanceFn</code></td><td>Formats raw distances.</td></tr></tbody></table></div>
+<tbody><tr><td><code>id</code></td><td>Optional controlled ID for <code>aria-controls</code> wiring.</td></tr><tr><td><code>isOpen</code>, <code>onClose</code></td><td>Visibility and close handler.</td></tr><tr><td><code>formattedDims</code></td><td>Display-ready bounding-box dimensions.</td></tr><tr><td><code>isUnscaled</code>, <code>scaleSource</code></td><td>Calibration status.</td></tr><tr><td><code>stats</code></td><td><code>MeshStats</code>.</td></tr><tr><td><code>fileName</code>, <code>fileSize</code></td><td>Optional asset metadata.</td></tr><tr><td><code>measurements</code></td><td><code>{ id, rawDistance }[]</code>.</td></tr><tr><td><code>onClearMeasurements</code></td><td>Clears host measurement state.</td></tr><tr><td><code>formatDistanceFn</code></td><td>Formats raw distances.</td></tr></tbody></table></div>
 <h2><code>ParadataDrawer</code></h2>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ParadataDrawer isOpen={open} onClose={() =&gt; setOpen(false)} paradata={record} /&gt;</code></pre></div>
+<p><code>ParadataDrawer</code> accepts an optional <code>id</code> for disclosure relationships. Closing the dialog restores focus to the element that opened it.</p>
 <h2><code>AnimationTimeline</code></h2>
 <p>Required props are <code>animations</code>, <code>activeClipIndex</code>, <code>onSelectClip</code>, <code>isPlaying</code>, <code>onTogglePlay</code>, <code>currentTime</code>, <code>duration</code>, <code>onScrub</code>, <code>playbackSpeed</code>, and <code>onChangeSpeed</code>. The host owns the Three.js animation mixer.</p>
 <h2><code>ThemeToggle</code></h2>
@@ -79,9 +81,14 @@ import '@micropasts/glb-model-viewer/style.css';</code></pre></div>
 <li><code>envIntensity</code>, <code>setEnvIntensity</code></li>
 <li><code>exposure</code>, <code>setExposure</code></li>
 <li><code>bgColor</code>, <code>setBgColor</code></li>
+<li>Optional <code>textureFilters</code>, <code>showPlaylist</code>, <code>playlistId</code>,</li>
+<p><code>playlistExpanded</code>, and <code>onTogglePlaylist</code> props for compact texture and playlist drawers</p>
 </ul>
 <h2><code>TopBar</code></h2>
 <p><code>TopBar</code> is a fully controlled toolbar. Supply its active-state booleans, feature flags, export statuses, and all corresponding <code>onToggle</code>, sharing and export callbacks. See <code>TopBarProps</code> in the package declarations for the exact TypeScript signatures.</p>
+<p>For AR, pass <code>enableAR</code>, capability state <code>arSupported</code>, active state <code>arActive</code>, and <code>onToggleAR</code>. Keep the button mounted on unsupported devices so its <code>aria-disabled</code> explanation remains keyboard-discoverable.</p>
+<h2>Accessibility behavior</h2>
+<p>See the <a href="./accessibility.html">Accessibility guide</a>. Standalone components retain the same named regions, native controls, tooltips, pressed/expanded state, and minimum target behavior as the full viewer. Hosts must preserve focus movement and callbacks when composing them.</p>
 <h2>Annotation helpers</h2>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const normalized = normalizeAnnotation(w3cAnnotation);
 const list = normalizeAnnotationList(rawAnnotations);

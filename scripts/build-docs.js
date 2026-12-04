@@ -145,6 +145,7 @@ function pageTemplate(title, content, activeFile) {
     const navigationOrder = [
         'index.md',
         'getting-started.md',
+        'accessibility.md',
         'examples.md',
         'configuration.md',
         'data-shapes.md',

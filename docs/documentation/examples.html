@@ -11,6 +11,7 @@
   <div class="layout">
     <nav aria-label="Documentation"><a href="./index.html">Overview</a>
 <a href="./getting-started.html">Getting Started</a>
+<a href="./accessibility.html">Accessibility</a>
 <a href="./examples.html" aria-current="page">Examples</a>
 <a href="./configuration.html">Configuration</a>
 <a href="./data-shapes.html">Data Shapes</a>
@@ -27,6 +28,13 @@ import '@micropasts/glb-model-viewer/style.css';</code></pre></div>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;div style={{ height: 600 }}&gt;
   &lt;ModelViewer modelUrl=&quot;/models/object.glb&quot; /&gt;
 &lt;/div&gt;</code></pre></div>
+<h2>Mobile augmented reality</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/object.glb&quot;
+  knownMaxDimensionMm={240}
+  enableAR
+/&gt;</code></pre></div>
+<p>The AR action appears on every viewer with <code>enableAR</code>, but only becomes active when the browser supports immersive WebXR hit testing. Serve the page over HTTPS (or localhost). Calibrated models use real-world metres; uncalibrated models are labelled as unverified native scale.</p>
 <h2>Catalog object with physical scale</h2>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;div style={{ height: 'min(75vh, 760px)' }}&gt;
   &lt;ModelViewer

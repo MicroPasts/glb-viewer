@@ -19,6 +19,21 @@ import '@micropasts/glb-model-viewer/style.css';
 </div>
 ```
 
+## Mobile augmented reality
+
+```jsx
+<ModelViewer
+  modelUrl="/models/object.glb"
+  knownMaxDimensionMm={240}
+  enableAR
+/>
+```
+
+The AR action appears on every viewer with `enableAR`, but only becomes active
+when the browser supports immersive WebXR hit testing. Serve the page over
+HTTPS (or localhost). Calibrated models use real-world metres; uncalibrated
+models are labelled as unverified native scale.
+
 ## Catalog object with physical scale
 
 ```jsx

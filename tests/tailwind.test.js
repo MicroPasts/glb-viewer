@@ -19,5 +19,15 @@ test('Tailwind generates scoped viewer utilities and dark mode styles', async ()
     assert.ok(rules.some((rule) => rule.selector === '.gmv-root .font-sans'
         && rule.toString().includes('Inter')));
     assert.ok(rules.some((rule) => rule.selector.includes('.gmv-root .focus\\:outline-hidden')));
+    assert.ok(rules.some((rule) => rule.selector.includes('.gmv-root [class~="fill-amber-400"]')
+        && rule.toString().includes('--gmv-accent')));
+    assert.ok(rules.some((rule) => rule.selector.includes('.gmv-root [class~="stroke-amber-400"]')
+        && rule.toString().includes('--gmv-accent')));
+    assert.ok(rules.some((rule) => rule.selector.includes('.gmv-root .gmv-title-text')
+        && rule.toString().includes('--gmv-accent-readable')));
+    assert.ok(rules.some((rule) => rule.selector.includes('.gmv-root .gmv-texture-filter-settings label > span')
+        && rule.toString().includes('--gmv-accent-readable')));
+    assert.ok(rules.some((rule) => rule.selector === '.gmv-root .gmv-compact-tool-rail button'
+        && rule.toString().includes('--gmv-accent')));
     assert.ok(!rules.some((rule) => rule.selector === '.absolute' || rule.selector.includes(':root')));
 });

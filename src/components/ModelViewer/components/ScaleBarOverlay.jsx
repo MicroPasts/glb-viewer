@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AccessibleTooltip from './AccessibleTooltip';
 import { calculateScaleBar } from '../utils/scaleBar';
 
 const REFERENCE_OBJECTS = [
@@ -44,7 +45,7 @@ export default function ScaleBarOverlay({
                         className="flex items-center gap-1 bg-slate-100/90 border-slate-200/80 dark:bg-slate-950/70 dark:border-slate-800/70 p-0.5 rounded-lg border"
                     >
                         {REFERENCE_OBJECTS.map((obj) => (
-                            <button
+                            <AccessibleTooltip content={expanded ? 'Hide reference objects' : 'Compare against AA cell, tennis ball, can, or A4'} placement="left"><button
                                 type="button"
                                 key={obj.id}
                                 aria-pressed={selectedRefId === obj.id}
@@ -56,7 +57,7 @@ export default function ScaleBarOverlay({
                                 }`}
                             >
                                 {obj.label}
-                            </button>
+                            </button></AccessibleTooltip>
                         ))}
                     </div>
 
@@ -75,6 +76,7 @@ export default function ScaleBarOverlay({
                         <div className="flex items-center justify-start py-0.5">
                             {selectedRefId === 'battery' && (
                                 <svg
+                                    aria-hidden="true"
                                     width={refWidthPx}
                                     height={refHeightPx}
                                     viewBox="0 0 101 29"
@@ -122,6 +124,7 @@ export default function ScaleBarOverlay({
 
                             {selectedRefId === 'ball' && (
                                 <svg
+                                    aria-hidden="true"
                                     width={refWidthPx}
                                     height={refHeightPx}
                                     viewBox="0 0 100 100"
@@ -146,6 +149,7 @@ export default function ScaleBarOverlay({
 
                             {selectedRefId === 'can' && (
                                 <svg
+                                    aria-hidden="true"
                                     width={refWidthPx}
                                     height={refHeightPx}
                                     viewBox="0 0 66 115"
@@ -178,6 +182,7 @@ export default function ScaleBarOverlay({
 
                             {selectedRefId === 'a4' && (
                                 <svg
+                                    aria-hidden="true"
                                     width={refWidthPx}
                                     height={refHeightPx}
                                     viewBox="0 0 210 297"
@@ -254,6 +259,7 @@ export default function ScaleBarOverlay({
                         }`}
                     >
                         <svg
+                            aria-hidden="true"
                             aria-hidden="true"
                             className={`w-3.5 h-3.5 transition-transform duration-150 ${expanded ? 'rotate-180' : ''}`}
                             fill="none"

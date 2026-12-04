@@ -21,7 +21,7 @@ export default function ViewerControls({ visible, onToggle, showToggle = true, c
                 <button type="button" className="gmv-controls-toggle"
                     aria-label={visible ? 'Hide all controls' : 'Show all controls'}
                     aria-expanded={visible} aria-controls={id} onClick={onToggle}>
-                    {visible ? 'Hide all' : 'Show all'}
+                    <span>{visible ? 'Hide all' : 'Show all'}</span>
                 </button>
             )}
         </>

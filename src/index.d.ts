@@ -88,6 +88,7 @@ export interface Paradata {
 }
 
 export interface ParadataDrawerProps {
+    id?: string;
     isOpen: boolean;
     onClose: () => void;
     paradata: Paradata | null;
@@ -227,6 +228,8 @@ export interface TopBarProps {
     inspectOpen: boolean;
     paradata?: Paradata | null;
     paradataOpen?: boolean;
+    paradataControlsId?: string;
+    telemetryControlsId?: string;
     showParadata?: boolean;
     showHeader?: boolean;
     enableCalibrate?: boolean;
@@ -290,6 +293,7 @@ export interface BottomToolbarProps {
 }
 
 export interface TelemetryDrawerProps {
+    id?: string;
     isOpen: boolean;
     onClose: () => void;
     formattedDims: string;

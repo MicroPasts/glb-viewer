@@ -24,6 +24,13 @@ Available tokens are `accent`, `accentContrast`, `focus`, `surface`,
 `surfaceSubtle`, `surfaceStrong`, `text`, `textMuted`, `border`, `danger`, and
 `success`.
 
+`accent` is the primary interaction colour for active controls, selected states,
+sliders, focus outlines, accent icons, photoscale details, and AR placement
+highlights. `accentContrast` controls foreground colour on filled accent
+buttons. Semantic status colours such as calibration success, scale warnings,
+and destructive actions continue to use `success`, `danger`, and related slate
+tokens rather than the accent.
+
 ## CSS custom properties
 
 The same values can be set by a host stylesheet:

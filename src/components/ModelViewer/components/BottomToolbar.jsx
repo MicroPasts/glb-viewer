@@ -1,4 +1,6 @@
 import { useId, useState } from 'react';
+import AccessibleTooltip from './AccessibleTooltip';
+import { useRovingToolbar } from '../hooks/useRovingToolbar';
 import { BG_PRESETS } from '../utils/threeHelpers';
 
 const SHADING_MODES = [
@@ -42,11 +44,13 @@ export default function BottomToolbar({
     setBgColor,
     textureFilters = null,
     showPlaylist = false,
+    playlistId,
     playlistExpanded = false,
     onTogglePlaylist,
 }) {
     const panelId = useId();
     const [activePanel, setActivePanel] = useState(null);
+    const handleToolbarKeyDown = useRovingToolbar();
 
     const pillWellClass =
         'gmv-toolbar-group flex items-center gap-1 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 p-1 rounded-xl border';
@@ -98,42 +102,46 @@ export default function BottomToolbar({
             aria-label="Viewport rendering and camera controls"
             className={`gmv-bottom-toolbar pointer-events-auto max-w-6xl w-full mx-auto bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-300 dark:border-slate-800/80 border rounded-xl p-1.5 shadow-2xl flex flex-wrap items-center justify-between gap-2 text-xs ${activePanel ? 'gmv-compact-panel-open' : ''}`}
         >
-            <div className="gmv-compact-tool-rail" role="toolbar" aria-label="Viewport tool drawers"
+            <div className="gmv-compact-tool-rail" role="toolbar"
+                aria-label="Compact viewport tool rail" aria-orientation="vertical"
+                onKeyDown={handleToolbarKeyDown}
                 onTouchMove={(event) => event.stopPropagation()}>
                 {compactTools.map((tool) => (
-                    <button
-                        key={tool.id}
-                        type="button"
-                        aria-label={tool.id === 'playlist'
-                            ? `${playlistExpanded ? 'Hide' : 'Show'} model playlist`
-                            : `${activePanel === tool.id ? 'Close' : 'Open'} ${tool.label.toLowerCase()} tools`}
-                        aria-expanded={tool.id === 'playlist' ? playlistExpanded : activePanel === tool.id}
-                        aria-controls={tool.id === 'playlist' ? undefined : `${panelId}-${tool.id}`}
-                        title={tool.label}
-                        onClick={() => {
-                            if (tool.id === 'playlist') {
-                                onTogglePlaylist?.();
-                                return;
-                            }
-                            setActivePanel((current) => current === tool.id ? null : tool.id);
-                        }}
-                    >
-                        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            {tool.icon}
-                        </svg>
-                        <span>{tool.label}</span>
-                    </button>
+                    <AccessibleTooltip key={tool.id} content={tool.label} placement="right">
+                        <button
+                            type="button"
+                            aria-label={tool.id === 'playlist'
+                                ? `${playlistExpanded ? 'Hide' : 'Show'} model playlist`
+                                : `${activePanel === tool.id ? 'Close' : 'Open'} ${tool.label.toLowerCase()} tools`}
+                            aria-expanded={tool.id === 'playlist' ? playlistExpanded : activePanel === tool.id}
+                            aria-controls={tool.id === 'playlist' ? playlistId : `${panelId}-${tool.id}`}
+                            onClick={() => {
+                                if (tool.id === 'playlist') {
+                                    onTogglePlaylist?.();
+                                    return;
+                                }
+                                setActivePanel((current) => current === tool.id ? null : tool.id);
+                            }}
+                        >
+                            <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                {tool.icon}
+                            </svg>
+                            <span>{tool.label}</span>
+                        </button>
+                    </AccessibleTooltip>
                 ))}
             </div>
 
             {/* Shading Modes */}
             <div id={`${panelId}-material`} role="group" aria-label="Shading mode"
+                aria-describedby={`${panelId}-material-description`}
                 data-compact-panel="material"
                 className={`${pillWellClass} gmv-toolbar-section gmv-toolbar-material ${activePanel === 'material' ? 'gmv-section-active' : ''}`}>
                 {SHADING_MODES.map((mode) => (
                     <button
                         type="button"
                         key={mode.id}
+                        aria-label={`Shading mode: ${mode.label}`}
                         aria-pressed={shadingMode === mode.id}
                         onClick={() => setShadingMode(mode.id)}
                         className={`px-2 py-1 rounded-lg font-medium transition ${
@@ -145,15 +153,20 @@ export default function BottomToolbar({
                         {mode.label}
                     </button>
                 ))}
+                <span id={`${panelId}-material-description`} className="gmv-sr-only">
+                    Choose one rendering material for the loaded model.
+                </span>
             </div>
 
             {/* Viewport Overlays */}
             <div id={`${panelId}-overlays`} role="group" aria-label="Viewport overlays"
+                aria-describedby={`${panelId}-overlay-description`}
                 data-compact-panel="overlays"
                 className={`gmv-toolbar-group gmv-toolbar-options gmv-toolbar-section flex items-center gap-1 ${activePanel === 'overlays' ? 'gmv-section-active' : ''}`}>
                 <button
                     type="button"
                     aria-pressed={wireframe}
+                    aria-label="Toggle wireframe overlay"
                     onClick={() => setWireframe((prev) => !prev)}
                     className={overlayBtnClass(wireframe)}
                 >
@@ -163,8 +176,8 @@ export default function BottomToolbar({
                 <button
                     type="button"
                     aria-pressed={clipEnabled}
+                    aria-label="Toggle cross-section slicing"
                     onClick={() => setClipEnabled((prev) => !prev)}
-                    title="Toggle Cross-Section Slicer"
                     className={overlayBtnClass(
                         clipEnabled,
                         'bg-sky-500/20 text-sky-800 border-sky-500/50 dark:text-sky-300 dark:border-sky-500/40'
@@ -176,8 +189,9 @@ export default function BottomToolbar({
                 <button
                     type="button"
                     aria-pressed={showGrid}
+                    aria-label="Toggle scale grid"
+                    aria-keyshortcuts="G"
                     onClick={() => setShowGrid((prev) => !prev)}
-                    title="Toggle Scale Grid (G)"
                     className={overlayBtnClass(showGrid)}
                 >
                     Grid
@@ -186,6 +200,7 @@ export default function BottomToolbar({
                 <button
                     type="button"
                     aria-pressed={showBBox}
+                    aria-label="Toggle model bounds"
                     onClick={() => setShowBBox((prev) => !prev)}
                     className={overlayBtnClass(showBBox)}
                 >
@@ -195,26 +210,31 @@ export default function BottomToolbar({
                 <button
                     type="button"
                     aria-pressed={autoRotate}
+                    aria-label="Toggle automatic rotation"
+                    aria-keyshortcuts="R"
                     onClick={() => setAutoRotate((prev) => !prev)}
-                    title="Toggle Auto-Rotate (R)"
                     className={overlayBtnClass(autoRotate)}
                 >
                     Rotate
                 </button>
+                <span id={`${panelId}-overlay-description`} className="gmv-sr-only">
+                    Toggle independent model inspection overlays.
+                </span>
             </div>
 
             {/* Projection & Camera Presets */}
             <div id={`${panelId}-camera`} role="group" aria-label="Camera projection and preset angles"
+                aria-describedby={`${panelId}-camera-description`}
                 data-compact-panel="camera"
                 className={`${pillWellClass} gmv-toolbar-section gmv-toolbar-camera ${activePanel === 'camera' ? 'gmv-section-active' : ''}`}>
                 <button
                     type="button"
                     aria-pressed={projectionMode === 'orthographic'}
+                    aria-keyshortcuts="P"
                     aria-label={`Switch to ${projectionMode === 'perspective' ? 'orthographic' : 'perspective'} projection`}
                     onClick={() =>
                         switchProjection(projectionMode === 'perspective' ? 'orthographic' : 'perspective')
                     }
-                    title="Toggle Perspective / Orthographic Projection (P)"
                     className={`px-2 py-1 rounded-lg font-mono text-[11px] uppercase transition ${
                         projectionMode === 'orthographic'
                             ? 'bg-sky-500 text-slate-950 font-bold'
@@ -235,16 +255,21 @@ export default function BottomToolbar({
                         {view.label}
                     </button>
                 ))}
+                <span id={`${panelId}-camera-description`} className="gmv-sr-only">
+                    Switch projection or move the camera to a preset viewing direction.
+                </span>
             </div>
 
             {/* Lighting & Background */}
-            <div id={`${panelId}-lighting`} data-compact-panel="lighting"
+            <div id={`${panelId}-lighting`} role="group" aria-label="Lighting and background"
+                data-compact-panel="lighting"
                 className={`gmv-toolbar-lighting gmv-toolbar-section flex items-center gap-2.5 bg-slate-100/80 border-slate-200/80 dark:bg-slate-950/60 dark:border-slate-800/60 px-2.5 py-1.5 rounded-xl border ${activePanel === 'lighting' ? 'gmv-section-active' : ''}`}>
-                <label className="flex items-center gap-1" title="Raking Light Angle">
+                <label className="flex items-center gap-1">
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Light</span>
                     <input
                         type="range"
                         aria-label="Raking light angle in degrees"
+                        aria-valuetext={`${lightAngle} degrees`}
                         min="0"
                         max="360"
                         step="5"
@@ -254,11 +279,12 @@ export default function BottomToolbar({
                     />
                 </label>
 
-                <label className="flex items-center gap-1" title="Studio Environment Reflection Intensity">
+                <label className="flex items-center gap-1">
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Env</span>
                     <input
                         type="range"
                         aria-label="Studio environment intensity"
+                        aria-valuetext={`${envIntensity.toFixed(1)} intensity`}
                         min="0"
                         max="2.5"
                         step="0.1"
@@ -268,11 +294,12 @@ export default function BottomToolbar({
                     />
                 </label>
 
-                <label className="flex items-center gap-1" title="Exposure">
+                <label className="flex items-center gap-1">
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Exp</span>
                     <input
                         type="range"
                         aria-label="Tone mapping exposure"
+                        aria-valuetext={`${exposure.toFixed(1)} exposure`}
                         min="0.2"
                         max="3.0"
                         step="0.1"
@@ -304,12 +331,12 @@ export default function BottomToolbar({
                         value={bgColor}
                         onChange={(e) => setBgColor(e.target.value)}
                         className="w-4 h-4 rounded cursor-pointer bg-transparent border-0"
-                        title="Custom background color"
                     />
                 </div>
             </div>
             {textureFilters && (
-                <div id={`${panelId}-texture`} data-compact-panel="texture"
+                <div id={`${panelId}-texture`} role="region" aria-label="Texture filter drawer"
+                    data-compact-panel="texture"
                     className={`gmv-toolbar-texture gmv-toolbar-section ${activePanel === 'texture' ? 'gmv-section-active' : ''}`}>
                     {textureFilters}
                 </div>

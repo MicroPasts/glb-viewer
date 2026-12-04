@@ -1,4 +1,7 @@
+import { useEffect, useRef } from 'react';
+
 export default function TelemetryDrawer({
+    id,
     isOpen,
     onClose,
     formattedDims,
@@ -11,10 +14,21 @@ export default function TelemetryDrawer({
     onClearMeasurements,
     formatDistanceFn,
 }) {
+    const previousFocusRef = useRef(null);
+    useEffect(() => {
+        if (isOpen) previousFocusRef.current = document.activeElement;
+        return () => {
+            if (isOpen && previousFocusRef.current?.isConnected) {
+                previousFocusRef.current.focus();
+            }
+        };
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     return (
         <aside
+            id={id}
             aria-label="Mesh telemetry and measurements"
             className="absolute top-28 sm:top-16 right-3 sm:right-4 z-30 w-80 max-w-[calc(100vw-1.5rem)] bg-white/95 text-slate-700 border-slate-200/90 dark:bg-slate-900/95 dark:text-slate-300 dark:border-slate-800/90 backdrop-blur-xl border rounded-2xl p-4 shadow-2xl space-y-4"
         >
@@ -78,6 +92,7 @@ export default function TelemetryDrawer({
                         <button
                             type="button"
                             onClick={onClearMeasurements}
+                            aria-label={`Clear all ${measurements.length} recorded measurements`}
                             className="text-[11px] text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400"
                         >
                             Clear All

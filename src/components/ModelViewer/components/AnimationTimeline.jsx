@@ -23,9 +23,10 @@ export default function AnimationTimeline({
             className="pointer-events-auto w-full max-w-2xl mx-auto bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-200 dark:border-slate-800/80 backdrop-blur-xl border rounded-xl px-2.5 sm:px-3 py-1.5 shadow-2xl flex items-center gap-1.5 sm:gap-2.5 text-xs"
         >
             {/* Play / Pause Button */}
-            <button
+            <AccessibleTooltip content={isPlaying ? 'Pause animation' : 'Play animation'}><button
                 type="button"
                 onClick={onTogglePlay}
+                aria-pressed={isPlaying}
                 aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
                 title={isPlaying ? 'Pause' : 'Play'}
                 className="p-1.5 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition shrink-0"
@@ -39,7 +40,7 @@ export default function AnimationTimeline({
                         <path d="M8 5v14l11-7z" />
                     </svg>
                 )}
-            </button>
+            </button></AccessibleTooltip>
 
             {/* Clip Selector */}
             {animations.length > 1 ? (
@@ -65,6 +66,7 @@ export default function AnimationTimeline({
             <input
                 type="range"
                 aria-label="Animation timeline scrubber"
+                aria-valuetext={`${formatSeconds(currentTime)} of ${formatSeconds(duration)}`}
                 min={0}
                 max={duration || 1}
                 step={0.01}
@@ -80,7 +82,7 @@ export default function AnimationTimeline({
             </span>
 
             {/* Playback Speed Cycle */}
-            <button
+            <AccessibleTooltip content="Change animation playback speed"><button
                 type="button"
                 onClick={() => {
                     const nextIdx = (SPEED_OPTIONS.indexOf(playbackSpeed) + 1) % SPEED_OPTIONS.length;
@@ -91,7 +93,8 @@ export default function AnimationTimeline({
                 className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border-slate-300 text-amber-700 dark:bg-slate-800 dark:hover:bg-slate-700 border dark:border-slate-700/70 font-mono text-[10px] dark:text-amber-300 shrink-0"
             >
                 {playbackSpeed}×
-            </button>
+            </button></AccessibleTooltip>
         </div>
     );
 }
+import AccessibleTooltip from './AccessibleTooltip';
