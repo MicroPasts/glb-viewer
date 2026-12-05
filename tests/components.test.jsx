@@ -53,6 +53,7 @@ it('maps web-component attributes to viewer props', () => {
     element.setAttribute('show-scale-bar', 'false');
     element.setAttribute('show-filmstrip', '');
     element.setAttribute('enable-ar', '');
+    element.setAttribute('desktop-rail-controls', '');
     element.setAttribute('logo-src', '/brand.svg');
     element.setAttribute('logo-alt', 'Museum');
     element.setAttribute('logo-href', '/');
@@ -62,8 +63,11 @@ it('maps web-component attributes to viewer props', () => {
         showScaleBar: false,
         showFilmstrip: true,
         enableAR: true,
+        desktopRailControls: true,
         logo: { src: '/brand.svg', alt: 'Museum', href: '/' },
     });
+    element.setAttribute('desktop-rail-controls', 'false');
+    expect(attributesToViewerProps(element).desktopRailControls).toBe(false);
 });
 
 it('hides the entire HUD but retains a keyboard-accessible restore button and existing state', async () => {
@@ -341,8 +345,8 @@ it('shows an AR action only when enabled and reports its active state', async ()
     expect(screen.getByRole('button', { name: 'Exit augmented reality' }).getAttribute('aria-pressed')).toBe('true');
 });
 
-it('renders an accessible linked brand logo in the title card', () => {
-    render(<TopBar title="Object" showHeader
+it('renders an accessible linked brand logo with independent dimensions and a badge', () => {
+    render(<TopBar title="Object" badge="Collection" showHeader
         logo={{ src: '/brand.svg', alt: 'Museum', href: '/collection', width: 96, height: 32 }}
         enableCalibrate={false} enableMeasure={false} enableAnnotationCreate={false}
         enableDeepLink={false} enableExport={false} showTelemetry={false}
@@ -351,6 +355,8 @@ it('renders an accessible linked brand logo in the title card', () => {
     expect(logoLink.getAttribute('href')).toBe('/collection');
     expect(screen.getByAltText('Museum').getAttribute('width')).toBeNull();
     expect(screen.getByAltText('Museum').style.width).toBe('96px');
+    expect(screen.getByAltText('Museum').style.height).toBe('32px');
+    expect(screen.getByText('Collection')).toBeTruthy();
 });
 
 it('uses ordinary buttons for export and returns focus on Escape', async () => {

@@ -183,6 +183,7 @@ export interface ModelViewerProps {
     showTelemetry?: boolean;
     showParadata?: boolean;
     showControlsToggle?: boolean;
+    desktopRailControls?: boolean;
     enableTextureFilters?: boolean;
     paradata?: Paradata | null;
     enableMeasure?: boolean;

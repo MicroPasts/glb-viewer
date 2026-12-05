@@ -49,9 +49,18 @@
 <p>Boolean attributes:</p>
 <div class="table-scroll"><table>
 <thead><tr><th>Attributes</th><th>React props</th></tr></thead>
-<tbody><tr><td><code>show-header</code>, <code>show-bottom-toolbar</code>, <code>show-scale-bar</code></td><td>Display controls</td></tr><tr><td><code>show-reference-objects</code>, <code>show-animation-timeline</code></td><td>Supplemental controls</td></tr><tr><td><code>show-theme-toggle</code>, <code>show-telemetry</code>, <code>show-paradata</code></td><td>Header panels</td></tr><tr><td><code>show-controls-toggle</code>, <code>show-filmstrip</code></td><td>Clean view and playlist</td></tr><tr><td><code>enable-texture-filters</code>, <code>enable-measure</code>, <code>enable-calibrate</code></td><td>Inspection tools</td></tr><tr><td><code>enable-export</code>, <code>enable-fullscreen</code>, <code>enable-ar</code>, <code>enable-deep-link</code></td><td>Distribution and mobile AR tools</td></tr><tr><td><code>show-annotations</code>, <code>show-annotation-tour</code></td><td>Annotation display</td></tr><tr><td><code>enable-annotation-create</code>, <code>enable-annotation-edit</code>, <code>enable-annotation-delete</code></td><td>Annotation mutation</td></tr></tbody></table></div>
+<tbody><tr><td><code>show-header</code>, <code>show-bottom-toolbar</code>, <code>show-scale-bar</code></td><td>Display controls</td></tr><tr><td><code>show-reference-objects</code>, <code>show-animation-timeline</code></td><td>Supplemental controls</td></tr><tr><td><code>show-theme-toggle</code>, <code>show-telemetry</code>, <code>show-paradata</code></td><td>Header panels</td></tr><tr><td><code>show-controls-toggle</code>, <code>show-filmstrip</code></td><td>Clean view and playlist</td></tr><tr><td><code>desktop-rail-controls</code></td><td>Compact rails and expandable rendering panels on desktop</td></tr><tr><td><code>enable-texture-filters</code>, <code>enable-measure</code>, <code>enable-calibrate</code></td><td>Inspection tools</td></tr><tr><td><code>enable-export</code>, <code>enable-fullscreen</code>, <code>enable-ar</code>, <code>enable-deep-link</code></td><td>Distribution and mobile AR tools</td></tr><tr><td><code>show-annotations</code>, <code>show-annotation-tour</code></td><td>Annotation display</td></tr><tr><td><code>enable-annotation-create</code>, <code>enable-annotation-edit</code>, <code>enable-annotation-delete</code></td><td>Annotation mutation</td></tr></tbody></table></div>
 <p>A boolean attribute is enabled by presence. Use an explicit string value of <code>false</code> to disable it:</p>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;glb-model-viewer show-scale-bar=&quot;false&quot;&gt;&lt;/glb-model-viewer&gt;</code></pre></div>
+<p><code>desktop-rail-controls</code> is the web-component equivalent of <code>desktopRailControls</code>. The title card supports the <code>badge</code> attribute. For independent logo width and height, assign a complete <code>logo</code> object through the element's <code>props</code> property:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">viewer.props = {
+  logo: {
+    src: '/museum-logo.svg',
+    alt: 'Museum collection',
+    width: 96,
+    height: 32,
+  },
+};</code></pre></div>
 <h2>Complex props and callbacks</h2>
 <p>Playlists, paradata, annotations, theme objects, children-like custom UI and callbacks cannot be represented as HTML attributes. Assign them through the <code>props</code> property:</p>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const viewer = document.querySelector('glb-model-viewer');

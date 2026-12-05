@@ -82,6 +82,44 @@ function model() {
     return { scene, animations: [], geometry, material };
 }
 
+it('opts into desktop rails and follows compact viewport changes without remounting', async () => {
+    let onChange;
+    const mediaQuery = {
+        matches: false,
+        addEventListener: vi.fn((type, listener) => { onChange = listener; }),
+        removeEventListener: vi.fn(),
+    };
+    vi.stubGlobal('matchMedia', vi.fn(() => mediaQuery));
+    const { container, rerender, unmount } = render(<ModelViewer modelUrl="/first.glb" />);
+    const root = container.querySelector('.gmv-root');
+    expect(root.classList.contains('gmv-compact-layout')).toBe(false);
+    act(() => onChange({ matches: true }));
+    expect(root.classList.contains('gmv-compact-layout')).toBe(true);
+    act(() => onChange({ matches: false }));
+    expect(root.classList.contains('gmv-compact-layout')).toBe(false);
+
+    rerender(<ModelViewer modelUrl="/first.glb" desktopRailControls />);
+    expect(root.classList.contains('gmv-compact-layout')).toBe(true);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Open camera tools' }));
+    expect(screen.getByRole('button', { name: 'Close camera tools' }).getAttribute('aria-expanded')).toBe('true');
+    await user.click(screen.getByRole('button', { name: 'Open appearance tools' }));
+    expect(screen.getByRole('button', { name: 'Open camera tools' }).getAttribute('aria-expanded')).toBe('false');
+    rerender(<ModelViewer modelUrl="/first.glb" />);
+    expect(root.classList.contains('gmv-compact-layout')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Close appearance tools' })).toBeTruthy();
+    unmount();
+    expect(mediaQuery.removeEventListener).toHaveBeenCalledWith('change', onChange);
+});
+
+it('starts the playlist collapsed with desktop rails and retains its toggle without a bottom toolbar', () => {
+    const playlist = [{ modelUrl: '/first.glb', title: 'First' }];
+    const { container } = render(<ModelViewer modelUrl="/first.glb" desktopRailControls
+        showFilmstrip showBottomToolbar={false} playlist={playlist} onSelectModel={vi.fn()} />);
+    expect(container.querySelector('.gmv-root').classList.contains('gmv-playlist-rail')).toBe(false);
+    expect(screen.getByRole('button', { name: 'Show playlist' }).getAttribute('aria-expanded')).toBe('false');
+});
+
 it('retains the renderer, controls, open filter panel, and settings while replacing only the model', async () => {
     const first = model();
     const second = model();

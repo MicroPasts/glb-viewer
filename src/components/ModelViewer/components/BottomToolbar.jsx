@@ -127,7 +127,7 @@ export default function BottomToolbar({
         {
             id: 'lighting',
             label: 'Lighting',
-            icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6L7 7m10 10l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z" />,
+            icon: <><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 3h6l-1 4h-4zM10 7l-2 14h8L14 7" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="m5 11 3 1m8 0 3-1M7 17h10" /></>,
         },
     ];
     if (textureFilters) {

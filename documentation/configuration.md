@@ -12,8 +12,8 @@ package. The only required prop is `modelUrl`.
 | `modelUrl` | `string` | Required | URL/path of the GLB or glTF asset. |
 | `title` | `string` | `"3D Model"` | Header title. |
 | `subtitle` | `string` | `""` | Secondary description. |
-| `badge` | `string` | `"GLB"` | Format badge beside the title. |
-| `logo` | `ViewerLogo \| null` | `null` | Brand image in the title card; supports `src`, `alt`, `href`, `width`, and `height`. |
+| `badge` | `string` | `"GLB"` | Format badge beside the title. Use an empty string to hide it. |
+| `logo` | `ViewerLogo \| null` | `null` | Brand image in the title card; supports `src`, `alt`, `href`, and independently configurable CSS-sized `width` and `height`. |
 | `fileName` | `string` | `"model"` | Base name for exported files. |
 | `fileSize` | `string \| null` | `null` | Human-readable source size shown in Telemetry. |
 | `backUrl` | `string \| null` | `null` | Adds a back-navigation button. |
@@ -59,7 +59,7 @@ Copyable baseline:
 ### Features and controls
 
 Every flag below accepts a boolean. Most default to `true`; the exceptions are
-the playlist and annotation mutation controls.
+the desktop rail, playlist and annotation mutation controls.
 
 | Prop | Default | Controls |
 | --- | --- | --- |
@@ -72,6 +72,7 @@ the playlist and annotation mutation controls.
 | `showTelemetry` | `true` | Statistics and recorded measurements drawer. |
 | `showParadata` | `true` | Paradata action when a record is supplied. |
 | `showControlsToggle` | `true` | Hide all / Show all action. |
+| `desktopRailControls` | `false` | Compact icon rails and expandable rendering panels on desktop. |
 | `enableTextureFilters` | `true` | PBR sharpness, contrast and saturation. |
 | `enableMeasure` | `true` | Surface point-to-point measurement. |
 | `enableCalibrate` | `true` | Interactive two-point calibration. |
@@ -85,6 +86,10 @@ the playlist and annotation mutation controls.
 | `enableAnnotationCreate` | `false` | Pin placement and save form. |
 | `enableAnnotationEdit` | `false` | Annotation editing. |
 | `enableAnnotationDelete` | `false` | Annotation deletion. |
+
+The interactive configuration playground exposes the badge, logo width and
+height, `initialBackground`, and `desktopRailControls` options and generates
+copyable JSX containing the selected values.
 
 Minimal inspection embed:
 

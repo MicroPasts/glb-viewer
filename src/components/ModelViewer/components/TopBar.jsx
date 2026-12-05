@@ -268,7 +268,7 @@ export default function TopBar({
                     aria-label="Model action rail"
                     onKeyDown={handleToolbarKeyDown}
                     onTouchMove={(event) => event.stopPropagation()}
-                    className="gmv-top-actions pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end ml-auto"
+                    className={`gmv-top-actions pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end ml-auto ${downloadMenuOpen ? 'gmv-export-open' : ''}`}
                 >
                     {simpleActions.map(({ key, ...action }) =>
                         <ToolbarAction key={key} {...action} inactiveClass={pillBtnInactive} />

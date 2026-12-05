@@ -11,7 +11,7 @@ const BOOLEAN_ATTRIBUTES = [
     'show-controls-toggle', 'enable-texture-filters', 'enable-measure', 'enable-calibrate',
     'enable-export', 'enable-fullscreen', 'enable-ar', 'enable-deep-link', 'show-annotations',
     'show-annotation-tour', 'enable-annotation-create', 'enable-annotation-edit',
-    'enable-annotation-delete', 'show-filmstrip',
+    'enable-annotation-delete', 'show-filmstrip', 'desktop-rail-controls',
 ];
 
 const STRING_ATTRIBUTES = {

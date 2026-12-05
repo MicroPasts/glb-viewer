@@ -132,6 +132,10 @@ The playlist is also available from this rail and starts collapsed in compact mo
 filmstrip appears in the bottom control area without mounting a second standalone toggle. Both icon
 rails scroll vertically with touch momentum when more enabled actions are available than the viewport
 height permits.
+Set `desktopRailControls={true}` to use the same compact rails and expandable rendering panels on
+desktop; the default desktop layout remains unchanged. The playlist starts collapsed in this mode.
+The [interactive configuration playground](./demo/configuration.jsx) exposes this option alongside
+editable badge text and independent logo width and height controls.
 
 The XYZ orientation gimbal, zebra photoscale, and reference-object comparison control remain visible.
 When measurement, calibration, annotation, or cross-section slicing is active, its controls appear in
@@ -140,7 +144,7 @@ title or action rail. Short-lived notifications such as **Copied to clipboard** 
 centre.
 
 The **Hide all** button hides every control independently
-of the open drawer, and **Show all** restores the prior drawer state. On larger screens, the header and
+of the open drawer, and **Show all** restores the prior drawer state. By default, on larger screens, the header and
 toolbars remain in their normal positions, with **Hide all / Show all** placed below the upper-right
 action toolbar so it does not cover those actions.
 
@@ -539,8 +543,8 @@ export function TypedViewer() {
 | `onSelectModel` | `(model: PlaylistModel) => void` | `null` | Required for the filmstrip. Update `modelUrl` and associated metadata when a thumbnail is selected. |
 | `title` | `string` | `'3D Model'` | Primary heading displayed in the top-left header. |
 | `subtitle` | `string` | `''` | Secondary metadata line (period, material, classification). |
-| `badge` | `string` | `'GLB'` | Uppercase format badge next to the title. |
-| `logo` | `{ src: string, alt?: string, href?: string, width?: string \| number, height?: string \| number } \| null` | `null` | Optional brand image rendered in the title card. |
+| `badge` | `string` | `'GLB'` | Format badge next to the title. Pass an empty string to hide it. |
+| `logo` | `{ src: string, alt?: string, href?: string, width?: string \| number, height?: string \| number } \| null` | `null` | Optional brand image rendered in the title card. Width and height are independently configurable and accept CSS sizes or pixel numbers. |
 | `fileName` | `string` | `'model'` | Base filename used when exporting `.glb`, `.obj`, `.stl`, `.png`, or `.webm`. |
 | `fileSize` | `string \| null` | `null` | Optional human-readable file size displayed in the Telemetry drawer. |
 | `backUrl` | `string \| null` | `null` | Optional URL rendering a back navigation button in the top-left header. |
@@ -567,6 +571,7 @@ export function TypedViewer() {
 | `showAnimationTimeline` | `boolean` | `true` | Shows the timeline scrubber bar when the loaded glTF/GLB contains animations. |
 | `showFilmstrip` | `boolean` | `false` | Shows a scrollable thumbnail playlist when `playlist` and `onSelectModel` are supplied. |
 | `showControlsToggle` | `boolean` | `true` | Shows the persistent Hide/Show controls button. When false, controls remain visible. |
+| `desktopRailControls` | `boolean` | `false` | Uses the compact icon rails and expandable rendering panels on desktop. |
 | `enableTextureFilters` | `boolean` | `true` | Enables the PBR texture sharpness/contrast/saturation panel for textured models. Disable to render without texture adjustments. |
 | `showThemeToggle` | `boolean` | `true` | Shows the Light/Dark UI theme toggle button in the top-right toolbar. |
 | `showTelemetry` | `boolean` | `true` | Shows the Telemetry button and mesh statistics/measurements drawer. |

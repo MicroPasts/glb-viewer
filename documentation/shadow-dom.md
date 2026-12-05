@@ -55,6 +55,7 @@ Boolean attributes:
 | `show-reference-objects`, `show-animation-timeline` | Supplemental controls |
 | `show-theme-toggle`, `show-telemetry`, `show-paradata` | Header panels |
 | `show-controls-toggle`, `show-filmstrip` | Clean view and playlist |
+| `desktop-rail-controls` | Compact rails and expandable rendering panels on desktop |
 | `enable-texture-filters`, `enable-measure`, `enable-calibrate` | Inspection tools |
 | `enable-export`, `enable-fullscreen`, `enable-ar`, `enable-deep-link` | Distribution and mobile AR tools |
 | `show-annotations`, `show-annotation-tour` | Annotation display |
@@ -65,6 +66,22 @@ A boolean attribute is enabled by presence. Use an explicit string value of
 
 ```html
 <glb-model-viewer show-scale-bar="false"></glb-model-viewer>
+```
+
+`desktop-rail-controls` is the web-component equivalent of
+`desktopRailControls`. The title card supports the `badge` attribute. For
+independent logo width and height, assign a complete `logo` object through the
+element's `props` property:
+
+```js
+viewer.props = {
+  logo: {
+    src: '/museum-logo.svg',
+    alt: 'Museum collection',
+    width: 96,
+    height: 32,
+  },
+};
 ```
 
 ## Complex props and callbacks

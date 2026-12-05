@@ -41,6 +41,8 @@ import ViewerControls from './components/ViewerControls';
 import TextureFilters from './components/TextureFilters';
 import { DEFAULT_TEXTURE_FILTERS, createTextureFilterUniforms, installTextureFilters } from './utils/textureFilters';
 
+const COMPACT_VIEWPORT_QUERY = '(max-width: 767px), (max-height: 600px), (pointer: coarse) and (max-width: 1366px)';
+
 export default function ModelViewer({
     modelUrl,
     title = '3D Model',
@@ -72,6 +74,7 @@ export default function ModelViewer({
     showTelemetry = true,
     showParadata = true,
     showControlsToggle = true,
+    desktopRailControls = false,
     enableTextureFilters = true,
     paradata = null,
     enableMeasure = true,
@@ -199,6 +202,11 @@ export default function ModelViewer({
     const [bgColor, setBgColor] = useState(
         initialTheme === 'light' && initialBackground === '#090d16' ? '#f1f5f9' : initialBackground
     );
+    useEffect(() => {
+        setBgColor(initialTheme === 'light' && initialBackground === '#090d16'
+            ? '#f1f5f9'
+            : initialBackground);
+    }, [initialBackground]);
     const [showGrid, setShowGrid] = useState(false);
     const [showBBox, setShowBBox] = useState(false);
 
@@ -245,24 +253,28 @@ export default function ModelViewer({
     const [animTime, setAnimTime] = useState(0);
     const [animDuration, setAnimDuration] = useState(0);
     const [animSpeed, setAnimSpeed] = useState(1);
-    const [playlistExpanded, setPlaylistExpanded] = useState(() => (
-        typeof window === 'undefined' ||
-        typeof window.matchMedia !== 'function' ||
-        !window.matchMedia('(max-width: 767px), (max-height: 600px), (pointer: coarse) and (max-width: 1366px)').matches
+    const [compactViewport, setCompactViewport] = useState(() => (
+        typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+        window.matchMedia(COMPACT_VIEWPORT_QUERY).matches
     ));
+    const compactLayout = desktopRailControls || compactViewport;
+    const [playlistExpanded, setPlaylistExpanded] = useState(() => !compactLayout);
     const playlistId = useId();
     const telemetryDrawerId = useId();
     const paradataDrawerId = useId();
 
     useEffect(() => {
         if (typeof window.matchMedia !== 'function') return undefined;
-        const compactQuery = window.matchMedia('(max-width: 767px), (max-height: 600px), (pointer: coarse) and (max-width: 1366px)');
-        const collapseOnCompact = (event) => {
-            if (event.matches) setPlaylistExpanded(false);
-        };
-        compactQuery.addEventListener?.('change', collapseOnCompact);
-        return () => compactQuery.removeEventListener?.('change', collapseOnCompact);
+        const compactQuery = window.matchMedia(COMPACT_VIEWPORT_QUERY);
+        const updateCompactViewport = (event) => setCompactViewport(event.matches);
+        setCompactViewport(compactQuery.matches);
+        compactQuery.addEventListener?.('change', updateCompactViewport);
+        return () => compactQuery.removeEventListener?.('change', updateCompactViewport);
     }, []);
+
+    useEffect(() => {
+        if (compactLayout) setPlaylistExpanded(false);
+    }, [compactLayout]);
 
     // Measurement Tool States
     const [measureMode, setMeasureMode] = useState(false);
@@ -1875,6 +1887,10 @@ export default function ModelViewer({
                 theme === 'dark' ? 'dark' : ''
             } ${
                 arActive ? 'gmv-ar-active' : ''
+            } ${
+                compactLayout ? 'gmv-compact-layout' : ''
+            } ${
+                showBottomToolbar && showFilmstrip && playlist.length > 0 && onSelectModel ? 'gmv-playlist-rail' : ''
             }`}
             style={{
                 ...(themeOverrides.accent && { '--gmv-accent': themeOverrides.accent }),
@@ -2072,32 +2088,29 @@ export default function ModelViewer({
             <div className="gmv-bottom-hud pointer-events-none absolute inset-x-0 bottom-3 z-20 px-3 sm:px-4 flex flex-col gap-2">
                 {/* Row 1: Orientation Gizmo, Physical Scale Bar & Cross-Section Slice Slider */}
                 <div className="gmv-bottom-summary flex flex-wrap items-end justify-between gap-2 px-1">
-                    <div className="flex items-end gap-3">
-                        <div aria-hidden="true" className="gmv-gizmo flex flex-col items-center shrink-0">
-                            <div className="gmv-gizmo-viewport">
-                                <canvas ref={gizmoCanvasRef} width={64} height={64} className="w-14 h-14 sm:w-16 sm:h-16 opacity-85" />
-                                <svg aria-hidden="true" className="gmv-gizmo-fallback" viewBox="0 0 64 64" fill="none">
-                                    <path d="M32 34V10" stroke="#7dd3fc" strokeWidth="3" />
-                                    <path d="m32 34 20 11" stroke="#f87171" strokeWidth="3" />
-                                    <path d="M32 34 12 45" stroke="#86efac" strokeWidth="3" />
-                                    <circle cx="32" cy="34" r="3" fill="#cbd5e1" />
-                                    <text x="28" y="9" fill="#7dd3fc">Y</text>
-                                    <text x="53" y="51" fill="#f87171">X</text>
-                                    <text x="4" y="53" fill="#86efac">Z</text>
-                                </svg>
-                            </div>
-                            <span className="text-[9px] font-mono tracking-widest text-slate-600 dark:text-slate-500 -mt-1">X Y Z</span>
+                    {showScaleBar && (
+                        <ScaleBarOverlay
+                            pixelsPerMm={pixelsPerMm}
+                            isUnscaled={isUnscaled}
+                            measureUnit={measureUnit}
+                            allowReferenceToggle={showReferenceObjects}
+                        />
+                    )}
+                    <div aria-hidden="true" className="gmv-gizmo flex flex-col items-center shrink-0">
+                        <div className="gmv-gizmo-viewport">
+                            <canvas ref={gizmoCanvasRef} width={64} height={64} className="w-14 h-14 sm:w-16 sm:h-16 opacity-85" />
+                            <svg aria-hidden="true" className="gmv-gizmo-fallback" viewBox="0 0 64 64" fill="none">
+                                <path d="M32 34V10" stroke="#7dd3fc" strokeWidth="3" />
+                                <path d="m32 34 20 11" stroke="#f87171" strokeWidth="3" />
+                                <path d="M32 34 12 45" stroke="#86efac" strokeWidth="3" />
+                                <circle cx="32" cy="34" r="3" fill="#cbd5e1" />
+                                <text x="28" y="9" fill="#7dd3fc">Y</text>
+                                <text x="53" y="51" fill="#f87171">X</text>
+                                <text x="4" y="53" fill="#86efac">Z</text>
+                            </svg>
                         </div>
-                        {showScaleBar && (
-                            <ScaleBarOverlay
-                                pixelsPerMm={pixelsPerMm}
-                                isUnscaled={isUnscaled}
-                                measureUnit={measureUnit}
-                                allowReferenceToggle={showReferenceObjects}
-                            />
-                        )}
+                        <span className="text-[9px] font-mono tracking-widest text-slate-600 dark:text-slate-500 -mt-1">X Y Z</span>
                     </div>
-
                 </div>
 
                 <div className="gmv-bottom-status-stack">
