@@ -16,6 +16,7 @@
 <a href="./configuration.html">Configuration</a>
 <a href="./data-shapes.html">Data Shapes</a>
 <a href="./theming.html">Theming</a>
+<a href="./internationalisation.html">Internationalisation</a>
 <a href="./shadow-dom.html" aria-current="page">Shadow Dom</a>
 <a href="./components.html">Components</a>
 <a href="./troubleshooting.html">Troubleshooting</a></nav>
@@ -45,11 +46,11 @@
 <p>String and numeric attributes:</p>
 <div class="table-scroll"><table>
 <thead><tr><th>Attribute</th><th>React prop</th></tr></thead>
-<tbody><tr><td><code>model-url</code></td><td><code>modelUrl</code></td></tr><tr><td><code>title</code>, <code>subtitle</code>, <code>badge</code></td><td>Heading values</td></tr><tr><td><code>logo-src</code>, <code>logo-alt</code>, <code>logo-href</code></td><td><code>logo</code> image, alternative text and link</td></tr><tr><td><code>file-name</code>, <code>file-size</code></td><td><code>fileName</code>, <code>fileSize</code></td></tr><tr><td><code>back-url</code></td><td><code>backUrl</code></td></tr><tr><td><code>known-max-dimension-mm</code></td><td><code>knownMaxDimensionMm</code></td></tr><tr><td><code>default-unit-scale</code></td><td><code>defaultUnitScale</code></td></tr><tr><td><code>initial-background</code></td><td><code>initialBackground</code></td></tr><tr><td><code>initial-theme</code></td><td><code>initialTheme</code></td></tr><tr><td><code>draco-decoder-path</code></td><td><code>dracoDecoderPath</code></td></tr><tr><td><code>ktx2-transcoder-path</code></td><td><code>ktx2TranscoderPath</code></td></tr></tbody></table></div>
+<tbody><tr><td><code>model-url</code></td><td><code>modelUrl</code></td></tr><tr><td><code>title</code>, <code>subtitle</code>, <code>badge</code></td><td>Heading values</td></tr><tr><td><code>logo-src</code>, <code>logo-alt</code>, <code>logo-href</code></td><td><code>logo</code> image, alternative text and link</td></tr><tr><td><code>file-name</code>, <code>file-size</code></td><td><code>fileName</code>, <code>fileSize</code></td></tr><tr><td><code>back-url</code></td><td><code>backUrl</code></td></tr><tr><td><code>known-max-dimension-mm</code></td><td><code>knownMaxDimensionMm</code></td></tr><tr><td><code>default-unit-scale</code></td><td><code>defaultUnitScale</code></td></tr><tr><td><code>initial-background</code></td><td><code>initialBackground</code></td></tr><tr><td><code>initial-theme</code></td><td><code>initialTheme</code></td></tr><tr><td><code>locale</code>, <code>initial-locale</code></td><td><code>locale</code>, <code>initialLocale</code></td></tr><tr><td><code>messages</code></td><td>JSON object merged into <code>messages</code> overrides</td></tr><tr><td><code>draco-decoder-path</code></td><td><code>dracoDecoderPath</code></td></tr><tr><td><code>ktx2-transcoder-path</code></td><td><code>ktx2TranscoderPath</code></td></tr></tbody></table></div>
 <p>Boolean attributes:</p>
 <div class="table-scroll"><table>
 <thead><tr><th>Attributes</th><th>React props</th></tr></thead>
-<tbody><tr><td><code>show-header</code>, <code>show-bottom-toolbar</code>, <code>show-scale-bar</code></td><td>Display controls</td></tr><tr><td><code>show-reference-objects</code>, <code>show-animation-timeline</code></td><td>Supplemental controls</td></tr><tr><td><code>show-theme-toggle</code>, <code>show-telemetry</code>, <code>show-paradata</code></td><td>Header panels</td></tr><tr><td><code>show-controls-toggle</code>, <code>show-filmstrip</code></td><td>Clean view and playlist</td></tr><tr><td><code>desktop-rail-controls</code></td><td>Compact rails and expandable rendering panels on desktop</td></tr><tr><td><code>enable-texture-filters</code>, <code>enable-measure</code>, <code>enable-calibrate</code></td><td>Inspection tools</td></tr><tr><td><code>enable-export</code>, <code>enable-fullscreen</code>, <code>enable-ar</code>, <code>enable-deep-link</code></td><td>Distribution and mobile AR tools</td></tr><tr><td><code>show-annotations</code>, <code>show-annotation-tour</code></td><td>Annotation display</td></tr><tr><td><code>enable-annotation-create</code>, <code>enable-annotation-edit</code>, <code>enable-annotation-delete</code></td><td>Annotation mutation</td></tr></tbody></table></div>
+<tbody><tr><td><code>show-header</code>, <code>show-bottom-toolbar</code>, <code>show-scale-bar</code></td><td>Display controls</td></tr><tr><td><code>show-reference-objects</code>, <code>show-animation-timeline</code></td><td>Supplemental controls</td></tr><tr><td><code>show-theme-toggle</code>, <code>show-locale-toggle</code>, <code>show-telemetry</code>, <code>show-paradata</code></td><td>Header panels and language selector</td></tr><tr><td><code>show-controls-toggle</code>, <code>show-filmstrip</code></td><td>Clean view and playlist</td></tr><tr><td><code>desktop-rail-controls</code></td><td>Compact rails and expandable rendering panels on desktop</td></tr><tr><td><code>enable-texture-filters</code>, <code>enable-measure</code>, <code>enable-calibrate</code></td><td>Inspection tools</td></tr><tr><td><code>enable-export</code>, <code>enable-fullscreen</code>, <code>enable-ar</code>, <code>enable-deep-link</code></td><td>Distribution and mobile AR tools</td></tr><tr><td><code>show-annotations</code>, <code>show-annotation-tour</code></td><td>Annotation display</td></tr><tr><td><code>enable-annotation-create</code>, <code>enable-annotation-edit</code>, <code>enable-annotation-delete</code></td><td>Annotation mutation</td></tr></tbody></table></div>
 <p>A boolean attribute is enabled by presence. Use an explicit string value of <code>false</code> to disable it:</p>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;glb-model-viewer show-scale-bar=&quot;false&quot;&gt;&lt;/glb-model-viewer&gt;</code></pre></div>
 <p><code>desktop-rail-controls</code> is the web-component equivalent of <code>desktopRailControls</code>. The title card supports the <code>badge</code> attribute. For independent logo width and height, assign a complete <code>logo</code> object through the element's <code>props</code> property:</p>
@@ -101,7 +102,14 @@ viewer.addEventListener('viewer-calibrate', (event) =&gt; {
 
 viewer.addEventListener('viewer-select-model', (event) =&gt; {
   console.log(event.detail);
+});
+
+viewer.addEventListener('viewer-locale-change', (event) =&gt; {
+  console.log('Locale switched to:', event.detail);
 });</code></pre></div>
+<p>You can also set the active locale or translation overrides directly on the element (for example, to synchronize with <code>chrono-manifest</code>):</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">viewer.locale = 'ar';
+viewer.messages = { 'topbar.export': 'تصدير مخصص' };</code></pre></div>
 <h2>Shadow-root styling</h2>
 <p>Custom properties inherit into the shadow root:</p>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-css">glb-model-viewer {

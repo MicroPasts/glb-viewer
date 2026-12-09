@@ -184,6 +184,28 @@ Decoder paths are directory URLs ending in `/`, not filesystem paths.
 />
 ```
 
+## Internationalisation (10 languages & RTL)
+
+```jsx
+function LocalizedViewer() {
+  const [locale, setLocale] = React.useState('fr');
+  return (
+    <div style={{ height: 640 }}>
+      <ModelViewer
+        modelUrl="/models/object.glb"
+        title="Scarabée (EA74)"
+        locale={locale}
+        onLocaleChange={setLocale}
+      />
+    </div>
+  );
+}
+```
+
+Use `locale="ar"` for automatic RTL layout (`dir="rtl"`), pass `messages` for
+per-instance string overrides, or register new languages via `registerLocale`.
+See [Internationalisation](./internationalisation.md) for full details.
+
 ## Shadow DOM
 
 ```html
@@ -195,6 +217,7 @@ Decoder paths are directory URLs ending in `/`, not filesystem paths.
   model-url="/models/object.glb"
   title="Museum object"
   known-max-dimension-mm="240"
+  locale="cy"
   show-scale-bar
   style="display:block;width:100%;height:700px;--gmv-accent:#f97316"
 ></glb-model-viewer>

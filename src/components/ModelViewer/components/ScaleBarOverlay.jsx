@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import AccessibleTooltip from './AccessibleTooltip';
 import { calculateScaleBar } from '../utils/scaleBar';
+import { useViewerI18n } from '../../../i18n';
 
 const REFERENCE_OBJECTS = [
-    { id: 'battery', label: 'AA Cell', widthMm: 50.5, heightMm: 14.5, detail: '50.5 × 14.5 mm' },
-    { id: 'ball', label: 'Tennis Ball', widthMm: 67.0, heightMm: 67.0, detail: 'Ø 67 mm' },
-    { id: 'can', label: '330ml Can', widthMm: 66.0, heightMm: 115.0, detail: '66 × 115 mm' },
-    { id: 'a4', label: 'A4 Sheet', widthMm: 210.0, heightMm: 297.0, detail: '210 × 297 mm' },
+    { id: 'battery', labelKey: 'scalebar.refBattery', widthMm: 50.5, heightMm: 14.5, detail: '50.5 × 14.5 mm' },
+    { id: 'ball', labelKey: 'scalebar.refBall', widthMm: 67.0, heightMm: 67.0, detail: 'Ø 67 mm' },
+    { id: 'can', labelKey: 'scalebar.refCan', widthMm: 66.0, heightMm: 115.0, detail: '66 × 115 mm' },
+    { id: 'a4', labelKey: 'scalebar.refA4', widthMm: 210.0, heightMm: 297.0, detail: '210 × 297 mm' },
 ];
 
 export default function ScaleBarOverlay({
@@ -15,6 +16,7 @@ export default function ScaleBarOverlay({
     measureUnit = 'mm',
     allowReferenceToggle = true,
 }) {
+    const { t } = useViewerI18n();
     const [expanded, setExpanded] = useState(false);
     const [selectedRefId, setSelectedRefId] = useState('battery');
 
@@ -33,7 +35,7 @@ export default function ScaleBarOverlay({
     return (
         <div
             role="region"
-            aria-label="Physical scale and reference object overlay"
+            aria-label={t('scalebar.regionAria')}
             className="gmv-scale-bar-overlay pointer-events-auto inline-flex flex-col gap-2 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-200 dark:border-slate-800/80 backdrop-blur-md border rounded-xl px-3 py-2 shadow-2xl select-none transition-all"
         >
             {/* Expanded Panel: Universal Reference Object Silhouettes */}
@@ -41,13 +43,12 @@ export default function ScaleBarOverlay({
                 <div className="flex flex-col gap-2 pb-2 border-b border-slate-200/80 dark:border-slate-800/80">
                     <div
                         role="group"
-                        aria-label="Select physical reference object"
+                        aria-label={t('scalebar.selectRefAria')}
                         className="flex items-center gap-1 bg-slate-100/90 border-slate-200/80 dark:bg-slate-950/70 dark:border-slate-800/70 p-0.5 rounded-lg border"
                     >
                         {REFERENCE_OBJECTS.map((obj) => (
-                            <AccessibleTooltip content={expanded ? 'Hide reference objects' : 'Compare against AA cell, tennis ball, can, or A4'} placement="left"><button
+                            <AccessibleTooltip key={obj.id} content={expanded ? t('scalebar.hideRefsTooltip') : t('scalebar.compareRefsTooltip')} placement="left"><button
                                 type="button"
-                                key={obj.id}
                                 aria-pressed={selectedRefId === obj.id}
                                 onClick={() => setSelectedRefId(obj.id)}
                                 className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono transition ${
@@ -56,21 +57,21 @@ export default function ScaleBarOverlay({
                                         : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
                                 }`}
                             >
-                                {obj.label}
+                                {t(obj.labelKey)}
                             </button></AccessibleTooltip>
                         ))}
                     </div>
 
                     <div className="flex items-center justify-between gap-3 text-[10px] font-mono">
-                        <span className="font-semibold text-slate-700 dark:text-slate-200">{activeRef.label}</span>
+                        <span className="font-semibold text-slate-700 dark:text-slate-200">{t(activeRef.labelKey)}</span>
                         <span className="text-amber-600 dark:text-amber-400 font-bold">{activeRef.detail}</span>
                     </div>
 
                     {!refFitsViewport ? (
                         <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 py-1">
                             {refWidthPx > 260 || refHeightPx > 220
-                                ? 'Zoom out or pick a smaller object'
-                                : 'Zoom in or pick a larger object'}
+                                ? t('scalebar.zoomOutHint')
+                                : t('scalebar.zoomInHint')}
                         </span>
                     ) : (
                         <div className="flex items-center justify-start py-0.5">
@@ -241,7 +242,7 @@ export default function ScaleBarOverlay({
                     </div>
                 ) : (
                     <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                        Zoom for scale
+                        {t('scalebar.zoomForScale')}
                     </span>
                 )}
 
@@ -250,8 +251,8 @@ export default function ScaleBarOverlay({
                         type="button"
                         onClick={() => setExpanded((prev) => !prev)}
                         aria-expanded={expanded}
-                        aria-label={expanded ? 'Hide reference object comparison' : 'Compare against real-world reference objects'}
-                        title={expanded ? 'Hide Reference Objects' : 'Compare Size (AA Cell, Tennis Ball, Can, A4)'}
+                        aria-label={expanded ? t('scalebar.hideRefsAria') : t('scalebar.compareRefsAria')}
+                        title={expanded ? t('scalebar.hideRefsTitle') : t('scalebar.compareRefsTitle')}
                         className={`p-1 rounded-lg border transition shrink-0 ${
                             expanded
                                 ? 'bg-amber-500 text-slate-950 border-amber-400'

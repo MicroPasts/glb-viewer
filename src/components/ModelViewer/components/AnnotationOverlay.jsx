@@ -1,38 +1,39 @@
 import { useState, useEffect, useRef } from 'react';
 import { ANNOTATION_LIMITS, sanitizeText } from '../utils/annotationAdapters';
+import { useViewerI18n } from '../../../i18n';
 
 const CATEGORY_BADGES = {
-    note: { label: 'Note', classes: 'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:text-amber-300' },
-    damage: { label: 'Condition', classes: 'bg-rose-500/15 text-rose-700 border-rose-500/30 dark:text-rose-300' },
-    iconography: { label: 'Iconography', classes: 'bg-sky-500/15 text-sky-700 border-sky-500/30 dark:text-sky-300' },
-    inscription: { label: 'Inscription', classes: 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:text-emerald-300' },
-    manufacture: { label: 'Technique', classes: 'bg-purple-500/15 text-purple-700 border-purple-500/30 dark:text-purple-300' },
+    note: { labelKey: 'annotations.catNote', classes: 'bg-amber-500/15 text-amber-700 border-amber-500/30 dark:text-amber-300' },
+    damage: { labelKey: 'annotations.catDamage', classes: 'bg-rose-500/15 text-rose-700 border-rose-500/30 dark:text-rose-300' },
+    iconography: { labelKey: 'annotations.catIconography', classes: 'bg-sky-500/15 text-sky-700 border-sky-500/30 dark:text-sky-300' },
+    inscription: { labelKey: 'annotations.catInscription', classes: 'bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:text-emerald-300' },
+    manufacture: { labelKey: 'annotations.catManufacture', classes: 'bg-purple-500/15 text-purple-700 border-purple-500/30 dark:text-purple-300' },
 };
 
 const VALID_CATEGORY_KEYS = new Set(Object.keys(CATEGORY_BADGES));
 const MAX_TAGS_INPUT_LENGTH = ANNOTATION_LIMITS.maxTags * (ANNOTATION_LIMITS.maxTagLength + 2);
 
-function AnnotationFields({ title, setTitle, summary, setSummary, category, setCategory, tagsInput, setTagsInput, titleInputRef }) {
+function AnnotationFields({ title, setTitle, summary, setSummary, category, setCategory, tagsInput, setTagsInput, titleInputRef, t }) {
     const fieldClass = 'w-full px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 text-base lg:text-xs focus:outline-hidden focus:border-amber-500';
     const labelClass = 'flex flex-col gap-1 text-slate-600 dark:text-slate-300';
     return (
         <>
             <label className={labelClass}>
-                Title
+                {t('annotations.fieldTitle')}
                 <input ref={titleInputRef} type="text" required maxLength={ANNOTATION_LIMITS.maxTitleLength}
                     value={title} onChange={(e) => setTitle(e.target.value)} className={fieldClass} />
             </label>
             <label className={labelClass}>
-                Category
+                {t('annotations.fieldCategory')}
                 <select value={category} onChange={(e) => setCategory(e.target.value)} className={fieldClass}>
                     {Object.entries(CATEGORY_BADGES).map(([key, meta]) => (
-                        <option key={key} value={key}>{meta.label}</option>
+                        <option key={key} value={key}>{t(meta.labelKey)}</option>
                     ))}
                 </select>
             </label>
             <div className="flex flex-col gap-1">
                 <label className={labelClass}>
-                    Description
+                    {t('annotations.fieldDescription')}
                     <textarea rows={2} maxLength={ANNOTATION_LIMITS.maxSummaryLength}
                         value={summary} onChange={(e) => setSummary(e.target.value)} className={`${fieldClass} resize-none`} />
                 </label>
@@ -41,7 +42,7 @@ function AnnotationFields({ title, setTitle, summary, setSummary, category, setC
                 </span>
             </div>
             <label className={labelClass}>
-                Tags (comma-separated, max {ANNOTATION_LIMITS.maxTags})
+                {t('annotations.fieldTags', { max: ANNOTATION_LIMITS.maxTags })}
                 <input type="text" maxLength={MAX_TAGS_INPUT_LENGTH} value={tagsInput}
                     onChange={(e) => setTagsInput(e.target.value)} className={fieldClass} />
             </label>
@@ -65,6 +66,7 @@ export default function AnnotationOverlay({
     renderAnnotationBody = null,
     showTourBar = true,
 }) {
+    const { t } = useViewerI18n();
     const [title, setTitle] = useState('');
     const [summary, setSummary] = useState('');
     const [category, setCategory] = useState('note');
@@ -177,7 +179,7 @@ export default function AnnotationOverlay({
             }
         } catch (err) {
             console.error('Failed to save annotation:', err);
-            setError('Could not save the annotation. Please try again.');
+            setError(t('annotations.saveError'));
         } finally {
             setSubmitting(false);
         }
@@ -192,7 +194,7 @@ export default function AnnotationOverlay({
             await onDelete(selectedAnnotation.id);
         } catch (err) {
             console.error('Failed to delete annotation:', err);
-            setError('Could not delete the annotation. Please try again.');
+            setError(t('annotations.deleteError'));
         } finally {
             setSubmitting(false);
         }
@@ -201,7 +203,7 @@ export default function AnnotationOverlay({
     const fields = (
         <AnnotationFields title={title} setTitle={setTitle} summary={summary} setSummary={setSummary}
             category={category} setCategory={setCategory} tagsInput={tagsInput} setTagsInput={setTagsInput}
-            titleInputRef={titleInputRef} />
+            titleInputRef={titleInputRef} t={t} />
     );
 
     const handleStepTour = (delta) => {
@@ -221,7 +223,7 @@ export default function AnnotationOverlay({
     return (
         <>
             {/* 1. Projected 2D Spatial Pins */}
-            <div role="group" aria-label="3D model annotations" className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 10 }}>
+            <div role="group" aria-label={t('annotations.pinsGroupAria')} className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 10 }}>
                 {projectedPins.map((pin) => {
                     if (!pin.visible) return null;
                     const isSelected = pin.id === selectedId;
@@ -233,7 +235,7 @@ export default function AnnotationOverlay({
                         <button
                             key={pin.id}
                             type="button"
-                            aria-label={`Annotation ${idx + 1}: ${ann.body.title}`}
+                            aria-label={t('annotations.pinAria', { index: idx + 1, title: ann.body.title })}
                             aria-pressed={isSelected}
                             onClick={(e) => {
                                 e.stopPropagation();
@@ -259,7 +261,7 @@ export default function AnnotationOverlay({
             {/* 2. Selected Annotation Detail Card / Edit Form */}
             {selectedAnnotation && !draftAnchor && (
                 <aside
-                    aria-label="Annotation details"
+                    aria-label={t('annotations.detailsAria')}
                     style={{ zIndex: 50 }}
                     className={`${cardPositionClasses} text-slate-800 border-slate-200 dark:text-slate-100 dark:border-slate-800`}
                 >
@@ -267,16 +269,16 @@ export default function AnnotationOverlay({
                         <form onSubmit={handleFormSubmit} className="flex flex-col gap-2 text-xs">
                             <div className="flex items-center justify-between">
                                 <span className="font-mono text-[10px] uppercase tracking-wider text-amber-600 dark:text-amber-400 font-bold">
-                                    Edit Annotation #{selectedIndex + 1}
+                                    {t('annotations.editHeading', { index: selectedIndex + 1 })}
                                 </span>
                                 <button
                                     type="button"
                                     disabled={submitting}
-                                    aria-label="Cancel annotation edit"
+                                    aria-label={t('annotations.cancelEditAria')}
                                     onClick={() => { setEditingId(null); setError(''); }}
                                     className="px-1.5 py-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                                 >
-                                    Cancel
+                                    {t('viewer.cancel')}
                                 </button>
                             </div>
                             {fields}
@@ -286,7 +288,7 @@ export default function AnnotationOverlay({
                                 disabled={submitting || !title.trim()}
                                 className="mt-1 px-3 py-2 lg:py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition disabled:opacity-50"
                             >
-                                {submitting ? 'Saving...' : 'Save Changes'}
+                                {submitting ? t('annotations.saving') : t('annotations.saveChanges')}
                             </button>
                         </form>
                     ) : (
@@ -303,7 +305,7 @@ export default function AnnotationOverlay({
                                         <div className="lg:hidden inline-flex items-center gap-0.5 mr-1">
                                             <button
                                                 type="button"
-                                                aria-label="Previous annotation"
+                                                aria-label={t('annotations.prevAria')}
                                                 onClick={() => handleStepTour(-1)}
                                                 className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                                             >
@@ -313,7 +315,7 @@ export default function AnnotationOverlay({
                                             </button>
                                             <button
                                                 type="button"
-                                                aria-label="Next annotation"
+                                                aria-label={t('annotations.nextAria')}
                                                 onClick={() => handleStepTour(1)}
                                                 className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                                             >
@@ -325,7 +327,7 @@ export default function AnnotationOverlay({
                                     )}
                                     <button
                                         type="button"
-                                        aria-label="Close annotation"
+                                        aria-label={t('annotations.closeAria')}
                                         onClick={() => onSelect?.(null)}
                                         className="p-1.5 lg:p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800"
                                     >
@@ -348,13 +350,13 @@ export default function AnnotationOverlay({
                                                 <span
                                                     className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border ${badge.classes}`}
                                                 >
-                                                    {badge.label}
+                                                    {t(badge.labelKey)}
                                                 </span>
                                             );
                                         })()}
                                         {selectedPin?.occluded && (
                                             <span className="text-[10px] font-mono text-slate-400">
-                                                (Reverse side)
+                                                {t('annotations.reverseSide')}
                                             </span>
                                         )}
                                     </div>
@@ -389,7 +391,7 @@ export default function AnnotationOverlay({
                                             onClick={() => startEditing(selectedAnnotation)}
                                             className="px-2.5 py-1.5 lg:px-2 lg:py-1 rounded-md text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 font-medium"
                                         >
-                                            Edit
+                                            {t('annotations.edit')}
                                         </button>
                                     )}
                                     {canDelete && (
@@ -399,7 +401,7 @@ export default function AnnotationOverlay({
                                             disabled={submitting}
                                             className="px-2.5 py-1.5 lg:px-2 lg:py-1 rounded-md text-red-600 hover:bg-red-500/10 dark:text-red-400 font-medium"
                                         >
-                                            Delete
+                                            {t('annotations.delete')}
                                         </button>
                                     )}
                                 </div>
@@ -412,23 +414,23 @@ export default function AnnotationOverlay({
             {/* 3. New Annotation Creation Card */}
             {canCreate && draftAnchor && (
                 <aside
-                    aria-label="New annotation form"
+                    aria-label={t('annotations.newFormAria')}
                     style={{ zIndex: 50 }}
                     className={`${cardPositionClasses} text-slate-800 border-amber-500/50 dark:text-slate-100 dark:border-amber-500/40`}
                 >
                     <form onSubmit={handleFormSubmit} className="flex flex-col gap-2 text-xs">
                         <div className="flex items-center justify-between">
                             <span className="font-mono text-[10px] uppercase tracking-wider text-amber-600 dark:text-amber-400 font-bold">
-                                New Surface Annotation
+                                {t('annotations.newHeading')}
                             </span>
                             <button
                                 type="button"
                                 disabled={submitting}
                                 onClick={onCancelDraft}
-                                aria-label="Cancel new annotation"
+                                aria-label={t('annotations.cancelNewAria')}
                                 className="px-1.5 py-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                             >
-                                Cancel
+                                {t('viewer.cancel')}
                             </button>
                         </div>
 
@@ -438,7 +440,7 @@ export default function AnnotationOverlay({
 
                         {atMaxCapacity && (
                             <p role="alert" className="text-[11px] text-red-600 dark:text-red-400">
-                                Maximum limit of {ANNOTATION_LIMITS.maxAnnotations} annotations reached.
+                                {t('annotations.maxLimitError', { max: ANNOTATION_LIMITS.maxAnnotations })}
                             </p>
                         )}
 
@@ -450,7 +452,7 @@ export default function AnnotationOverlay({
                             disabled={submitting || !title.trim() || atMaxCapacity}
                             className="mt-1 px-3 py-2 lg:py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition disabled:opacity-50"
                         >
-                            {submitting ? 'Saving Pin...' : 'Save Annotation'}
+                            {submitting ? t('annotations.savingPin') : t('annotations.saveAnnotation')}
                         </button>
                     </form>
                 </aside>
@@ -460,7 +462,7 @@ export default function AnnotationOverlay({
             {showTourBar && annotations.length > 0 && (
                 <div
                     role="region"
-                    aria-label="Annotation tour navigation"
+                    aria-label={t('annotations.tourRegionAria')}
                     style={{ zIndex: 30 }}
                     className={`pointer-events-auto absolute bottom-32 sm:bottom-24 lg:bottom-20 right-3 lg:right-auto lg:left-1/2 lg:-translate-x-1/2 items-center gap-1 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-200 dark:border-slate-800/80 backdrop-blur-md border rounded-full px-2 py-1 shadow-xl text-xs max-w-[calc(100vw-6.5rem)] lg:max-w-sm ${
                         isSheetOpen ? 'hidden lg:inline-flex' : 'inline-flex'
@@ -468,7 +470,7 @@ export default function AnnotationOverlay({
                 >
                     <button
                         type="button"
-                        aria-label="Previous annotation"
+                        aria-label={t('annotations.prevAria')}
                         onClick={() => handleStepTour(-1)}
                         className="p-1.5 lg:p-1 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0"
                     >
@@ -481,8 +483,8 @@ export default function AnnotationOverlay({
                         type="button"
                         onClick={() => handleStepTour(1)}
                         aria-label={selectedAnnotation
-                            ? `View next annotation after ${selectedAnnotation.body.title}`
-                            : `Start annotation tour with ${annotations.length} pins`}
+                            ? t('annotations.nextAfterAria', { title: selectedAnnotation.body.title })
+                            : t('annotations.startTourAria', { count: annotations.length })}
                         className="px-1.5 lg:px-2 font-mono text-[11px] font-medium truncate"
                     >
                         {selectedAnnotation ? (
@@ -493,13 +495,13 @@ export default function AnnotationOverlay({
                                 {selectedAnnotation.body.title}
                             </span>
                         ) : (
-                            <span>Pins ({annotations.length})</span>
+                            <span>{t('annotations.pinsCount', { count: annotations.length })}</span>
                         )}
                     </button>
 
                     <button
                         type="button"
-                        aria-label="Next annotation"
+                        aria-label={t('annotations.nextAria')}
                         onClick={() => handleStepTour(1)}
                         className="p-1.5 lg:p-1 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 transition shrink-0"
                     >

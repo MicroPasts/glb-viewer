@@ -1,13 +1,19 @@
 import React from 'react';
 import {
     AnnotationOverlay,
+    BUILTIN_VIEWER_LOCALES,
     ModelViewer,
     ParadataDrawer,
     ScaleBarOverlay,
+    ViewerI18nProvider,
+    getLocaleDirection,
     normalizeAnnotation,
+    registerLocale,
     type Annotation,
     type Paradata,
+    type ViewerLocale,
 } from '../src/index.js';
+import type { GlbModelViewerElement } from '../src/web-component.js';
 
 const annotation: Annotation = {
     id: 'one',
@@ -35,6 +41,22 @@ const paradata: Paradata = {
     logo={{ src: '/brand.svg', alt: 'Museum', href: '/', width: 96, height: 32 }} />;
 <ModelViewer modelUrl="model.glb" playlist={[{ modelUrl: 'other.glb', title: 'Other', knownMaxDimensionMm: 520 }]}
     showFilmstrip onSelectModel={(model) => model.knownMaxDimensionMm} />;
+const activeLocale: ViewerLocale = BUILTIN_VIEWER_LOCALES[0];
+registerLocale('ja', { 'topbar.export': 'エクスポート' }, { label: 'Japanese', nativeLabel: '日本語', dir: 'ltr' });
+const dir = getLocaleDirection(activeLocale);
+<ViewerI18nProvider locale={activeLocale} onLocaleChange={(next) => next}>
+    <ModelViewer
+        modelUrl="model.glb"
+        locale={activeLocale}
+        initialLocale="fr"
+        showLocaleToggle={dir === 'ltr'}
+        messages={{ 'topbar.export': 'Download' }}
+        onLocaleChange={(next) => next}
+    />
+</ViewerI18nProvider>;
+declare const viewerEl: GlbModelViewerElement;
+viewerEl.locale = 'ar';
+viewerEl.messages = { 'topbar.measure': 'Measure' };
 <ParadataDrawer isOpen paradata={paradata} onClose={() => {}} />;
 // @ts-expect-error Field values must be scalar.
 const invalidParadata: Paradata = { objectMetadata: [{ label: 'Bad', value: {} }] };

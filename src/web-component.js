@@ -2,12 +2,22 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import ModelViewer from './components/ModelViewer/index.jsx';
 import styles from './style.css?inline';
+export {
+    BUILTIN_VIEWER_LOCALES,
+    VIEWER_LOCALE_STORAGE_KEY,
+    registerLocale,
+    getRegisteredLocales,
+    normalizeLocaleCode,
+    detectBrowserLocale,
+    getLocaleInfo,
+    getLocaleDirection,
+} from './i18n/index.js';
 
 const HTMLElementBase = globalThis.HTMLElement || class {};
 
 const BOOLEAN_ATTRIBUTES = [
     'show-header', 'show-bottom-toolbar', 'show-scale-bar', 'show-reference-objects',
-    'show-animation-timeline', 'show-theme-toggle', 'show-telemetry', 'show-paradata',
+    'show-animation-timeline', 'show-theme-toggle', 'show-locale-toggle', 'show-telemetry', 'show-paradata',
     'show-controls-toggle', 'enable-texture-filters', 'enable-measure', 'enable-calibrate',
     'enable-export', 'enable-fullscreen', 'enable-ar', 'enable-deep-link', 'show-annotations',
     'show-annotation-tour', 'enable-annotation-create', 'enable-annotation-edit',
@@ -27,6 +37,8 @@ const STRING_ATTRIBUTES = {
     'back-url': 'backUrl',
     'initial-background': 'initialBackground',
     'initial-theme': 'initialTheme',
+    'initial-locale': 'initialLocale',
+    locale: 'locale',
     'draco-decoder-path': 'dracoDecoderPath',
     'ktx2-transcoder-path': 'ktx2TranscoderPath',
 };
@@ -64,13 +76,23 @@ export function attributesToViewerProps(element) {
         const value = Number(element.getAttribute('default-unit-scale'));
         if (Number.isFinite(value)) props.defaultUnitScale = value;
     }
+    if (element.hasAttribute('messages')) {
+        try {
+            const parsed = JSON.parse(element.getAttribute('messages') || '');
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                props.messages = parsed;
+            }
+        } catch {
+            // Ignore malformed JSON in messages attribute
+        }
+    }
     return props;
 }
 
 export class GlbModelViewerElement extends HTMLElementBase {
     static get observedAttributes() {
         return [...Object.keys(STRING_ATTRIBUTES), ...BOOLEAN_ATTRIBUTES,
-            'known-max-dimension-mm', 'default-unit-scale'];
+            'known-max-dimension-mm', 'default-unit-scale', 'messages'];
     }
 
     constructor() {
@@ -120,12 +142,34 @@ export class GlbModelViewerElement extends HTMLElementBase {
         return this.customCss;
     }
 
+    set locale(value) {
+        this.viewerProps = { ...this.viewerProps, locale: value };
+        if (this.isConnected) this.renderViewer();
+    }
+
+    get locale() {
+        return this.viewerProps.locale ?? this.getAttribute('locale') ?? undefined;
+    }
+
+    set messages(value) {
+        this.viewerProps = { ...this.viewerProps, messages: value };
+        if (this.isConnected) this.renderViewer();
+    }
+
+    get messages() {
+        return this.viewerProps.messages;
+    }
+
     renderViewer() {
         if (!this.reactRoot) return;
         const attributeProps = attributesToViewerProps(this);
+        const mergedMessages = attributeProps.messages || this.viewerProps.messages
+            ? { ...(attributeProps.messages ?? {}), ...(this.viewerProps.messages ?? {}) }
+            : undefined;
         const props = {
             ...attributeProps,
             ...this.viewerProps,
+            ...(mergedMessages ? { messages: mergedMessages } : {}),
             onLoad: (stats) => {
                 this.dispatchEvent(new CustomEvent('viewer-load', { detail: stats, bubbles: true, composed: true }));
                 this.viewerProps.onLoad?.(stats);
@@ -143,6 +187,12 @@ export class GlbModelViewerElement extends HTMLElementBase {
                     detail: model, bubbles: true, composed: true,
                 }));
                 this.viewerProps.onSelectModel?.(model);
+            },
+            onLocaleChange: (nextLocale) => {
+                this.dispatchEvent(new CustomEvent('viewer-locale-change', {
+                    detail: nextLocale, bubbles: true, composed: true,
+                }));
+                this.viewerProps.onLocaleChange?.(nextLocale);
             },
         };
         this.reactRoot.render(props.modelUrl ? React.createElement(ModelViewer, props) : null);

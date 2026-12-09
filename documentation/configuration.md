@@ -22,6 +22,10 @@ package. The only required prop is `modelUrl`.
 | `sanityRangeMm` | `[number, number]` | `[0.5, 5000]` | Range considered plausible for automatic unit scaling. |
 | `initialBackground` | `string` | `"#090d16"` | Initial WebGL background colour. |
 | `initialTheme` | `"light" \| "dark"` | `"dark"` | Initial HUD theme. |
+| `locale` | `ViewerLocale` | `undefined` | Controlled UI language (`en`, `fr`, `de`, `es`, `it`, `cy`, `ar`, `nl`, `pt`, `el`, or a custom registered code). |
+| `initialLocale` | `ViewerLocale` | `undefined` | Uncontrolled initial language (falls back to `localStorage` / browser language / `en`). |
+| `messages` | `Partial<ViewerMessages>` | `undefined` | Per-instance UI translation overrides. |
+| `onLocaleChange` | `(locale: ViewerLocale) => void` | `null` | Called when the user switches language in the toolbar. |
 | `className` | `string` | `""` | Additional classes on the root `.gmv-root`. |
 | `style` | `React.CSSProperties` | `undefined` | Inline root styles, including CSS custom properties. |
 | `theme` | `ViewerTheme` | `undefined` | Semantic colour-token overrides; see [Themes](./theming.md). |
@@ -69,6 +73,7 @@ the desktop rail, playlist and annotation mutation controls.
 | `showReferenceObjects` | `true` | AA cell, ball, can and A4-sheet comparison. |
 | `showAnimationTimeline` | `true` | Timeline when the asset has clips. |
 | `showThemeToggle` | `true` | Light/dark action. |
+| `showLocaleToggle` | `true` | Language selector dropdown in the top bar. |
 | `showTelemetry` | `true` | Statistics and recorded measurements drawer. |
 | `showParadata` | `true` | Paradata action when a record is supplied. |
 | `showControlsToggle` | `true` | Hide all / Show all action. |
@@ -87,9 +92,11 @@ the desktop rail, playlist and annotation mutation controls.
 | `enableAnnotationEdit` | `false` | Annotation editing. |
 | `enableAnnotationDelete` | `false` | Annotation deletion. |
 
-The interactive configuration playground exposes the badge, logo width and
-height, `initialBackground`, and `desktopRailControls` options and generates
-copyable JSX containing the selected values.
+The interactive configuration playground exposes the badge, language selector,
+logo width and height, `initialBackground`, and `desktopRailControls` options
+and generates copyable JSX containing the selected values. See
+[Internationalisation](./internationalisation.md) for all 10 built-in languages,
+RTL layout, custom locales, and `chrono-manifest` synchronization.
 
 Minimal inspection embed:
 

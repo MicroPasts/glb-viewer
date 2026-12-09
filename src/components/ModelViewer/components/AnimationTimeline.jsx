@@ -1,3 +1,6 @@
+import AccessibleTooltip from './AccessibleTooltip';
+import { useViewerI18n } from '../../../i18n';
+
 const SPEED_OPTIONS = [0.5, 1, 2];
 
 export default function AnimationTimeline({
@@ -12,6 +15,7 @@ export default function AnimationTimeline({
     playbackSpeed,
     onChangeSpeed,
 }) {
+    const { t } = useViewerI18n();
     if (!animations || animations.length === 0) return null;
 
     const formatSeconds = (sec) => `${Math.max(0, sec).toFixed(1)}s`;
@@ -19,16 +23,16 @@ export default function AnimationTimeline({
     return (
         <div
             role="region"
-            aria-label="3D animation playback timeline"
+            aria-label={t('animation.regionAria')}
             className="pointer-events-auto w-full max-w-2xl mx-auto bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/90 dark:text-slate-200 dark:border-slate-800/80 backdrop-blur-xl border rounded-xl px-2.5 sm:px-3 py-1.5 shadow-2xl flex items-center gap-1.5 sm:gap-2.5 text-xs"
         >
             {/* Play / Pause Button */}
-            <AccessibleTooltip content={isPlaying ? 'Pause animation' : 'Play animation'}><button
+            <AccessibleTooltip content={isPlaying ? t('animation.pauseAria') : t('animation.playAria')}><button
                 type="button"
                 onClick={onTogglePlay}
                 aria-pressed={isPlaying}
-                aria-label={isPlaying ? 'Pause animation' : 'Play animation'}
-                title={isPlaying ? 'Pause' : 'Play'}
+                aria-label={isPlaying ? t('animation.pauseAria') : t('animation.playAria')}
+                title={isPlaying ? t('animation.pause') : t('animation.play')}
                 className="p-1.5 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition shrink-0"
             >
                 {isPlaying ? (
@@ -45,28 +49,28 @@ export default function AnimationTimeline({
             {/* Clip Selector */}
             {animations.length > 1 ? (
                 <select
-                    aria-label="Select animation clip"
+                    aria-label={t('animation.selectClipAria')}
                     value={activeClipIndex}
                     onChange={(e) => onSelectClip(Number(e.target.value))}
                     className="bg-slate-100 border-slate-300 text-slate-800 dark:bg-slate-950 dark:border-slate-700/80 dark:text-slate-200 border rounded-lg px-1.5 sm:px-2 py-1 text-[11px] font-mono max-w-[90px] sm:max-w-[140px] truncate focus:outline-hidden focus:border-amber-500 shrink-0"
                 >
                     {animations.map((clip, idx) => (
                         <option key={`${clip.name}-${idx}`} value={idx}>
-                            {clip.name || `Clip ${idx + 1}`}
+                            {clip.name || t('animation.clipNumber', { index: idx + 1 })}
                         </option>
                     ))}
                 </select>
             ) : (
                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate max-w-[110px] hidden md:inline shrink-0">
-                    {animations[0].name || 'Animation'}
+                    {animations[0].name || t('animation.defaultName')}
                 </span>
             )}
 
             {/* Timeline Scrubber */}
             <input
                 type="range"
-                aria-label="Animation timeline scrubber"
-                aria-valuetext={`${formatSeconds(currentTime)} of ${formatSeconds(duration)}`}
+                aria-label={t('animation.scrubberAria')}
+                aria-valuetext={t('animation.scrubberValueText', { current: formatSeconds(currentTime), duration: formatSeconds(duration) })}
                 min={0}
                 max={duration || 1}
                 step={0.01}
@@ -82,14 +86,14 @@ export default function AnimationTimeline({
             </span>
 
             {/* Playback Speed Cycle */}
-            <AccessibleTooltip content="Change animation playback speed"><button
+            <AccessibleTooltip content={t('animation.speedTooltip')}><button
                 type="button"
                 onClick={() => {
                     const nextIdx = (SPEED_OPTIONS.indexOf(playbackSpeed) + 1) % SPEED_OPTIONS.length;
                     onChangeSpeed(SPEED_OPTIONS[nextIdx]);
                 }}
-                aria-label={`Animation playback speed ${playbackSpeed}x. Click to cycle speed.`}
-                title="Playback Speed"
+                aria-label={t('animation.speedAria', { speed: playbackSpeed })}
+                title={t('animation.speedTitle')}
                 className="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 border-slate-300 text-amber-700 dark:bg-slate-800 dark:hover:bg-slate-700 border dark:border-slate-700/70 font-mono text-[10px] dark:text-amber-300 shrink-0"
             >
                 {playbackSpeed}×
@@ -97,4 +101,3 @@ export default function AnimationTimeline({
         </div>
     );
 }
-import AccessibleTooltip from './AccessibleTooltip';

@@ -20,3 +20,17 @@ export {
     encodeAnnotationsHash,
     decodeAnnotationsHash,
 } from './components/ModelViewer/utils/annotationAdapters.js';
+export {
+    BUILTIN_VIEWER_LOCALES,
+    VIEWER_LOCALE_STORAGE_KEY,
+    ViewerI18nProvider,
+    useViewerI18n,
+    registerLocale,
+    getRegisteredLocales,
+    normalizeLocaleCode,
+    detectBrowserLocale,
+    getLocaleInfo,
+    getLocaleDirection,
+    resolveMessages,
+    formatMessage,
+} from './i18n/index.js';

@@ -1,7 +1,9 @@
 import { useEffect, useId, useState } from 'react';
 import { getModelThumbnail } from '../utils/modelThumbnails';
+import { useViewerI18n } from '../../../i18n';
 
 function PlaylistThumbnail({ modelUrl, dracoDecoderPath, ktx2TranscoderPath }) {
+    const { t } = useViewerI18n();
     const [result, setResult] = useState(null);
     const [attempt, setAttempt] = useState(0);
     useEffect(() => {
@@ -19,13 +21,13 @@ function PlaylistThumbnail({ modelUrl, dracoDecoderPath, ktx2TranscoderPath }) {
 
     if (result?.error || result?.unavailable) {
         return <span role="status" className="gmv-thumbnail-message">
-            Preview unavailable
-            {!result?.unavailable && <button type="button" onClick={() => setAttempt((value) => value + 1)}>Retry preview</button>}
+            {t('playlist.previewUnavailable')}
+            {!result?.unavailable && <button type="button" onClick={() => setAttempt((value) => value + 1)}>{t('playlist.retryPreview')}</button>}
         </span>;
     }
     return result?.src
         ? <img src={result.src} alt="" width={160} height={112} />
-        : <span role="status" aria-live="polite" className="gmv-thumbnail-message">Generating preview...</span>;
+        : <span role="status" aria-live="polite" className="gmv-thumbnail-message">{t('playlist.generatingPreview')}</span>;
 }
 
 export default function PlaylistFilmstrip({
@@ -34,6 +36,7 @@ export default function PlaylistFilmstrip({
     onExpandedChange,
     id,
 }) {
+    const { t } = useViewerI18n();
     const [internalExpanded, setInternalExpanded] = useState(true);
     const expanded = controlledExpanded ?? internalExpanded;
     const generatedId = useId();
@@ -45,7 +48,7 @@ export default function PlaylistFilmstrip({
     };
     return (
         <div className="gmv-filmstrip-container pointer-events-auto">
-            <nav id={playlistId} aria-label="Model playlist" className="gmv-filmstrip" hidden={!expanded}>
+            <nav id={playlistId} aria-label={t('playlist.navAria')} className="gmv-filmstrip" hidden={!expanded}>
                 {playlist.map((model) => {
                     const label = model.label || model.title || model.modelUrl.split('/').pop();
                     return (
@@ -65,10 +68,10 @@ export default function PlaylistFilmstrip({
                 })}
             </nav>
             <button type="button" className="gmv-filmstrip-toggle"
-                aria-label={expanded ? 'Hide playlist' : 'Show playlist'}
+                aria-label={expanded ? t('playlist.hidePlaylist') : t('playlist.showPlaylist')}
                 aria-expanded={expanded} aria-controls={playlistId}
                 onClick={() => setExpanded((value) => !value)}>
-                {expanded ? 'Hide playlist' : 'Show playlist'}
+                {expanded ? t('playlist.hidePlaylist') : t('playlist.showPlaylist')}
             </button>
         </div>
     );

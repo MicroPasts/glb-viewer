@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import ModelViewer from '../src/index.js';
+import ModelViewer, { getRegisteredLocales } from '../src/index.js';
 import './configuration.css';
 
 const DEFAULT_OPTIONS = {
     showHeader: true, showBottomToolbar: true, showScaleBar: true,
     showReferenceObjects: true, showAnimationTimeline: true, showThemeToggle: true,
+    showLocaleToggle: true,
     showTelemetry: true, showParadata: false, showControlsToggle: true, desktopRailControls: false,
     showFilmstrip: false, enableTextureFilters: true, enableMeasure: true,
     enableCalibrate: true, enableExport: true, enableFullscreen: true, enableAR: false,
@@ -27,7 +28,7 @@ const OPTION_GROUPS = [
     ]],
     ['Navigation and appearance', [
         ['showControlsToggle', 'Hide/show all controls'], ['showThemeToggle', 'Light/dark theme'],
-        ['desktopRailControls', 'Compact rails on desktop'],
+        ['showLocaleToggle', 'Language selector'], ['desktopRailControls', 'Compact rails on desktop'],
         ['enableDeepLink', 'Shareable view links'], ['showFilmstrip', 'Model playlist'],
     ]],
     ['Annotations', [
@@ -58,6 +59,8 @@ const MODELS = [
 function Playground() {
     const [options, setOptions] = useState(DEFAULT_OPTIONS);
     const [theme, setTheme] = useState('dark');
+    const [locale, setLocale] = useState('en');
+    const locales = useMemo(() => getRegisteredLocales(), []);
     const [accent, setAccent] = useState('#f59e0b');
     const [initialBackground, setInitialBackground] = useState('#090d16');
     const [badge, setBadge] = useState('GLB');
@@ -109,6 +112,7 @@ function Playground() {
             `${indent}  badge={${JSON.stringify(badge)}}`,
             `${indent}  knownMaxDimensionMm={${options.showFilmstrip ? 'current.knownMaxDimensionMm' : current.knownMaxDimensionMm}}`,
             `${indent}  initialTheme="${theme}"`,
+            `${indent}  locale="${locale}"`,
             `${indent}  initialBackground="${initialBackground}"`,
             `${indent}  theme={{ accent: '${accent}' }}`,
         );
@@ -137,7 +141,7 @@ function Playground() {
             lines.push('}');
         }
         return lines.join('\n');
-    }, [accent, badge, current, initialBackground, logoAlt, logoHref, logoHeight, logoSrc, logoWidth, options, showLogo, theme]);
+    }, [accent, badge, current, initialBackground, locale, logoAlt, logoHref, logoHeight, logoSrc, logoWidth, options, showLogo, theme]);
 
     return (
         <main className="config-page">
@@ -167,6 +171,15 @@ function Playground() {
                         <label>Theme
                             <select value={theme} onChange={(event) => setTheme(event.target.value)}>
                                 <option value="dark">Dark</option><option value="light">Light</option>
+                            </select>
+                        </label>
+                        <label>Language
+                            <select value={locale} onChange={(event) => setLocale(event.target.value)}>
+                                {locales.map((item) => (
+                                    <option key={item.code} value={item.code}>
+                                        {item.nativeLabel} ({item.code.toUpperCase()})
+                                    </option>
+                                ))}
                             </select>
                         </label>
                         <label>Accent
@@ -230,7 +243,7 @@ function Playground() {
                         </fieldset>
                     ))}
                     <button type="button" className="config-reset" onClick={() => {
-                        setOptions(DEFAULT_OPTIONS); setTheme('dark'); setAccent('#f59e0b');
+                        setOptions(DEFAULT_OPTIONS); setTheme('dark'); setLocale('en'); setAccent('#f59e0b');
                         setInitialBackground('#090d16');
                         setBadge('GLB');
                         setShowLogo(true); setLogoSrc('./logos/MP_SOCIALMEDIA.webp');
@@ -242,7 +255,8 @@ function Playground() {
                 <section className="config-output" aria-labelledby="viewer-preview-title">
                     <h2 id="viewer-preview-title">Live viewer</h2>
                     <div className="config-viewer">
-                        <ModelViewer {...current} {...options} initialTheme={theme} badge={badge}
+                        <ModelViewer {...current} {...options} initialTheme={theme} locale={locale}
+                            onLocaleChange={setLocale} badge={badge}
                             initialBackground={initialBackground}
                             theme={{ accent }} playlist={MODELS} paradata={paradata}
                             logo={showLogo ? {

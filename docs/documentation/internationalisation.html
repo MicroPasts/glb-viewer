@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Internationalisation (i18n) — GLB Model Viewer</title>
+  <link rel="stylesheet" href="./documentation.css">
+</head>
+<body>
+  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
+  <div class="layout">
+    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
+<a href="./getting-started.html">Getting Started</a>
+<a href="./accessibility.html">Accessibility</a>
+<a href="./examples.html">Examples</a>
+<a href="./configuration.html">Configuration</a>
+<a href="./data-shapes.html">Data Shapes</a>
+<a href="./theming.html">Theming</a>
+<a href="./internationalisation.html" aria-current="page">Internationalisation</a>
+<a href="./shadow-dom.html">Shadow Dom</a>
+<a href="./components.html">Components</a>
+<a href="./troubleshooting.html">Troubleshooting</a></nav>
+    <main><h1>Internationalisation (i18n)</h1>
+<p>The viewer ships with 10 built-in languages matching <code>chrono-manifest</code>, full right-to-left (RTL) layout support for Arabic, runtime custom locale registration, and per-instance string overrides.</p>
+<h2>Built-in locales</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Code</th><th>Language</th><th>Native label</th><th>Direction</th></tr></thead>
+<tbody><tr><td><code>en</code></td><td>English</td><td>English</td><td><code>ltr</code></td></tr><tr><td><code>fr</code></td><td>French</td><td>Français</td><td><code>ltr</code></td></tr><tr><td><code>de</code></td><td>German</td><td>Deutsch</td><td><code>ltr</code></td></tr><tr><td><code>es</code></td><td>Spanish</td><td>Español</td><td><code>ltr</code></td></tr><tr><td><code>it</code></td><td>Italian</td><td>Italiano</td><td><code>ltr</code></td></tr><tr><td><code>cy</code></td><td>Welsh</td><td>Cymraeg</td><td><code>ltr</code></td></tr><tr><td><code>ar</code></td><td>Arabic</td><td>العربية</td><td><code>rtl</code></td></tr><tr><td><code>nl</code></td><td>Dutch</td><td>Nederlands</td><td><code>ltr</code></td></tr><tr><td><code>pt</code></td><td>Portuguese</td><td>Português</td><td><code>ltr</code></td></tr><tr><td><code>el</code></td><td>Greek</td><td>Ελληνικά</td><td><code>ltr</code></td></tr></tbody></table></div>
+<p>BCP-47 regional tags such as <code>fr-CA</code>, <code>cy-GB</code>, or <code>ar-EG</code> automatically match their registered base language. When <code>locale</code> is Arabic (<code>ar</code>) or another RTL locale, the viewer root sets <code>dir=&quot;rtl&quot;</code>, <code>lang=&quot;ar&quot;</code>, and <code>data-viewer-locale=&quot;ar&quot;</code>.</p>
+<h2>React usage</h2>
+<h3>Controlled locale</h3>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">import React from 'react';
+import { ModelViewer } from '@micropasts/glb-model-viewer';
+import '@micropasts/glb-model-viewer/style.css';
+
+export function LocalizedViewer() {
+  const [locale, setLocale] = React.useState('fr');
+
+  return (
+    &lt;div style={{ height: 640 }}&gt;
+      &lt;ModelViewer
+        modelUrl=&quot;/models/object.glb&quot;
+        title=&quot;Scarabée (EA74)&quot;
+        locale={locale}
+        onLocaleChange={setLocale}
+      /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<h3>Uncontrolled initial locale and overrides</h3>
+<p>Pass <code>initialLocale</code> to choose the starting language while letting the built-in top-bar selector manage changes (persisted under <code>glb-model-viewer:locale</code> in <code>localStorage</code>). Pass <code>messages</code> to override individual UI strings for a single viewer instance:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/object.glb&quot;
+  initialLocale=&quot;cy&quot;
+  messages={{
+    'topbar.export': 'Lawrlwytho',
+    'topbar.measure': 'Mesur pellter',
+  }}
+/&gt;</code></pre></div>
+<p>Set <code>showLocaleToggle={false}</code> when your host application already provides its own language selector.</p>
+<h2>Registering a custom locale</h2>
+<p>Partial dictionaries automatically fall back to English (<code>en</code>) for any omitted keys:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">import { registerLocale } from '@micropasts/glb-model-viewer';
+
+registerLocale(
+  'ja',
+  {
+    'topbar.measure': '計測',
+    'topbar.calibrate': '校正',
+    'topbar.export': 'エクスポート',
+  },
+  { label: 'Japanese', nativeLabel: '日本語', dir: 'ltr' },
+);</code></pre></div>
+<h2>Shadow DOM web component &amp; <code>chrono-manifest</code> sync</h2>
+<p>The <code>&lt;glb-model-viewer&gt;</code> custom element supports <code>locale</code>, <code>initial-locale</code>, <code>show-locale-toggle</code>, and JSON <code>messages</code> attributes, direct <code>el.locale</code> and <code>el.messages</code> properties, and dispatches a bubbling, composed <code>viewer-locale-change</code> event:</p>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;script type=&quot;module&quot;&gt;
+  import '@micropasts/glb-model-viewer/web-component';
+
+  const viewer = document.querySelector('glb-model-viewer');
+
+  // Push host locale (e.g. from chrono-manifest) into the 3D viewer
+  viewer.locale = 'ar';
+
+  // Optional two-way sync when show-locale-toggle is enabled
+  viewer.addEventListener('viewer-locale-change', (event) =&gt; {
+    console.log('Viewer locale changed to:', event.detail);
+  });
+&lt;/script&gt;
+
+&lt;glb-model-viewer
+  model-url=&quot;/models/object.glb&quot;
+  locale=&quot;fr&quot;
+  show-locale-toggle=&quot;false&quot;
+  style=&quot;display:block;width:100%;height:640px&quot;
+&gt;&lt;/glb-model-viewer&gt;</code></pre></div>
+<p>See the <a href="../configuration.html">interactive configuration playground</a> to switch between all 10 languages live and copy the generated JSX.</p></main>
+  </div>
+  <script>
+    document.querySelectorAll('.copy-code').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const code = button.nextElementSibling?.textContent || '';
+        try {
+          await navigator.clipboard.writeText(code);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>

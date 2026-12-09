@@ -11,6 +11,7 @@ The viewer can be embedded as a React component or as a framework-independent
 - [Configuration reference](./configuration.md)
 - [Data shapes](./data-shapes.md)
 - [Themes and custom CSS](./theming.md)
+- [Internationalisation (i18n)](./internationalisation.md)
 - [Shadow DOM web component](./shadow-dom.md)
 - [Components and helpers](./components.md)
 - [Troubleshooting](./troubleshooting.md)

@@ -532,7 +532,8 @@
 
 .gmv-root .gmv-top-actions > button,
 .gmv-root .gmv-top-actions > div > button,
-.gmv-root .gmv-top-actions > div > .gmv-tooltip-wrap > button {
+.gmv-root .gmv-top-actions > div > .gmv-tooltip-wrap > button,
+.gmv-root .gmv-top-actions > .gmv-locale-selector {
     min-height: 30px;
     padding: 5px 8px;
     border: 0;
@@ -540,6 +541,11 @@
     background: transparent;
     box-shadow: none;
     color: var(--gmv-accent-readable, #b45309);
+}
+
+.gmv-root .gmv-top-actions > .gmv-locale-selector svg,
+.gmv-root .gmv-top-actions > .gmv-locale-selector select {
+    color: inherit;
 }
 
 .gmv-root .gmv-top-actions > div > button:disabled,
@@ -552,13 +558,15 @@
 
 .gmv-root .gmv-top-actions > button:not([aria-pressed="true"]):hover,
 .gmv-root .gmv-top-actions > div > button:not([aria-pressed="true"]):hover,
-.gmv-root .gmv-top-actions > div > .gmv-tooltip-wrap > button:hover {
+.gmv-root .gmv-top-actions > div > .gmv-tooltip-wrap > button:hover,
+.gmv-root .gmv-top-actions > .gmv-locale-selector:hover {
     background: #e2e8f0;
 }
 
 .gmv-root.dark .gmv-top-actions > button:not([aria-pressed="true"]):hover,
 .gmv-root.dark .gmv-top-actions > div > button:not([aria-pressed="true"]):hover,
-.gmv-root.dark .gmv-top-actions > div > .gmv-tooltip-wrap > button:hover {
+.gmv-root.dark .gmv-top-actions > div > .gmv-tooltip-wrap > button:hover,
+.gmv-root.dark .gmv-top-actions > .gmv-locale-selector:hover {
     background: #334155;
 }
 
@@ -859,7 +867,8 @@
 
 .gmv-root.gmv-compact-layout .gmv-top-actions > button,
 .gmv-root.gmv-compact-layout .gmv-top-actions > div > button,
-.gmv-root.gmv-compact-layout .gmv-top-actions > div > .gmv-tooltip-wrap > button {
+.gmv-root.gmv-compact-layout .gmv-top-actions > div > .gmv-tooltip-wrap > button,
+.gmv-root.gmv-compact-layout .gmv-top-actions > .gmv-locale-selector {
     flex: 0 0 30px;
     width: 30px;
     min-width: 30px;
@@ -869,6 +878,21 @@
     justify-content: center;
     border-radius: 5px;
     box-shadow: none;
+}
+
+.gmv-root.gmv-compact-layout .gmv-top-actions > .gmv-locale-selector {
+    padding: 0;
+}
+
+.gmv-root.gmv-compact-layout .gmv-top-actions > .gmv-locale-selector svg {
+    display: none;
+}
+
+.gmv-root.gmv-compact-layout .gmv-top-actions > .gmv-locale-selector select {
+    width: 100%;
+    text-align: center;
+    font-size: 10px;
+    appearance: none;
 }
 
 .gmv-root.gmv-compact-layout .gmv-top-actions button > span {

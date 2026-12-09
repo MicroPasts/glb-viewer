@@ -150,6 +150,7 @@ function pageTemplate(title, content, activeFile) {
         'configuration.md',
         'data-shapes.md',
         'theming.md',
+        'internationalisation.md',
         'shadow-dom.md',
         'components.md',
         'troubleshooting.md',

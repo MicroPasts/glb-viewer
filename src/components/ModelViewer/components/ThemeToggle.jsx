@@ -1,15 +1,17 @@
 import AccessibleTooltip from './AccessibleTooltip';
+import { useViewerI18n } from '../../../i18n';
 
 export default function ThemeToggle({ theme, onToggleTheme }) {
+    const { t } = useViewerI18n();
     const isDark = theme === 'dark';
 
     return (
-        <AccessibleTooltip content={isDark ? 'Switch to light mode' : 'Switch to dark mode'} placement="right"><button
+        <AccessibleTooltip content={isDark ? t('theme.switchToLightTooltip') : t('theme.switchToDarkTooltip')} placement="right"><button
             type="button"
             onClick={onToggleTheme}
             aria-pressed={!isDark}
-            aria-label={isDark ? 'Switch viewer UI to light mode' : 'Switch viewer UI to dark mode'}
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={isDark ? t('theme.switchToLightAria') : t('theme.switchToDarkAria')}
+            title={isDark ? t('theme.switchToLightTitle') : t('theme.switchToDarkTitle')}
             className="flex items-center justify-center p-2 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl bg-white/90 text-slate-700 border-slate-200/90 hover:bg-slate-100 dark:bg-slate-900/85 dark:text-slate-200 dark:border-slate-800/80 dark:hover:bg-slate-800"
         >
             {isDark ? (

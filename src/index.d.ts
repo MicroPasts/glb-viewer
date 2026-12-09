@@ -19,6 +19,52 @@ export type Vector3Tuple = [number, number, number];
 export type ProjectionMode = 'perspective' | 'orthographic';
 export type StateSetter<T> = React.Dispatch<React.SetStateAction<T>>;
 
+export type BuiltinViewerLocale =
+    | 'en'
+    | 'fr'
+    | 'de'
+    | 'es'
+    | 'it'
+    | 'cy'
+    | 'ar'
+    | 'nl'
+    | 'pt'
+    | 'el';
+
+export type ViewerLocale = BuiltinViewerLocale | (string & {});
+
+export type ViewerDirection = 'ltr' | 'rtl';
+
+export interface ViewerLocaleInfo {
+    code: string;
+    label: string;
+    nativeLabel: string;
+    dir: ViewerDirection;
+}
+
+export type ViewerMessages = Record<string, string>;
+export type ViewerMessageKey = string;
+export type ViewerTranslateFn = (
+    key: ViewerMessageKey,
+    params?: Record<string, string | number>,
+) => string;
+
+export interface ViewerI18nContextValue {
+    locale: ViewerLocale;
+    dir: ViewerDirection;
+    locales: ViewerLocaleInfo[];
+    messages: ViewerMessages;
+    t: ViewerTranslateFn;
+    setLocale: (next: ViewerLocale) => void;
+}
+
+export interface ViewerI18nProviderProps {
+    locale?: ViewerLocale;
+    messages?: Partial<ViewerMessages>;
+    onLocaleChange?: (next: ViewerLocale) => void;
+    children?: React.ReactNode;
+}
+
 export interface ViewerTheme {
     accent?: string;
     accentContrast?: string;
@@ -180,6 +226,7 @@ export interface ModelViewerProps {
     showReferenceObjects?: boolean;
     showAnimationTimeline?: boolean;
     showThemeToggle?: boolean;
+    showLocaleToggle?: boolean;
     showTelemetry?: boolean;
     showParadata?: boolean;
     showControlsToggle?: boolean;
@@ -205,6 +252,12 @@ export interface ModelViewerProps {
     onUpdateAnnotation?: AnnotationMutation | null;
     onDeleteAnnotation?: ((id: string) => void | Promise<void>) | null;
     renderAnnotationBody?: ((annotation: Annotation) => React.ReactNode) | null;
+
+    // Internationalization
+    initialLocale?: ViewerLocale;
+    locale?: ViewerLocale;
+    messages?: Partial<ViewerMessages>;
+    onLocaleChange?: ((locale: ViewerLocale) => void) | null;
 
     dracoDecoderPath?: string;
     ktx2TranscoderPath?: string;
@@ -240,6 +293,7 @@ export interface TopBarProps {
     enableExport?: boolean;
     showTelemetry?: boolean;
     showThemeToggle?: boolean;
+    showLocaleToggle?: boolean;
     enableFullscreen?: boolean;
     enableAR?: boolean;
     arSupported?: boolean;
@@ -380,6 +434,29 @@ export declare function formatDistance(
         measureUnit: 'mm' | 'cm' | 'in';
         compact?: boolean;
     }
+): string;
+
+export declare const BUILTIN_VIEWER_LOCALES: readonly BuiltinViewerLocale[];
+export declare const VIEWER_LOCALE_STORAGE_KEY: string;
+export declare const ViewerI18nProvider: React.FC<ViewerI18nProviderProps>;
+export declare function useViewerI18n(): ViewerI18nContextValue;
+export declare function registerLocale(
+    code: string,
+    messages?: Partial<ViewerMessages>,
+    options?: { label?: string; nativeLabel?: string; dir?: ViewerDirection },
+): void;
+export declare function getRegisteredLocales(): ViewerLocaleInfo[];
+export declare function normalizeLocaleCode(raw?: string | null): string | null;
+export declare function detectBrowserLocale(): ViewerLocale;
+export declare function getLocaleInfo(locale: ViewerLocale): ViewerLocaleInfo;
+export declare function getLocaleDirection(locale: ViewerLocale): ViewerDirection;
+export declare function resolveMessages(
+    locale: ViewerLocale,
+    overrides?: Partial<ViewerMessages>,
+): ViewerMessages;
+export declare function formatMessage(
+    template: string,
+    params?: Record<string, string | number>,
 ): string;
 
 export default ModelViewer;

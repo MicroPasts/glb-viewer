@@ -44,6 +44,8 @@ String and numeric attributes:
 | `default-unit-scale` | `defaultUnitScale` |
 | `initial-background` | `initialBackground` |
 | `initial-theme` | `initialTheme` |
+| `locale`, `initial-locale` | `locale`, `initialLocale` |
+| `messages` | JSON object merged into `messages` overrides |
 | `draco-decoder-path` | `dracoDecoderPath` |
 | `ktx2-transcoder-path` | `ktx2TranscoderPath` |
 
@@ -53,7 +55,7 @@ Boolean attributes:
 | --- | --- |
 | `show-header`, `show-bottom-toolbar`, `show-scale-bar` | Display controls |
 | `show-reference-objects`, `show-animation-timeline` | Supplemental controls |
-| `show-theme-toggle`, `show-telemetry`, `show-paradata` | Header panels |
+| `show-theme-toggle`, `show-locale-toggle`, `show-telemetry`, `show-paradata` | Header panels and language selector |
 | `show-controls-toggle`, `show-filmstrip` | Clean view and playlist |
 | `desktop-rail-controls` | Compact rails and expandable rendering panels on desktop |
 | `enable-texture-filters`, `enable-measure`, `enable-calibrate` | Inspection tools |
@@ -136,6 +138,18 @@ viewer.addEventListener('viewer-calibrate', (event) => {
 viewer.addEventListener('viewer-select-model', (event) => {
   console.log(event.detail);
 });
+
+viewer.addEventListener('viewer-locale-change', (event) => {
+  console.log('Locale switched to:', event.detail);
+});
+```
+
+You can also set the active locale or translation overrides directly on the
+element (for example, to synchronize with `chrono-manifest`):
+
+```js
+viewer.locale = 'ar';
+viewer.messages = { 'topbar.export': 'تصدير مخصص' };
 ```
 
 ## Shadow-root styling

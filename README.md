@@ -35,6 +35,7 @@ The models in the demo include the *Head and Shoulders of a Sphinx of Hatshepsut
 - **Draco & KTX2 Compression Support**: Built-in `DRACOLoader` and `KTX2Loader` configuration with sensible CDN defaults and customizable decoder paths.
 - **Cross-Section Slicer**: Interactive X, Y, and Z clipping planes (`0%–100%`) with a translucent slice plane indicator.
 - **Scoped Light & Dark UI Themes**: Toggle between frosted Light and Dark HUD themes independently of the host page (`initialTheme="dark"` or `"light"`), with all CSS scoped under `.gmv-root`.
+- **Internationalisation (10 Built-In Languages & RTL)**: Ships with English (`en`), French (`fr`), German (`de`), Spanish (`es`), Italian (`it`), Welsh (`cy`), Arabic (`ar`, automatic `dir="rtl"`), Dutch (`nl`), Portuguese (`pt`), and Greek (`el`), matching `chrono-manifest`, plus `registerLocale` for custom languages, per-instance `messages` overrides, and `<glb-model-viewer>` locale synchronization.
 - **Metadata & Paradata Record**: Optionally present object metadata, capture and processing details, texture provenance, and derived assets in an accessible viewer dialog.
 - **Optional Playlist Filmstrip**: Click generated model thumbnails to switch models. Previews are cached in the browser across visits.
 - **Modular & Composable**: Toggle individual toolbars, panels, and features on or off via boolean props, or import standalone HUD sub-components (`ScaleBarOverlay`, `AnnotationOverlay`, `AnimationTimeline`, `TelemetryDrawer`, etc.) directly.
@@ -553,6 +554,10 @@ export function TypedViewer() {
 | `sanityRangeMm` | `[number, number]` | `[0.5, 5000]` | Plausible millimeter range before flagging `defaultUnitScale` output as unscaled. |
 | `initialBackground` | `string` | `'#090d16'` | Initial hex background color of the WebGL viewport. |
 | `initialTheme` | `'light' \| 'dark'` | `'dark'` | Initial UI theme for the frosted-glass HUD panels. |
+| `locale` | `ViewerLocale` | `undefined` | Controlled UI language (`en`, `fr`, `de`, `es`, `it`, `cy`, `ar`, `nl`, `pt`, `el`, or a custom registered code). |
+| `initialLocale` | `ViewerLocale` | `undefined` | Uncontrolled initial language (falls back to saved `localStorage` preference, browser language, or `'en'`). |
+| `messages` | `Partial<ViewerMessages>` | `undefined` | Per-instance UI translation overrides merged on top of the active locale dictionary. |
+| `onLocaleChange` | `(locale: ViewerLocale) => void` | `null` | Callback fired when the user switches language in the viewer toolbar. |
 | `className` | `string` | `''` | Additional classes applied to the viewer root. |
 | `style` | `React.CSSProperties` | `undefined` | Inline styles and custom properties applied to the viewer root. |
 | `theme` | `ViewerTheme` | `undefined` | Semantic accent, surface, text, border, focus, success, and danger color tokens. |
@@ -574,6 +579,7 @@ export function TypedViewer() {
 | `desktopRailControls` | `boolean` | `false` | Uses the compact icon rails and expandable rendering panels on desktop. |
 | `enableTextureFilters` | `boolean` | `true` | Enables the PBR texture sharpness/contrast/saturation panel for textured models. Disable to render without texture adjustments. |
 | `showThemeToggle` | `boolean` | `true` | Shows the Light/Dark UI theme toggle button in the top-right toolbar. |
+| `showLocaleToggle` | `boolean` | `true` | Shows the language selector dropdown in the top-right toolbar. |
 | `showTelemetry` | `boolean` | `true` | Shows the Telemetry button and mesh statistics/measurements drawer. |
 | `showParadata` | `boolean` | `true` | Allows the Paradata button and dialog when a `paradata` object is supplied. |
 | `enableMeasure` | `boolean` | `true` | Enables the point-to-point measurement tool (`M` shortcut). |
@@ -646,9 +652,71 @@ The demo fetches [`scarab.json`](./demo/public/data/scarab.json) as JSON and pas
 
 ---
 
+## Internationalisation (10 Languages & RTL)
+
+The viewer includes 10 built-in locales (`en`, `fr`, `de`, `es`, `it`, `cy`, `ar`, `nl`, `pt`, `el`) matching `chrono-manifest`, with automatic `dir="rtl"` layout for Arabic, BCP-47 regional tag normalization (`fr-CA` -> `fr`, `cy-GB` -> `cy`), runtime custom locale registration, and per-instance message overrides.
+
+### React Example
+
+```jsx
+import React, { useState } from 'react';
+import { ModelViewer, registerLocale } from '@micropasts/glb-model-viewer';
+import '@micropasts/glb-model-viewer/style.css';
+
+// Optional: register an additional language (omitted keys fall back to English)
+registerLocale(
+    'ja',
+    { 'topbar.export': 'エクスポート', 'topbar.measure': '計測' },
+    { label: 'Japanese', nativeLabel: '日本語', dir: 'ltr' },
+);
+
+export function LocalizedViewer() {
+    const [locale, setLocale] = useState('fr');
+    return (
+        <div style={{ width: '100%', height: 650 }}>
+            <ModelViewer
+                modelUrl="/models/artifact.glb"
+                title="Scarabée (EA74)"
+                locale={locale}
+                onLocaleChange={setLocale}
+                messages={{ 'topbar.export': 'Télécharger' }}
+            />
+        </div>
+    );
+}
+```
+
+### Web Component & `chrono-manifest` Locale Sync
+
+`<glb-model-viewer>` exposes `locale`, `initial-locale`, `show-locale-toggle`, and JSON `messages` attributes, direct `el.locale` / `el.messages` properties, and a bubbling, composed `viewer-locale-change` event:
+
+```html
+<glb-model-viewer
+    model-url="/models/artifact.glb"
+    locale="cy"
+    show-locale-toggle="false"
+    style="display:block;width:100%;height:650px"
+></glb-model-viewer>
+
+<script type="module">
+    import '@micropasts/glb-model-viewer/web-component';
+
+    const viewer = document.querySelector('glb-model-viewer');
+    // Push host locale (e.g. from chrono-manifest) into the viewer
+    viewer.locale = 'ar'; // sets dir="rtl" and switches HUD to Arabic
+
+    // Optional two-way sync when show-locale-toggle is enabled
+    viewer.addEventListener('viewer-locale-change', (event) => {
+        console.log('Viewer locale changed:', event.detail);
+    });
+</script>
+```
+
+---
+
 ## Exported Sub-Components & Helpers
 
-In addition to `ModelViewer`, the package exports its individual HUD building blocks, distance formatter, and annotation serialization adapters:
+In addition to `ModelViewer`, the package exports its individual HUD building blocks, distance formatter, annotation serialization adapters, and i18n utilities:
 
 ```javascript
 import {
@@ -667,6 +735,18 @@ import {
     toW3CWebAnnotations,
     encodeAnnotationsHash,
     decodeAnnotationsHash,
+    BUILTIN_VIEWER_LOCALES,
+    VIEWER_LOCALE_STORAGE_KEY,
+    ViewerI18nProvider,
+    useViewerI18n,
+    registerLocale,
+    getRegisteredLocales,
+    normalizeLocaleCode,
+    detectBrowserLocale,
+    getLocaleInfo,
+    getLocaleDirection,
+    resolveMessages,
+    formatMessage,
 } from '@micropasts/glb-model-viewer';
 ```
 

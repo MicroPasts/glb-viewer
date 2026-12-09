@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useViewerI18n } from '../../../i18n';
 
 const STATUS_BADGE_STYLES = {
     MEASURED:
@@ -24,14 +25,14 @@ function SectionHeading({ children }) {
     );
 }
 
-function formatValue(value) {
+function formatValue(value, t) {
     if (typeof value === 'boolean') {
-        return value ? 'Yes' : 'No';
+        return value ? t('paradata.yes') : t('paradata.no');
     }
     return String(value);
 }
 
-function KeyValueGrid({ fields }) {
+function KeyValueGrid({ fields, t }) {
     if (!fields || !fields.length) return null;
 
     return (
@@ -45,7 +46,7 @@ function KeyValueGrid({ fields }) {
                         {field.label}
                     </dt>
                     <dd className="text-slate-800 dark:text-slate-100 leading-relaxed break-words">
-                        {formatValue(field.value)}
+                        {formatValue(field.value, t)}
                     </dd>
                 </div>
             ))}
@@ -54,6 +55,7 @@ function KeyValueGrid({ fields }) {
 }
 
 export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
+    const { t } = useViewerI18n();
     const dialogRef = useRef(null);
     const closeRef = useRef(null);
     useEffect(() => {
@@ -69,7 +71,7 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
 
     const headerTitle =
         paradata.title ||
-        `FULL METADATA & PARADATA RECORD${paradata.recordId ? ` — ${paradata.recordId}` : ''}`;
+        `${t('paradata.defaultTitle')}${paradata.recordId ? ` — ${paradata.recordId}` : ''}`;
 
     const hasProcessingSummary =
         Boolean(paradata.processingSummary) &&
@@ -122,10 +124,10 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                         ref={closeRef}
                         type="button"
                         onClick={onClose}
-                        aria-label="Close paradata record"
+                        aria-label={t('paradata.closeAria')}
                         className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
                     >
-                        Close
+                        {t('paradata.close')}
                     </button>
                 </div>
 
@@ -134,14 +136,14 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                     {/* 1. Object / Curatorial Metadata */}
                     {paradata.objectMetadata && paradata.objectMetadata.length > 0 && (
                         <section>
-                            <KeyValueGrid fields={paradata.objectMetadata} />
+                            <KeyValueGrid fields={paradata.objectMetadata} t={t} />
                         </section>
                     )}
 
                     {/* 2. Photogrammetry Processing */}
                     {hasProcessingSummary && (
                         <section className="pt-5">
-                            <SectionHeading>Photogrammetry Processing</SectionHeading>
+                            <SectionHeading>{t('paradata.photogrammetryProcessing')}</SectionHeading>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5 text-xs">
                                 <div className="space-y-2.5">
                                     {paradata.processingSummary.fields?.map((f, i) => (
@@ -153,7 +155,7 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                                                 {f.label}
                                             </span>
                                             <span className="text-slate-800 dark:text-slate-100">
-                                                {formatValue(f.value)}
+                                                {formatValue(f.value, t)}
                                             </span>
                                         </div>
                                     ))}
@@ -168,7 +170,7 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                                                 {r.label}
                                             </span>
                                             <span className="text-slate-800 dark:text-slate-100">
-                                                {formatValue(r.value)}
+                                                {formatValue(r.value, t)}
                                             </span>
                                         </div>
                                     ))}
@@ -180,7 +182,7 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                     {/* 3. Texture Maps Provenance Cards */}
                     {paradata.textureMaps && paradata.textureMaps.length > 0 && (
                         <section className="pt-5">
-                            <SectionHeading>Texture Maps</SectionHeading>
+                            <SectionHeading>{t('paradata.textureMaps')}</SectionHeading>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                                 {paradata.textureMaps.map((tex) => (
                                     <div
@@ -217,15 +219,15 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                     {/* 4. Assessment */}
                     {paradata.assessment && paradata.assessment.length > 0 && (
                         <section className="pt-5">
-                            <SectionHeading>Assessment</SectionHeading>
-                            <KeyValueGrid fields={paradata.assessment} />
+                            <SectionHeading>{t('paradata.assessment')}</SectionHeading>
+                            <KeyValueGrid fields={paradata.assessment} t={t} />
                         </section>
                     )}
 
                     {/* 5. Post-Processing Lab Notes */}
                     {paradata.labNotes && (
                         <section className="pt-5">
-                            <SectionHeading>Post-Processing Lab Notes</SectionHeading>
+                            <SectionHeading>{t('paradata.labNotes')}</SectionHeading>
                             <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
                                 {paradata.labNotes}
                             </p>
@@ -235,24 +237,24 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                     {/* 6. Capture Tolerances & Equipment */}
                     {paradata.captureTolerances && paradata.captureTolerances.length > 0 && (
                         <section className="pt-5">
-                            <SectionHeading>Capture Tolerances &amp; Equipment</SectionHeading>
-                            <KeyValueGrid fields={paradata.captureTolerances} />
+                            <SectionHeading>{t('paradata.captureTolerances')}</SectionHeading>
+                            <KeyValueGrid fields={paradata.captureTolerances} t={t} />
                         </section>
                     )}
 
                     {/* 7. Acquisition, By Chunk */}
                     {paradata.acquisitionChunks && paradata.acquisitionChunks.length > 0 && (
                         <section className="pt-5">
-                            <SectionHeading>Acquisition, By Chunk</SectionHeading>
+                            <SectionHeading>{t('paradata.acquisitionByChunk')}</SectionHeading>
                             <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
                                 <table className="w-full text-left text-xs">
                                     <thead className="bg-slate-100/80 dark:bg-slate-800/70 font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                         <tr>
-                                            <th className="px-3 py-2">Chunk</th>
-                                            <th className="px-3 py-2">Exposure</th>
-                                            <th className="px-3 py-2">Optics &amp; Focus</th>
-                                            <th className="px-3 py-2">Rotational Steps</th>
-                                            <th className="px-3 py-2 text-right">Images</th>
+                                            <th className="px-3 py-2">{t('paradata.colChunk')}</th>
+                                            <th className="px-3 py-2">{t('paradata.colExposure')}</th>
+                                            <th className="px-3 py-2">{t('paradata.colOpticsFocus')}</th>
+                                            <th className="px-3 py-2">{t('paradata.colRotationalSteps')}</th>
+                                            <th className="px-3 py-2 text-right">{t('paradata.colImages')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -287,13 +289,14 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                     {/* 8. Processing & Derived Assets */}
                     {hasDerivedAssets && (
                         <section className="pt-5">
-                            <SectionHeading>Processing &amp; Derived Assets</SectionHeading>
+                            <SectionHeading>{t('paradata.derivedAssets')}</SectionHeading>
                             {paradata.derivedAssets.software && (
                                 <div className="mb-3">
                                     <KeyValueGrid
+                                        t={t}
                                         fields={[
                                             {
-                                                label: 'Software',
+                                                label: t('paradata.software'),
                                                 value: paradata.derivedAssets.software,
                                             },
                                         ]}
@@ -306,19 +309,19 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                                         <table className="w-full text-left text-xs">
                                             <thead className="bg-slate-100/80 dark:bg-slate-800/70 font-mono text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                                 <tr>
-                                                    <th className="px-3 py-2">Asset</th>
-                                                    <th className="px-3 py-2">Mesh</th>
-                                                    <th className="px-3 py-2">Alignment</th>
+                                                    <th className="px-3 py-2">{t('paradata.colAsset')}</th>
+                                                    <th className="px-3 py-2">{t('paradata.colMesh')}</th>
+                                                    <th className="px-3 py-2">{t('paradata.colAlignment')}</th>
                                                     <th className="px-3 py-2 text-right">
-                                                        Tie Points
+                                                        {t('paradata.colTiePoints')}
                                                     </th>
                                                     <th className="px-3 py-2 text-right">
-                                                        Vertices
+                                                        {t('paradata.colVertices')}
                                                     </th>
-                                                    <th className="px-3 py-2 text-right">Faces</th>
-                                                    <th className="px-3 py-2">Filename</th>
-                                                    <th className="px-3 py-2">Format</th>
-                                                    <th className="px-3 py-2 text-right">Size</th>
+                                                    <th className="px-3 py-2 text-right">{t('paradata.colFaces')}</th>
+                                                    <th className="px-3 py-2">{t('paradata.colFilename')}</th>
+                                                    <th className="px-3 py-2">{t('paradata.colFormat')}</th>
+                                                    <th className="px-3 py-2 text-right">{t('paradata.colSize')}</th>
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -377,7 +380,7 @@ export default function ParadataDrawer({ id, isOpen, onClose, paradata }) {
                         <section key={`${sec.title}-${idx}`} className="pt-5">
                             <SectionHeading>{sec.title}</SectionHeading>
                             {sec.fields && sec.fields.length > 0 && (
-                                <KeyValueGrid fields={sec.fields} />
+                                <KeyValueGrid fields={sec.fields} t={t} />
                             )}
                             {sec.notes && (
                                 <p className="mt-2 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">

@@ -40,12 +40,22 @@ import PlaylistFilmstrip from './components/PlaylistFilmstrip';
 import ViewerControls from './components/ViewerControls';
 import TextureFilters from './components/TextureFilters';
 import { DEFAULT_TEXTURE_FILTERS, createTextureFilterUniforms, installTextureFilters } from './utils/textureFilters';
+import {
+    VIEWER_LOCALE_STORAGE_KEY,
+    ViewerI18nProvider,
+    detectBrowserLocale,
+    formatMessage,
+    getLocaleDirection,
+    getLocaleInfo,
+    normalizeLocaleCode,
+    resolveMessages,
+} from '../../i18n';
 
 const COMPACT_VIEWPORT_QUERY = '(max-width: 767px), (max-height: 600px), (pointer: coarse) and (max-width: 1366px)';
 
 export default function ModelViewer({
     modelUrl,
-    title = '3D Model',
+    title = undefined,
     subtitle = '',
     badge = 'GLB',
     logo = null,
@@ -71,6 +81,7 @@ export default function ModelViewer({
     showReferenceObjects = true,
     showAnimationTimeline = true,
     showThemeToggle = true,
+    showLocaleToggle = true,
     showTelemetry = true,
     showParadata = true,
     showControlsToggle = true,
@@ -98,6 +109,12 @@ export default function ModelViewer({
     onUpdateAnnotation = null,
     onDeleteAnnotation = null,
     renderAnnotationBody = null,
+
+    // Internationalization (Controlled or Uncontrolled)
+    initialLocale = undefined,
+    locale: controlledLocale = undefined,
+    messages: messageOverrides = undefined,
+    onLocaleChange = null,
 
     // Decoders, Callbacks & Custom Overlays
     dracoDecoderPath = DEFAULT_DRACO_PATH,
@@ -169,6 +186,38 @@ export default function ModelViewer({
         onLoad,
         onError,
     };
+
+    const onLocaleChangeRef = useRef(onLocaleChange);
+    onLocaleChangeRef.current = onLocaleChange;
+
+    const [locale, setLocale] = useState(() => {
+        const controlled = normalizeLocaleCode(controlledLocale);
+        if (controlled) return controlled;
+        const initial = normalizeLocaleCode(initialLocale);
+        if (initial) return initial;
+        return detectBrowserLocale();
+    });
+
+    useEffect(() => {
+        const normalized = normalizeLocaleCode(controlledLocale);
+        if (normalized) {
+            setLocale(normalized);
+        }
+    }, [controlledLocale]);
+
+    const dir = useMemo(() => getLocaleDirection(locale), [locale]);
+    const resolvedMessages = useMemo(
+        () => resolveMessages(locale, messageOverrides),
+        [locale, messageOverrides]
+    );
+    const t = useCallback(
+        (key, params) => formatMessage(resolvedMessages[key] ?? key, params),
+        [resolvedMessages]
+    );
+    const tRef = useRef(t);
+    tRef.current = t;
+
+    const resolvedTitle = title ?? t('viewer.defaultTitle');
 
     // Theme, Shading, Camera & Environment States
     const [theme, setTheme] = useState(initialTheme);
@@ -363,6 +412,27 @@ export default function ModelViewer({
         }, 2800);
     }, []);
 
+    const handleLocaleChange = useCallback(
+        (nextLocale) => {
+            const normalized = normalizeLocaleCode(nextLocale) ?? 'en';
+            if (controlledLocale === undefined) {
+                setLocale(normalized);
+                if (typeof window !== 'undefined') {
+                    try {
+                        window.localStorage.setItem(VIEWER_LOCALE_STORAGE_KEY, normalized);
+                    } catch {
+                        // Ignore storage errors in sandboxed iframes
+                    }
+                }
+            }
+            onLocaleChangeRef.current?.(normalized);
+            const info = getLocaleInfo(normalized);
+            const nextMessages = resolveMessages(normalized, messageOverrides);
+            showToast(formatMessage(nextMessages['toast.localeSwitched'], { language: info.nativeLabel }));
+        },
+        [controlledLocale, messageOverrides, showToast]
+    );
+
     // Shared reusable materials (disposed on unmount)
     const sharedMaterialsRef = useRef(null);
     if (!sharedMaterialsRef.current && typeof document !== 'undefined') {
@@ -441,7 +511,7 @@ export default function ModelViewer({
 
             setDraftAnchor(null);
             setAnnotationMode(false);
-            showToast('Annotation saved');
+            showToast(tRef.current('toast.annotationSaved'));
         },
         [annotations, selectedAnnotationId, onCreateAnnotation, showToast]
     );
@@ -469,7 +539,7 @@ export default function ModelViewer({
                     prev.map((item) => (item.id === normalized.id ? normalized : item))
                 );
             }
-            showToast('Annotation updated');
+            showToast(tRef.current('toast.annotationUpdated'));
         },
         [annotations, onUpdateAnnotation, showToast]
     );
@@ -489,7 +559,7 @@ export default function ModelViewer({
                 if (selectedAnnotationId === undefined) setInternalSelectedId(null);
                 if (typeof onSelectAnnotation === 'function') onSelectAnnotation(null);
             }
-            showToast('Annotation removed');
+            showToast(tRef.current('toast.annotationRemoved'));
         },
         [annotations, activeAnnotationId, selectedAnnotationId, onDeleteAnnotation, onSelectAnnotation, showToast]
     );
@@ -574,7 +644,7 @@ export default function ModelViewer({
             await startARRef.current();
         } catch (err) {
             console.error('Could not start AR session:', err);
-            showToast('AR unavailable on this device');
+            showToast(tRef.current('toast.arUnavailable'));
         }
     }, [showToast]);
 
@@ -583,7 +653,7 @@ export default function ModelViewer({
             await arSessionRef.current?.end();
         } catch (err) {
             console.error('Could not end AR session:', err);
-            showToast('Could not exit AR');
+            showToast(tRef.current('toast.arExitError'));
         }
     }, [showToast]);
 
@@ -748,7 +818,7 @@ export default function ModelViewer({
         const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
         const url = `${window.location.origin}${window.location.pathname}${window.location.search}#view=${encoded}`;
         window.history.replaceState(null, '', `#view=${encoded}`);
-        navigator.clipboard?.writeText(url).then(() => showToast('View link copied to clipboard'));
+        navigator.clipboard?.writeText(url).then(() => showToast(tRef.current('toast.viewLinkCopied')));
     }, [projectionMode, shadingMode, customScaleFactor, showToast]);
 
     // Exports & Downloads
@@ -803,7 +873,7 @@ export default function ModelViewer({
         if (!renderer || !controls || recordingVideo) return;
 
         if (typeof renderer.domElement.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
-            showToast('Video capture not supported in this browser');
+            showToast(tRef.current('toast.videoCaptureUnsupported'));
             return;
         }
 
@@ -829,7 +899,7 @@ export default function ModelViewer({
             const blob = new Blob(chunks, { type: 'video/webm' });
             const baseName = fileName.replace(/\.[^/.]+$/, '');
             triggerBlobDownload(blob, `${baseName}_turntable.webm`);
-            showToast('Turntable video saved');
+            showToast(tRef.current('toast.turntableSaved'));
         };
 
         recorder.start();
@@ -1045,7 +1115,7 @@ export default function ModelViewer({
             setCalibrationMode(false);
             setCalibPoints([]);
             setCalibInputMm('');
-            showToast(`Calibrated to ${targetMm} mm`);
+            showToast(tRef.current('toast.calibratedTo', { mm: targetMm }));
             if (typeof onCalibrate === 'function') onCalibrate({ scaleFactor: newScale, targetMm });
         }
     };
@@ -1304,7 +1374,7 @@ export default function ModelViewer({
                 controller.addEventListener('select', placeModel);
                 scene.add(controller);
                 setArActive(true);
-                showToast('Move your device, then tap a surface to place');
+                showToast(tRef.current('toast.arMoveAndTap'));
             } catch (err) {
                 await session.end().catch(() => {});
                 restoreViewer();
@@ -1681,13 +1751,13 @@ export default function ModelViewer({
             event.preventDefault();
             controls.enabled = false;
             renderer.setAnimationLoop(null);
-            showToast('Graphics paused after a WebGL interruption');
+            showToast(tRef.current('toast.webglPaused'));
         };
         const handleContextRestored = () => {
             controls.enabled = true;
             renderer.setAnimationLoop(animate);
             updateRendererSize(rootWrapper.clientWidth, rootWrapper.clientHeight);
-            showToast('Graphics restored');
+            showToast(tRef.current('toast.webglRestored'));
         };
         renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
         renderer.domElement.addEventListener('webglcontextrestored', handleContextRestored, false);
@@ -1880,9 +1950,17 @@ export default function ModelViewer({
     )} × ${formatDistWithState(stats.rawSize.z, true)}`;
 
     return (
+        <ViewerI18nProvider
+            locale={locale}
+            messages={messageOverrides}
+            onLocaleChange={handleLocaleChange}
+        >
         <div
             ref={wrapperRef}
             part="viewer"
+            dir={dir}
+            lang={locale}
+            data-viewer-locale={locale}
             className={`gmv-root ${className} relative w-full h-full font-sans select-none overflow-hidden bg-slate-100 dark:bg-slate-950 ${
                 theme === 'dark' ? 'dark' : ''
             } ${
@@ -1913,7 +1991,7 @@ export default function ModelViewer({
                 role="application"
                 aria-busy={loading}
                 tabIndex={0}
-                aria-label="Interactive 3D model viewport. Use arrow keys to orbit, Shift plus arrows to pan, plus or minus to zoom, and double-click to focus on a surface."
+                aria-label={t('viewer.viewportAriaLabel')}
                 onPointerDown={handleCanvasPointerDown}
                 onPointerUp={controlsVisible && !loading && !error ? handleCanvasPointerUp : undefined}
                 onDoubleClick={handleCanvasDoubleClick}
@@ -1939,7 +2017,7 @@ export default function ModelViewer({
                         aria-valuenow={loadProgress > 0 ? loadProgress : undefined}
                         aria-valuemin={0}
                         aria-valuemax={100}
-                        aria-label="Loading 3D geometry"
+                        aria-label={t('viewer.loadingProgressAriaLabel')}
                         className="w-48 h-1.5 bg-slate-300 dark:bg-slate-800 rounded-full overflow-hidden mb-3"
                     >
                         <div
@@ -1951,10 +2029,10 @@ export default function ModelViewer({
                     </div>
                     <p className="text-xs font-mono text-slate-700 dark:text-slate-300">
                         {loadProgress >= 100
-                            ? 'Parsing & Decoding Mesh...'
+                            ? t('viewer.parsingMesh')
                             : loadProgress > 0
-                              ? `Downloading 3D Asset... ${loadProgress}%`
-                              : 'Downloading 3D Asset...'}
+                              ? t('viewer.downloadingProgress', { progress: loadProgress })
+                              : t('viewer.downloading')}
                     </p>
                 </div>
             )}
@@ -1968,7 +2046,7 @@ export default function ModelViewer({
                         : 'absolute inset-0 z-40 flex items-center justify-center bg-slate-100/95 dark:bg-slate-950/95 p-6'}
                 >
                     <div className="max-w-md bg-red-50 border-red-300 dark:bg-red-950/40 dark:border-red-500/40 border rounded-2xl p-5 text-center">
-                        <p className="text-sm font-semibold text-red-700 dark:text-red-300 mb-1">3D Asset Load Error</p>
+                        <p className="text-sm font-semibold text-red-700 dark:text-red-300 mb-1">{t('viewer.loadErrorTitle')}</p>
                         <p className="text-xs text-red-600 dark:text-red-200/80">{error}</p>
                     </div>
                 </div>
@@ -1977,7 +2055,7 @@ export default function ModelViewer({
             <ViewerControls visible={controlsVisible} showToggle={showControlsToggle}
                 onToggle={() => setControlsHidden((hidden) => !hidden)}>
             <span className="gmv-sr-only" role="status" aria-live="polite">
-                {`${shadingMode} shading, ${projectionMode} projection`}
+                {t('viewer.statusAnnouncement', { shading: shadingMode, projection: projectionMode })}
             </span>
             {/* Projected 2D Measurement Badges */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
@@ -2001,7 +2079,7 @@ export default function ModelViewer({
             {/* Top HUD Stack (Title Card + Action Toolbar, Active Tool Banners, Toast) */}
             <div className={`gmv-top-hud pointer-events-none absolute inset-x-0 top-3 z-20 px-3 sm:px-4 flex flex-col gap-2 ${showControlsToggle ? 'gmv-top-with-toggle' : ''}`}>
                 <TopBar
-                    title={title}
+                    title={resolvedTitle}
                     subtitle={subtitle}
                     badge={badge}
                     logo={logo}
@@ -2023,6 +2101,7 @@ export default function ModelViewer({
                     enableExport={enableExport}
                     showTelemetry={showTelemetry}
                     showThemeToggle={showThemeToggle}
+                    showLocaleToggle={showLocaleToggle}
                     enableFullscreen={enableFullscreen}
                     enableAR={enableAR}
                     arSupported={arSupported}
@@ -2120,14 +2199,14 @@ export default function ModelViewer({
                             className="gmv-annotation-banner pointer-events-auto mx-auto flex items-center gap-3 bg-white/95 border-amber-500/40 text-slate-800 dark:bg-slate-900/95 dark:border-amber-500/40 dark:text-slate-200 backdrop-blur-md border rounded-full px-4 py-1.5 shadow-2xl text-xs"
                         >
                             <span className="font-medium text-amber-600 dark:text-amber-300">
-                                Click any point on the 3D surface to drop an annotation pin
+                                {t('viewer.annotationBannerHint')}
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setAnnotationMode(false)}
                                 className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white underline font-medium"
                             >
-                                Cancel
+                                {t('viewer.cancel')}
                             </button>
                         </div>
                     )}
@@ -2268,18 +2347,18 @@ export default function ModelViewer({
                     <span className="gmv-ar-instruction">
                         <strong>
                             {arPlaced
-                                ? 'Model placed'
+                                ? t('viewer.arPlaced')
                                 : arSurfaceFound
-                                  ? 'Surface found — tap to place'
-                                  : 'Move slowly to detect a flat surface'}
+                                  ? t('viewer.arSurfaceFound')
+                                  : t('viewer.arDetectingSurface')}
                         </strong>
                         <small>
                             {isUnscaled
-                                ? 'Native model scale — physical size is unverified'
-                                : `True-scale placement · ${formattedDims}`}
+                                ? t('viewer.arUnscaledNote')
+                                : t('viewer.arTrueScaleNote', { dims: formattedDims })}
                         </small>
                     </span>
-                    <button type="button" onClick={exitAR}>Exit AR</button>
+                    <button type="button" onClick={exitAR}>{t('viewer.exitAr')}</button>
                 </div>
             )}
 
@@ -2290,5 +2369,6 @@ export default function ModelViewer({
             )}
             </ViewerControls>
         </div>
+        </ViewerI18nProvider>
     );
 }

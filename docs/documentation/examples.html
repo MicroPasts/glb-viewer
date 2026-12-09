@@ -16,6 +16,7 @@
 <a href="./configuration.html">Configuration</a>
 <a href="./data-shapes.html">Data Shapes</a>
 <a href="./theming.html">Theming</a>
+<a href="./internationalisation.html">Internationalisation</a>
 <a href="./shadow-dom.html">Shadow Dom</a>
 <a href="./components.html">Components</a>
 <a href="./troubleshooting.html">Troubleshooting</a></nav>
@@ -149,6 +150,21 @@ return &lt;ModelViewer modelUrl=&quot;/models/scarab.glb&quot; paradata={record}
     showErrorToast();
   }}
 /&gt;</code></pre></div>
+<h2>Internationalisation (10 languages &amp; RTL)</h2>
+<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">function LocalizedViewer() {
+  const [locale, setLocale] = React.useState('fr');
+  return (
+    &lt;div style={{ height: 640 }}&gt;
+      &lt;ModelViewer
+        modelUrl=&quot;/models/object.glb&quot;
+        title=&quot;Scarabée (EA74)&quot;
+        locale={locale}
+        onLocaleChange={setLocale}
+      /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre></div>
+<p>Use <code>locale=&quot;ar&quot;</code> for automatic RTL layout (<code>dir=&quot;rtl&quot;</code>), pass <code>messages</code> for per-instance string overrides, or register new languages via <code>registerLocale</code>. See <a href="./internationalisation.html">Internationalisation</a> for full details.</p>
 <h2>Shadow DOM</h2>
 <div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;script type=&quot;module&quot;&gt;
   import '@micropasts/glb-model-viewer/web-component';
@@ -158,6 +174,7 @@ return &lt;ModelViewer modelUrl=&quot;/models/scarab.glb&quot; paradata={record}
   model-url=&quot;/models/object.glb&quot;
   title=&quot;Museum object&quot;
   known-max-dimension-mm=&quot;240&quot;
+  locale=&quot;cy&quot;
   show-scale-bar
   style=&quot;display:block;width:100%;height:700px;--gmv-accent:#f97316&quot;
 &gt;&lt;/glb-model-viewer&gt;</code></pre></div>

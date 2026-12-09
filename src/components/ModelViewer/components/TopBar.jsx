@@ -3,6 +3,7 @@ import { useClickOutside } from '../hooks/useClickOutside';
 import ThemeToggle from './ThemeToggle';
 import AccessibleTooltip from './AccessibleTooltip';
 import { useRovingToolbar } from '../hooks/useRovingToolbar';
+import { useViewerI18n } from '../../../i18n';
 
 const ACTION_BUTTON_CLASS =
     'flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl';
@@ -72,6 +73,7 @@ export default function TopBar({
     showParadata = true,
     showTelemetry = true,
     showThemeToggle = true,
+    showLocaleToggle = false,
     enableFullscreen = true,
     enableAR = false,
     arSupported = false,
@@ -98,6 +100,7 @@ export default function TopBar({
     onToggleFullscreen,
     onToggleAR,
 }) {
+    const { t, locale, locales, setLocale } = useViewerI18n();
     const exportMenuRef = useRef(null);
     const exportButtonRef = useRef(null);
     const exportMenuId = useId();
@@ -116,6 +119,7 @@ export default function TopBar({
         hasParadata ||
         showTelemetry ||
         showThemeToggle ||
+        showLocaleToggle ||
         enableFullscreen ||
         enableAR;
 
@@ -125,47 +129,47 @@ export default function TopBar({
         'bg-white/90 text-slate-700 border-slate-200/90 hover:bg-slate-100 dark:bg-slate-900/85 dark:text-slate-200 dark:border-slate-800/80 dark:hover:bg-slate-800';
     const simpleActions = [
         {
-            key: 'calibrate', visible: enableCalibrate, tooltip: '2-Point scale calibration (C)',
-            'aria-pressed': calibrationMode, 'aria-label': 'Toggle scale calibration',
+            key: 'calibrate', visible: enableCalibrate, tooltip: t('topbar.calibrateTooltip'),
+            'aria-pressed': calibrationMode, 'aria-label': t('topbar.calibrateAria'),
             'aria-keyshortcuts': 'C', onClick: onToggleCalibrate, active: calibrationMode,
             activeClass: 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-emerald-500/20',
-            label: 'Calibrate', labelClass: 'hidden md:inline', icon: ICONS.calibrate,
+            label: t('topbar.calibrate'), labelClass: 'hidden md:inline', icon: ICONS.calibrate,
         },
         {
-            key: 'measure', visible: enableMeasure, tooltip: 'Point-to-point measurement (M)',
-            'aria-pressed': measureMode, 'aria-label': 'Toggle measurement',
+            key: 'measure', visible: enableMeasure, tooltip: t('topbar.measureTooltip'),
+            'aria-pressed': measureMode, 'aria-label': t('topbar.measureAria'),
             'aria-keyshortcuts': 'M', onClick: onToggleMeasure, active: measureMode,
-            label: 'Measure', icon: ICONS.measure,
+            label: t('topbar.measure'), icon: ICONS.measure,
         },
         {
-            key: 'annotate', visible: enableAnnotationCreate, tooltip: 'Place a 3D annotation pin',
-            'aria-pressed': annotationMode, 'aria-label': 'Toggle annotation placement',
-            onClick: onToggleAnnotate, active: annotationMode, label: 'Annotate', icon: ICONS.annotate,
+            key: 'annotate', visible: enableAnnotationCreate, tooltip: t('topbar.annotateTooltip'),
+            'aria-pressed': annotationMode, 'aria-label': t('topbar.annotateAria'),
+            onClick: onToggleAnnotate, active: annotationMode, label: t('topbar.annotate'), icon: ICONS.annotate,
         },
         {
-            key: 'share', visible: enableDeepLink, tooltip: 'Copy a link to the current view',
-            'aria-label': 'Copy shareable link to current view', onClick: onCopyShareLink,
+            key: 'share', visible: enableDeepLink, tooltip: t('topbar.shareTooltip'),
+            'aria-label': t('topbar.shareAria'), onClick: onCopyShareLink,
             icon: ICONS.link,
         },
     ];
     const trailingActions = [
         {
-            key: 'paradata', visible: hasParadata, tooltip: 'Paradata record',
+            key: 'paradata', visible: hasParadata, tooltip: t('topbar.paradataTooltip'),
             'aria-pressed': paradataOpen, 'aria-expanded': paradataOpen,
-            'aria-label': 'Toggle paradata record', 'aria-controls': paradataOpen ? paradataControlsId : undefined,
-            onClick: onToggleParadata, active: paradataOpen, label: 'Paradata', icon: ICONS.paradata,
+            'aria-label': t('topbar.paradataAria'), 'aria-controls': paradataOpen ? paradataControlsId : undefined,
+            onClick: onToggleParadata, active: paradataOpen, label: t('topbar.paradata'), icon: ICONS.paradata,
         },
         {
-            key: 'telemetry', visible: showTelemetry, tooltip: 'Mesh telemetry and measurements',
+            key: 'telemetry', visible: showTelemetry, tooltip: t('topbar.telemetryTooltip'),
             'aria-pressed': inspectOpen, 'aria-expanded': inspectOpen,
-            'aria-label': 'Toggle telemetry', 'aria-controls': inspectOpen ? telemetryControlsId : undefined,
-            onClick: onToggleInspect, active: inspectOpen, label: 'Telemetry', icon: ICONS.telemetry,
+            'aria-label': t('topbar.telemetryAria'), 'aria-controls': inspectOpen ? telemetryControlsId : undefined,
+            onClick: onToggleInspect, active: inspectOpen, label: t('topbar.telemetry'), icon: ICONS.telemetry,
         },
         {
             key: 'fullscreen', visible: enableFullscreen,
-            tooltip: isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen',
+            tooltip: isFullscreen ? t('topbar.exitFullscreen') : t('topbar.enterFullscreen'),
             'aria-pressed': isFullscreen,
-            'aria-label': isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen',
+            'aria-label': isFullscreen ? t('topbar.exitFullscreen') : t('topbar.enterFullscreen'),
             onClick: onToggleFullscreen,
             icon: isFullscreen ? ICONS.exitFullscreen : ICONS.fullscreen,
             iconClass: `w-4 h-4 ${isFullscreen ? 'text-amber-500 dark:text-amber-400' : ''}`,
@@ -173,14 +177,14 @@ export default function TopBar({
         {
             key: 'ar', visible: enableAR,
             tooltip: arSupported || arActive
-                ? (arActive ? 'Exit AR' : 'Place this model in AR')
-                : 'AR requires a WebXR-compatible mobile browser over HTTPS',
+                ? (arActive ? t('viewer.exitAr') : t('topbar.arPlaceTooltip'))
+                : t('topbar.arRequiresWebxr'),
             'aria-disabled': !arSupported && !arActive, 'aria-pressed': arActive,
             'aria-label': arActive
-                ? 'Exit augmented reality'
+                ? t('topbar.arExitAria')
                 : arSupported
-                  ? 'View model in augmented reality'
-                  : 'Augmented reality unavailable on this device',
+                  ? t('topbar.arViewAria')
+                  : t('topbar.arUnavailableAria'),
             onClick: (event) => {
                 if (!arSupported && !arActive) {
                     event.preventDefault();
@@ -189,7 +193,7 @@ export default function TopBar({
                 onToggleAR?.();
             },
             active: arActive, activeClass: 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-emerald-500/20',
-            label: arActive ? 'Exit AR' : 'AR', icon: ICONS.ar,
+            label: arActive ? t('viewer.exitAr') : t('topbar.ar'), icon: ICONS.ar,
             className: 'disabled:opacity-45 disabled:cursor-not-allowed',
         },
     ];
@@ -202,7 +206,7 @@ export default function TopBar({
                     {backUrl && (
                         <a
                             href={backUrl}
-                            aria-label="Go back"
+                            aria-label={t('topbar.goBack')}
                             className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300/80 dark:bg-slate-800/80 dark:hover:bg-slate-700 dark:text-slate-300 dark:hover:text-white border dark:border-slate-700/70 transition shrink-0"
                         >
                             <svg aria-hidden="true" className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -213,7 +217,7 @@ export default function TopBar({
                     {logo?.src && (
                         logo.href ? (
                             <a href={logo.href} className="gmv-brand-logo-link shrink-0"
-                                aria-label={logo.alt || 'Viewer brand'}>
+                                aria-label={logo.alt || t('topbar.viewerBrand')}>
                                 <img src={logo.src} alt={logo.alt || ''}
                                     className="gmv-brand-logo"
                                     style={{ width: logo.width, height: logo.height }} />
@@ -237,22 +241,22 @@ export default function TopBar({
                                     <button
                                         type="button"
                                         onClick={onToggleCalibrate}
-                                        aria-label="Mesh is unscaled. Start scale calibration"
+                                        aria-label={t('topbar.unscaledCalibrateAria')}
                                         className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-red-500/15 text-red-700 border-red-500/30 hover:bg-red-500/25 dark:text-red-300 border transition shrink-0"
                                     >
-                                        Unscaled &bull; Calibrate
+                                        {t('topbar.unscaledCalibrate')}
                                     </button>
                                 ) : (
                                     <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-red-500/15 text-red-700 border-red-500/30 dark:text-red-300 border shrink-0">
-                                        Unscaled
+                                        {t('topbar.unscaled')}
                                     </span>
                                 )
                             ) : (
                                 <span
-                                    aria-label={`Model is scaled. Scale source: ${scaleSource}`}
+                                    aria-label={t('topbar.scaledAria', { source: scaleSource })}
                                     className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 border dark:border-emerald-500/20 shrink-0"
                                 >
-                                    Scaled ({scaleSource})
+                                    {t('topbar.scaled', { source: scaleSource })}
                                 </span>
                             )}
                         </h1>
@@ -265,7 +269,7 @@ export default function TopBar({
             {hasAnyTool && (
                 <div
                     role="toolbar"
-                    aria-label="Model action rail"
+                    aria-label={t('topbar.actionRailAria')}
                     onKeyDown={handleToolbarKeyDown}
                     onTouchMove={(event) => event.stopPropagation()}
                     className={`gmv-top-actions pointer-events-auto flex items-center gap-1.5 flex-wrap justify-end ml-auto ${downloadMenuOpen ? 'gmv-export-open' : ''}`}
@@ -283,21 +287,21 @@ export default function TopBar({
                                 exportButtonRef.current?.focus();
                             }
                         }}>
-                            <AccessibleTooltip content={recordingVideo ? 'Turntable recording in progress' : exporting ? 'Export in progress' : 'Export or capture model'} placement="right"><button
+                            <AccessibleTooltip content={recordingVideo ? t('topbar.exportRecording') : exporting ? t('topbar.exporting') : t('topbar.exportTooltip')} placement="right"><button
                                 ref={exportButtonRef}
                                 type="button"
                                 aria-expanded={downloadMenuOpen}
                                 aria-controls={downloadMenuOpen ? exportMenuId : undefined}
                                 title={recordingVideo
-                                    ? 'Turntable recording in progress'
+                                    ? t('topbar.exportRecording')
                                     : exporting
-                                      ? 'Export in progress'
-                                      : 'Export or capture model'}
+                                      ? t('topbar.exporting')
+                                      : t('topbar.exportTooltip')}
                                 aria-label={recordingVideo
-                                    ? 'Turntable recording in progress'
+                                    ? t('topbar.exportRecording')
                                     : exporting
-                                      ? 'Export in progress'
-                                      : 'Export'}
+                                      ? t('topbar.exporting')
+                                      : t('topbar.export')}
                                 onClick={() => setDownloadMenuOpen((prev) => !prev)}
                                 disabled={loading || Boolean(error) || exporting || recordingVideo}
                                 className={`gmv-export-action flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-xl border disabled:opacity-50 backdrop-blur-md transition-all shadow-xl ${pillBtnInactive}`}
@@ -305,25 +309,25 @@ export default function TopBar({
                                 <svg aria-hidden="true" className="w-4 h-4 text-amber-500 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                 </svg>
-                                <span>{recordingVideo ? 'Recording 360°...' : exporting ? 'Exporting...' : 'Export'}</span>
+                                <span>{recordingVideo ? t('topbar.recording360') : exporting ? t('topbar.exportingLabel') : t('topbar.export')}</span>
                             </button></AccessibleTooltip>
 
                             {downloadMenuOpen && (
                                 <div
                                     id={exportMenuId}
                                     role="region"
-                                    aria-label="Export formats"
+                                    aria-label={t('topbar.exportFormatsAria')}
                                     className="absolute right-0 mt-2 w-60 bg-white/95 text-slate-800 border-slate-200 dark:bg-slate-900/95 dark:text-slate-200 dark:border-slate-800 backdrop-blur-xl border rounded-xl shadow-2xl py-1.5 z-30 text-xs"
                                 >
                                     <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                        3D Geometry Formats
+                                        {t('topbar.exportGeometryHeading')}
                                     </div>
                                     <button
                                         type="button"
                                         onClick={onDownloadOriginal}
                                         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between"
                                     >
-                                        <span>Original GLB (Textures)</span>
+                                        <span>{t('topbar.exportOriginalGlb')}</span>
                                         <span className="text-[10px] font-mono text-amber-600 dark:text-amber-400">.GLB</span>
                                     </button>
                                     <button
@@ -331,7 +335,7 @@ export default function TopBar({
                                         onClick={() => onExportMesh('obj')}
                                         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between"
                                     >
-                                        <span>Wavefront Mesh</span>
+                                        <span>{t('topbar.exportWavefront')}</span>
                                         <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">.OBJ</span>
                                     </button>
                                     <button
@@ -339,19 +343,19 @@ export default function TopBar({
                                         onClick={() => onExportMesh('stl')}
                                         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between"
                                     >
-                                        <span>3D Print Ready</span>
+                                        <span>{t('topbar.exportPrintReady')}</span>
                                         <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">.STL</span>
                                     </button>
                                     <div role="separator" className="my-1 border-t border-slate-200 dark:border-slate-800" />
                                     <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                                        Media & Publication
+                                        {t('topbar.exportMediaHeading')}
                                     </div>
                                     <button
                                         type="button"
                                         onClick={onScreenshot}
                                         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between"
                                     >
-                                        <span>Viewport Snapshot</span>
+                                        <span>{t('topbar.exportSnapshot')}</span>
                                         <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">.PNG</span>
                                     </button>
                                     <button
@@ -359,11 +363,40 @@ export default function TopBar({
                                         onClick={onRecordTurntable}
                                         className="w-full text-left px-3 py-2 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-between"
                                     >
-                                        <span>360° Turntable Clip (5s)</span>
+                                        <span>{t('topbar.exportTurntable')}</span>
                                         <span className="text-[10px] font-mono text-sky-600 dark:text-sky-400">.WEBM</span>
                                     </button>
                                 </div>
                             )}
+                        </div>
+                    )}
+
+                    {/* Locale Selector */}
+                    {showLocaleToggle && locales.length > 1 && (
+                        <div
+                            title={t('topbar.selectLanguage')}
+                            className={`gmv-locale-selector flex items-center gap-1 px-2 py-1.5 text-xs font-medium rounded-xl border backdrop-blur-md transition-all shadow-xl ${pillBtnInactive}`}
+                        >
+                            <svg aria-hidden="true" className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                            </svg>
+                            <select
+                                aria-label={t('topbar.selectLanguage')}
+                                value={locale}
+                                onChange={(e) => setLocale(e.target.value)}
+                                className="bg-transparent text-xs font-mono font-semibold uppercase tracking-wider focus:outline-hidden cursor-pointer"
+                            >
+                                {locales.map((item) => (
+                                    <option
+                                        key={item.code}
+                                        value={item.code}
+                                        title={`${item.nativeLabel} (${item.label})`}
+                                        className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
+                                    >
+                                        {item.code.toUpperCase()}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                     )}
 
