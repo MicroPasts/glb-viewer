@@ -1250,6 +1250,7 @@ function renderPageHtml({ page, pages, pageIndex, htmlBody, headings }) {
     const examplesNavHtml = [
         ['../index.html', 'Live 3D Playground'],
         ['../configuration.html', 'Configuration Playground'],
+        ['../react.html', 'React Example'],
         ['../bootstrap.html', 'Bootstrap 5 Integration'],
         ['../shadow-dom.html', 'Shadow DOM (Full)'],
         ['../shadow-dom-minimal.html', 'Shadow DOM (Minimal)'],

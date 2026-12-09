@@ -223,6 +223,7 @@ See [Internationalisation](./internationalisation.md) for full details.
 ></glb-model-viewer>
 ```
 
-See the runnable [React file](../examples/react.jsx) and
-[full-controls Shadow DOM page](../examples/shadow-dom.html), plus the
+See the live [React example](../react.html) ([source](../examples/react.jsx)),
+the [Bootstrap 5 integration](../bootstrap.html), the
+[full-controls Shadow DOM page](../examples/shadow-dom.html), and the
 [few-controls Shadow DOM page](../examples/shadow-dom-minimal.html).

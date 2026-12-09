@@ -19,8 +19,8 @@ The viewer can be embedded as a React component or as a framework-independent
 ## Examples
 
 - [Configuration playground](../configuration.html)
+- [React example](../react.html) ([source](../examples/react.jsx))
 - [Bootstrap 5 integration](../bootstrap.html)
-- [React page](../examples/react.jsx)
 - [Full-controls Shadow DOM page](../examples/shadow-dom.html)
 - [Few-controls Shadow DOM page](../examples/shadow-dom-minimal.html)
 

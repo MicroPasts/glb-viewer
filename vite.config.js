@@ -82,6 +82,7 @@ export default defineConfig(({ command, mode }) => {
                     input: {
                         index: resolve(import.meta.dirname, 'demo/index.html'),
                         'examples/configuration': resolve(import.meta.dirname, 'demo/configuration.html'),
+                        'examples/react': resolve(import.meta.dirname, 'demo/react.html'),
                         'examples/bootstrap': resolve(import.meta.dirname, 'demo/bootstrap.html'),
                         'examples/shadow-dom': resolve(import.meta.dirname, 'demo/shadow-dom.html'),
                         'examples/shadow-dom-minimal': resolve(import.meta.dirname, 'demo/shadow-dom-minimal.html'),
