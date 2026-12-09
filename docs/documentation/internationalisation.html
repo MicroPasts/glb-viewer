@@ -1,40 +1,105 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Internationalisation (i18n) — GLB Model Viewer</title>
-  <link rel="stylesheet" href="./documentation.css">
-</head>
-<body>
-  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
-  <div class="layout">
-    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
-<a href="./getting-started.html">Getting Started</a>
-<a href="./accessibility.html">Accessibility</a>
-<a href="./examples.html">Examples</a>
-<a href="./configuration.html">Configuration</a>
-<a href="./data-shapes.html">Data Shapes</a>
-<a href="./theming.html">Theming</a>
-<a href="./internationalisation.html" aria-current="page">Internationalisation</a>
-<a href="./shadow-dom.html">Shadow Dom</a>
-<a href="./components.html">Components</a>
-<a href="./troubleshooting.html">Troubleshooting</a></nav>
-    <main><h1>Internationalisation (i18n)</h1>
-<p>The viewer ships with 10 built-in languages matching <code>chrono-manifest</code>, full right-to-left (RTL) layout support for Arabic, runtime custom locale registration, and per-instance string overrides.</p>
-<h2>Built-in locales</h2>
-<div class="table-scroll"><table>
-<thead><tr><th>Code</th><th>Language</th><th>Native label</th><th>Direction</th></tr></thead>
-<tbody><tr><td><code>en</code></td><td>English</td><td>English</td><td><code>ltr</code></td></tr><tr><td><code>fr</code></td><td>French</td><td>Français</td><td><code>ltr</code></td></tr><tr><td><code>de</code></td><td>German</td><td>Deutsch</td><td><code>ltr</code></td></tr><tr><td><code>es</code></td><td>Spanish</td><td>Español</td><td><code>ltr</code></td></tr><tr><td><code>it</code></td><td>Italian</td><td>Italiano</td><td><code>ltr</code></td></tr><tr><td><code>cy</code></td><td>Welsh</td><td>Cymraeg</td><td><code>ltr</code></td></tr><tr><td><code>ar</code></td><td>Arabic</td><td>العربية</td><td><code>rtl</code></td></tr><tr><td><code>nl</code></td><td>Dutch</td><td>Nederlands</td><td><code>ltr</code></td></tr><tr><td><code>pt</code></td><td>Portuguese</td><td>Português</td><td><code>ltr</code></td></tr><tr><td><code>el</code></td><td>Greek</td><td>Ελληνικά</td><td><code>ltr</code></td></tr></tbody></table></div>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Internationalisation — GLB Model Viewer Docs</title>
+    <meta name="description" content="The viewer ships with 10 built-in languages matching chrono-manifest, full
+right-to-left (RTL) layout support for Arabic, runtime custom locale
+registration, and per-instance strin" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('glb-model-viewer:docs-theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">3D</span>
+          <span>GLB Model Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn" href="../configuration.html">Configurator</a>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview</a></li>
+<li><a class="nav-link" href="./getting-started.html">Getting Started</a></li>
+<li><a class="nav-link" href="./accessibility.html">Accessibility</a></li>
+<li><a class="nav-link" href="./examples.html">Examples</a></li>
+<li><a class="nav-link" href="./configuration.html">Configuration</a></li>
+<li><a class="nav-link" href="./data-shapes.html">Data Shapes</a></li>
+<li><a class="nav-link" href="./theming.html">Theming</a></li>
+<li><a class="nav-link" href="./internationalisation.html" aria-current="page">Internationalisation</a></li>
+<li><a class="nav-link" href="./shadow-dom.html">Shadow Dom</a></li>
+<li><a class="nav-link" href="./components.html">Components</a></li>
+<li><a class="nav-link" href="./troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <div class="sidebar-label">Interactive Examples</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html">Live 3D Playground</a></li>
+<li><a class="nav-link" href="../configuration.html">Configuration Playground</a></li>
+<li><a class="nav-link" href="../bootstrap.html">Bootstrap 5 Integration</a></li>
+<li><a class="nav-link" href="../shadow-dom.html">Shadow DOM (Full)</a></li>
+<li><a class="nav-link" href="../shadow-dom-minimal.html">Shadow DOM (Minimal)</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">GLB Model Viewer Guide</div>
+        <h1>Internationalisation (i18n)</h1>
+        
+        <p>The viewer ships with 10 built-in languages matching <code>chrono-manifest</code>, full right-to-left (RTL) layout support for Arabic, runtime custom locale registration, and per-instance string overrides.</p>
+<h2 id="built-in-locales">Built-in locales<a class="heading-anchor" href="#built-in-locales" aria-label="Link to Built-in locales">#</a></h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Code</th><th scope="col">Language</th><th scope="col">Native label</th><th scope="col">Direction</th></tr></thead><tbody><tr><td><code>en</code></td><td>English</td><td>English</td><td><code>ltr</code></td></tr><tr><td><code>fr</code></td><td>French</td><td>Français</td><td><code>ltr</code></td></tr><tr><td><code>de</code></td><td>German</td><td>Deutsch</td><td><code>ltr</code></td></tr><tr><td><code>es</code></td><td>Spanish</td><td>Español</td><td><code>ltr</code></td></tr><tr><td><code>it</code></td><td>Italian</td><td>Italiano</td><td><code>ltr</code></td></tr><tr><td><code>cy</code></td><td>Welsh</td><td>Cymraeg</td><td><code>ltr</code></td></tr><tr><td><code>ar</code></td><td>Arabic</td><td>العربية</td><td><code>rtl</code></td></tr><tr><td><code>nl</code></td><td>Dutch</td><td>Nederlands</td><td><code>ltr</code></td></tr><tr><td><code>pt</code></td><td>Portuguese</td><td>Português</td><td><code>ltr</code></td></tr><tr><td><code>el</code></td><td>Greek</td><td>Ελληνικά</td><td><code>ltr</code></td></tr></tbody></table></div>
 <p>BCP-47 regional tags such as <code>fr-CA</code>, <code>cy-GB</code>, or <code>ar-EG</code> automatically match their registered base language. When <code>locale</code> is Arabic (<code>ar</code>) or another RTL locale, the viewer root sets <code>dir=&quot;rtl&quot;</code>, <code>lang=&quot;ar&quot;</code>, and <code>data-viewer-locale=&quot;ar&quot;</code>.</p>
-<h2>React usage</h2>
-<h3>Controlled locale</h3>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">import React from 'react';
-import { ModelViewer } from '@micropasts/glb-model-viewer';
-import '@micropasts/glb-model-viewer/style.css';
+<h2 id="react-usage">React usage<a class="heading-anchor" href="#react-usage" aria-label="Link to React usage">#</a></h2>
+<h3 id="controlled-locale">Controlled locale<a class="heading-anchor" href="#controlled-locale" aria-label="Link to Controlled locale">#</a></h3>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">import React from &#39;react&#39;;
+import { ModelViewer } from &#39;@micropasts/glb-model-viewer&#39;;
+import &#39;@micropasts/glb-model-viewer/style.css&#39;;
 
 export function LocalizedViewer() {
-  const [locale, setLocale] = React.useState('fr');
+  const [locale, setLocale] = React.useState(&#39;fr&#39;);
 
   return (
     &lt;div style={{ height: 640 }}&gt;
@@ -47,43 +112,43 @@ export function LocalizedViewer() {
     &lt;/div&gt;
   );
 }</code></pre></div>
-<h3>Uncontrolled initial locale and overrides</h3>
+<h3 id="uncontrolled-initial-locale-and-overrides">Uncontrolled initial locale and overrides<a class="heading-anchor" href="#uncontrolled-initial-locale-and-overrides" aria-label="Link to Uncontrolled initial locale and overrides">#</a></h3>
 <p>Pass <code>initialLocale</code> to choose the starting language while letting the built-in top-bar selector manage changes (persisted under <code>glb-model-viewer:locale</code> in <code>localStorage</code>). Pass <code>messages</code> to override individual UI strings for a single viewer instance:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ModelViewer
   modelUrl=&quot;/models/object.glb&quot;
   initialLocale=&quot;cy&quot;
   messages={{
-    'topbar.export': 'Lawrlwytho',
-    'topbar.measure': 'Mesur pellter',
+    &#39;topbar.export&#39;: &#39;Lawrlwytho&#39;,
+    &#39;topbar.measure&#39;: &#39;Mesur pellter&#39;,
   }}
 /&gt;</code></pre></div>
 <p>Set <code>showLocaleToggle={false}</code> when your host application already provides its own language selector.</p>
-<h2>Registering a custom locale</h2>
+<h2 id="registering-a-custom-locale">Registering a custom locale<a class="heading-anchor" href="#registering-a-custom-locale" aria-label="Link to Registering a custom locale">#</a></h2>
 <p>Partial dictionaries automatically fall back to English (<code>en</code>) for any omitted keys:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">import { registerLocale } from '@micropasts/glb-model-viewer';
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy js code snippet">Copy</button></div><pre tabindex="0"><code class="language-js">import { registerLocale } from &#39;@micropasts/glb-model-viewer&#39;;
 
 registerLocale(
-  'ja',
+  &#39;ja&#39;,
   {
-    'topbar.measure': '計測',
-    'topbar.calibrate': '校正',
-    'topbar.export': 'エクスポート',
+    &#39;topbar.measure&#39;: &#39;計測&#39;,
+    &#39;topbar.calibrate&#39;: &#39;校正&#39;,
+    &#39;topbar.export&#39;: &#39;エクスポート&#39;,
   },
-  { label: 'Japanese', nativeLabel: '日本語', dir: 'ltr' },
+  { label: &#39;Japanese&#39;, nativeLabel: &#39;日本語&#39;, dir: &#39;ltr&#39; },
 );</code></pre></div>
-<h2>Shadow DOM web component &amp; <code>chrono-manifest</code> sync</h2>
+<h2 id="shadow-dom-web-component-chrono-manifest-sync">Shadow DOM web component &amp; <code>chrono-manifest</code> sync<a class="heading-anchor" href="#shadow-dom-web-component-chrono-manifest-sync" aria-label="Link to Shadow DOM web component &amp; chrono-manifest sync">#</a></h2>
 <p>The <code>&lt;glb-model-viewer&gt;</code> custom element supports <code>locale</code>, <code>initial-locale</code>, <code>show-locale-toggle</code>, and JSON <code>messages</code> attributes, direct <code>el.locale</code> and <code>el.messages</code> properties, and dispatches a bubbling, composed <code>viewer-locale-change</code> event:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;script type=&quot;module&quot;&gt;
-  import '@micropasts/glb-model-viewer/web-component';
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy html code snippet">Copy</button></div><pre tabindex="0"><code class="language-html">&lt;script type=&quot;module&quot;&gt;
+  import &#39;@micropasts/glb-model-viewer/web-component&#39;;
 
-  const viewer = document.querySelector('glb-model-viewer');
+  const viewer = document.querySelector(&#39;glb-model-viewer&#39;);
 
   // Push host locale (e.g. from chrono-manifest) into the 3D viewer
-  viewer.locale = 'ar';
+  viewer.locale = &#39;ar&#39;;
 
   // Optional two-way sync when show-locale-toggle is enabled
-  viewer.addEventListener('viewer-locale-change', (event) =&gt; {
-    console.log('Viewer locale changed to:', event.detail);
+  viewer.addEventListener(&#39;viewer-locale-change&#39;, (event) =&gt; {
+    console.log(&#39;Viewer locale changed to:&#39;, event.detail);
   });
 &lt;/script&gt;
 
@@ -93,21 +158,17 @@ registerLocale(
   show-locale-toggle=&quot;false&quot;
   style=&quot;display:block;width:100%;height:640px&quot;
 &gt;&lt;/glb-model-viewer&gt;</code></pre></div>
-<p>See the <a href="../configuration.html">interactive configuration playground</a> to switch between all 10 languages live and copy the generated JSX.</p></main>
-  </div>
-  <script>
-    document.querySelectorAll('.copy-code').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const code = button.nextElementSibling?.textContent || '';
-        try {
-          await navigator.clipboard.writeText(code);
-          button.textContent = 'Copied';
-        } catch {
-          button.textContent = 'Select to copy';
-        }
-        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      });
-    });
-  </script>
-</body>
+<p>See the <a href="../configuration.html">interactive configuration playground</a> to switch between all 10 languages live and copy the generated JSX.</p>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./theming.html"><span class="pager-dir">← Previous</span><span class="pager-title">Theming</span></a><a class="pager-link next" href="./shadow-dom.html"><span class="pager-dir">Next →</span><span class="pager-title">Shadow Dom</span></a></nav>
+        <footer class="docs-footer">
+          <span><code>@micropasts/glb-model-viewer</code> · Documentation &amp; Examples</span>
+          <a href="../configuration.html">Open Interactive Configurator →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#built-in-locales">Built-in locales</a></li><li class="toc-item depth-2"><a href="#react-usage">React usage</a></li><li class="toc-item depth-3"><a href="#controlled-locale">Controlled locale</a></li><li class="toc-item depth-3"><a href="#uncontrolled-initial-locale-and-overrides">Uncontrolled initial locale and overrides</a></li><li class="toc-item depth-2"><a href="#registering-a-custom-locale">Registering a custom locale</a></li><li class="toc-item depth-2"><a href="#shadow-dom-web-component-chrono-manifest-sync">Shadow DOM web component &amp; chrono-manifest sync</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
 </html>

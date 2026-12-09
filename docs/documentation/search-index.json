@@ -1,0 +1,512 @@
+[
+  {
+    "title": "Overview",
+    "pageTitle": "GLB Model Viewer documentation",
+    "href": "./index.html",
+    "excerpt": "The viewer can be embedded as a React component or as a framework-independent\n<glb-model-viewer> Shadow DOM custom element."
+  },
+  {
+    "title": "Guides",
+    "pageTitle": "Overview",
+    "href": "./index.html#guides",
+    "excerpt": "The viewer can be embedded as a React component or as a framework-independent\n<glb-model-viewer> Shadow DOM custom element."
+  },
+  {
+    "title": "Examples",
+    "pageTitle": "Overview",
+    "href": "./index.html#examples",
+    "excerpt": "The viewer can be embedded as a React component or as a framework-independent\n<glb-model-viewer> Shadow DOM custom element."
+  },
+  {
+    "title": "Getting Started",
+    "pageTitle": "Getting started",
+    "href": "./getting-started.html",
+    "excerpt": "export function Artifact() {\n  return (\n    <div style={{ height: 640, width: '100%' }}>\n      <ModelViewer\n        modelUrl=\"/models/artifact.glb\"\n        title=\"Bronze object\"\n  "
+  },
+  {
+    "title": "Choose an integration",
+    "pageTitle": "Getting Started",
+    "href": "./getting-started.html#choose-an-integration",
+    "excerpt": "export function Artifact() {\n  return (\n    <div style={{ height: 640, width: '100%' }}>\n      <ModelViewer\n        modelUrl=\"/models/artifact.glb\"\n        title=\"Bronze object\"\n  "
+  },
+  {
+    "title": "Install",
+    "pageTitle": "Getting Started",
+    "href": "./getting-started.html#install",
+    "excerpt": "export function Artifact() {\n  return (\n    <div style={{ height: 640, width: '100%' }}>\n      <ModelViewer\n        modelUrl=\"/models/artifact.glb\"\n        title=\"Bronze object\"\n  "
+  },
+  {
+    "title": "React",
+    "pageTitle": "Getting Started",
+    "href": "./getting-started.html#react",
+    "excerpt": "export function Artifact() {\n  return (\n    <div style={{ height: 640, width: '100%' }}>\n      <ModelViewer\n        modelUrl=\"/models/artifact.glb\"\n        title=\"Bronze object\"\n  "
+  },
+  {
+    "title": "No framework",
+    "pageTitle": "Getting Started",
+    "href": "./getting-started.html#no-framework",
+    "excerpt": "export function Artifact() {\n  return (\n    <div style={{ height: 640, width: '100%' }}>\n      <ModelViewer\n        modelUrl=\"/models/artifact.glb\"\n        title=\"Bronze object\"\n  "
+  },
+  {
+    "title": "Parent sizing",
+    "pageTitle": "Getting Started",
+    "href": "./getting-started.html#parent-sizing",
+    "excerpt": "export function Artifact() {\n  return (\n    <div style={{ height: 640, width: '100%' }}>\n      <ModelViewer\n        modelUrl=\"/models/artifact.glb\"\n        title=\"Bronze object\"\n  "
+  },
+  {
+    "title": "Asset and decoder URLs",
+    "pageTitle": "Getting Started",
+    "href": "./getting-started.html#asset-and-decoder-urls",
+    "excerpt": "export function Artifact() {\n  return (\n    <div style={{ height: 640, width: '100%' }}>\n      <ModelViewer\n        modelUrl=\"/models/artifact.glb\"\n        title=\"Bronze object\"\n  "
+  },
+  {
+    "title": "Production checklist",
+    "pageTitle": "Getting Started",
+    "href": "./getting-started.html#production-checklist",
+    "excerpt": "export function Artifact() {\n  return (\n    <div style={{ height: 640, width: '100%' }}>\n      <ModelViewer\n        modelUrl=\"/models/artifact.glb\"\n        title=\"Bronze object\"\n  "
+  },
+  {
+    "title": "Next steps",
+    "pageTitle": "Getting Started",
+    "href": "./getting-started.html#next-steps",
+    "excerpt": "export function Artifact() {\n  return (\n    <div style={{ height: 640, width: '100%' }}>\n      <ModelViewer\n        modelUrl=\"/models/artifact.glb\"\n        title=\"Bronze object\"\n  "
+  },
+  {
+    "title": "Accessibility",
+    "pageTitle": "Accessibility",
+    "href": "./accessibility.html",
+    "excerpt": "The viewer is designed to be operable with keyboard, pointer, touch, and\nassistive technology. This section describes the public guarantees and the\nintegration responsibilities tha"
+  },
+  {
+    "title": "Keyboard operation",
+    "pageTitle": "Accessibility",
+    "href": "./accessibility.html#keyboard-operation",
+    "excerpt": "The viewer is designed to be operable with keyboard, pointer, touch, and\nassistive technology. This section describes the public guarantees and the\nintegration responsibilities tha"
+  },
+  {
+    "title": "Screen-reader behavior",
+    "pageTitle": "Accessibility",
+    "href": "./accessibility.html#screen-reader-behavior",
+    "excerpt": "The viewer is designed to be operable with keyboard, pointer, touch, and\nassistive technology. This section describes the public guarantees and the\nintegration responsibilities tha"
+  },
+  {
+    "title": "Pointer and touch",
+    "pageTitle": "Accessibility",
+    "href": "./accessibility.html#pointer-and-touch",
+    "excerpt": "The viewer is designed to be operable with keyboard, pointer, touch, and\nassistive technology. This section describes the public guarantees and the\nintegration responsibilities tha"
+  },
+  {
+    "title": "Contrast and theming",
+    "pageTitle": "Accessibility",
+    "href": "./accessibility.html#contrast-and-theming",
+    "excerpt": "The viewer is designed to be operable with keyboard, pointer, touch, and\nassistive technology. This section describes the public guarantees and the\nintegration responsibilities tha"
+  },
+  {
+    "title": "AR accessibility",
+    "pageTitle": "Accessibility",
+    "href": "./accessibility.html#ar-accessibility",
+    "excerpt": "The viewer is designed to be operable with keyboard, pointer, touch, and\nassistive technology. This section describes the public guarantees and the\nintegration responsibilities tha"
+  },
+  {
+    "title": "Host integration responsibilities",
+    "pageTitle": "Accessibility",
+    "href": "./accessibility.html#host-integration-responsibilities",
+    "excerpt": "The viewer is designed to be operable with keyboard, pointer, touch, and\nassistive technology. This section describes the public guarantees and the\nintegration responsibilities tha"
+  },
+  {
+    "title": "Automated regression test",
+    "pageTitle": "Accessibility",
+    "href": "./accessibility.html#automated-regression-test",
+    "excerpt": "The viewer is designed to be operable with keyboard, pointer, touch, and\nassistive technology. This section describes the public guarantees and the\nintegration responsibilities tha"
+  },
+  {
+    "title": "Examples",
+    "pageTitle": "Copyable examples",
+    "href": "./examples.html",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Minimal",
+    "pageTitle": "Examples",
+    "href": "./examples.html#minimal",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Mobile augmented reality",
+    "pageTitle": "Examples",
+    "href": "./examples.html#mobile-augmented-reality",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Catalog object with physical scale",
+    "pageTitle": "Examples",
+    "href": "./examples.html#catalog-object-with-physical-scale",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Clean embed",
+    "pageTitle": "Examples",
+    "href": "./examples.html#clean-embed",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Controlled playlist",
+    "pageTitle": "Examples",
+    "href": "./examples.html#controlled-playlist",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Branded colours and CSS",
+    "pageTitle": "Examples",
+    "href": "./examples.html#branded-colours-and-css",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Paradata loaded from JSON",
+    "pageTitle": "Examples",
+    "href": "./examples.html#paradata-loaded-from-json",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Custom annotation card",
+    "pageTitle": "Examples",
+    "href": "./examples.html#custom-annotation-card",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Local decoders for offline deployment",
+    "pageTitle": "Examples",
+    "href": "./examples.html#local-decoders-for-offline-deployment",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Capture application events",
+    "pageTitle": "Examples",
+    "href": "./examples.html#capture-application-events",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Internationalisation (10 languages & RTL)",
+    "pageTitle": "Examples",
+    "href": "./examples.html#internationalisation-10-languages-rtl",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Shadow DOM",
+    "pageTitle": "Examples",
+    "href": "./examples.html#shadow-dom",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Configuration",
+    "pageTitle": "Configuration reference",
+    "href": "./configuration.html",
+    "excerpt": "ModelViewer accepts the public ModelViewerProps contract exported from the\npackage. The only required prop is modelUrl."
+  },
+  {
+    "title": "Complete viewer props",
+    "pageTitle": "Configuration",
+    "href": "./configuration.html#complete-viewer-props",
+    "excerpt": "ModelViewer accepts the public ModelViewerProps contract exported from the\npackage. The only required prop is modelUrl."
+  },
+  {
+    "title": "Model, presentation, and scale",
+    "pageTitle": "Configuration",
+    "href": "./configuration.html#model-presentation-and-scale",
+    "excerpt": "ModelViewer accepts the public ModelViewerProps contract exported from the\npackage. The only required prop is modelUrl."
+  },
+  {
+    "title": "Features and controls",
+    "pageTitle": "Configuration",
+    "href": "./configuration.html#features-and-controls",
+    "excerpt": "ModelViewer accepts the public ModelViewerProps contract exported from the\npackage. The only required prop is modelUrl."
+  },
+  {
+    "title": "Playlist",
+    "pageTitle": "Configuration",
+    "href": "./configuration.html#playlist",
+    "excerpt": "ModelViewer accepts the public ModelViewerProps contract exported from the\npackage. The only required prop is modelUrl."
+  },
+  {
+    "title": "Annotations",
+    "pageTitle": "Configuration",
+    "href": "./configuration.html#annotations",
+    "excerpt": "ModelViewer accepts the public ModelViewerProps contract exported from the\npackage. The only required prop is modelUrl."
+  },
+  {
+    "title": "Metadata, loaders, and callbacks",
+    "pageTitle": "Configuration",
+    "href": "./configuration.html#metadata-loaders-and-callbacks",
+    "excerpt": "ModelViewer accepts the public ModelViewerProps contract exported from the\npackage. The only required prop is modelUrl."
+  },
+  {
+    "title": "Data Shapes",
+    "pageTitle": "Data shapes",
+    "href": "./data-shapes.html",
+    "excerpt": "Each playlist entry selects a model and may replace its display metadata,\nscale, annotations and paradata."
+  },
+  {
+    "title": "PlaylistModel",
+    "pageTitle": "Data Shapes",
+    "href": "./data-shapes.html#playlistmodel",
+    "excerpt": "Each playlist entry selects a model and may replace its display metadata,\nscale, annotations and paradata."
+  },
+  {
+    "title": "Native annotation",
+    "pageTitle": "Data Shapes",
+    "href": "./data-shapes.html#native-annotation",
+    "excerpt": "Each playlist entry selects a model and may replace its display metadata,\nscale, annotations and paradata."
+  },
+  {
+    "title": "Paradata",
+    "pageTitle": "Data Shapes",
+    "href": "./data-shapes.html#paradata",
+    "excerpt": "Each playlist entry selects a model and may replace its display metadata,\nscale, annotations and paradata."
+  },
+  {
+    "title": "Callback payloads",
+    "pageTitle": "Data Shapes",
+    "href": "./data-shapes.html#callback-payloads",
+    "excerpt": "Each playlist entry selects a model and may replace its display metadata,\nscale, annotations and paradata."
+  },
+  {
+    "title": "Mutation callbacks",
+    "pageTitle": "Data Shapes",
+    "href": "./data-shapes.html#mutation-callbacks",
+    "excerpt": "Each playlist entry selects a model and may replace its display metadata,\nscale, annotations and paradata."
+  },
+  {
+    "title": "Theming",
+    "pageTitle": "Themes and custom CSS",
+    "href": "./theming.html",
+    "excerpt": "Semantic theme values are applied as CSS custom properties:"
+  },
+  {
+    "title": "React theme object",
+    "pageTitle": "Theming",
+    "href": "./theming.html#react-theme-object",
+    "excerpt": "Semantic theme values are applied as CSS custom properties:"
+  },
+  {
+    "title": "CSS custom properties",
+    "pageTitle": "Theming",
+    "href": "./theming.html#css-custom-properties",
+    "excerpt": "Semantic theme values are applied as CSS custom properties:"
+  },
+  {
+    "title": "Shadow DOM",
+    "pageTitle": "Theming",
+    "href": "./theming.html#shadow-dom",
+    "excerpt": "Semantic theme values are applied as CSS custom properties:"
+  },
+  {
+    "title": "Internationalisation",
+    "pageTitle": "Internationalisation (i18n)",
+    "href": "./internationalisation.html",
+    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+  },
+  {
+    "title": "Built-in locales",
+    "pageTitle": "Internationalisation",
+    "href": "./internationalisation.html#built-in-locales",
+    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+  },
+  {
+    "title": "React usage",
+    "pageTitle": "Internationalisation",
+    "href": "./internationalisation.html#react-usage",
+    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+  },
+  {
+    "title": "Controlled locale",
+    "pageTitle": "Internationalisation",
+    "href": "./internationalisation.html#controlled-locale",
+    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+  },
+  {
+    "title": "Uncontrolled initial locale and overrides",
+    "pageTitle": "Internationalisation",
+    "href": "./internationalisation.html#uncontrolled-initial-locale-and-overrides",
+    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+  },
+  {
+    "title": "Registering a custom locale",
+    "pageTitle": "Internationalisation",
+    "href": "./internationalisation.html#registering-a-custom-locale",
+    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+  },
+  {
+    "title": "Shadow DOM web component & chrono-manifest sync",
+    "pageTitle": "Internationalisation",
+    "href": "./internationalisation.html#shadow-dom-web-component-chrono-manifest-sync",
+    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+  },
+  {
+    "title": "Shadow Dom",
+    "pageTitle": "Shadow DOM web component",
+    "href": "./shadow-dom.html",
+    "excerpt": "The web-component entry renders the normal React viewer inside an open shadow\nroot and embeds its stylesheet. It is suitable for a CMS, static page, or\nnon-React host."
+  },
+  {
+    "title": "All supported attributes",
+    "pageTitle": "Shadow Dom",
+    "href": "./shadow-dom.html#all-supported-attributes",
+    "excerpt": "The web-component entry renders the normal React viewer inside an open shadow\nroot and embeds its stylesheet. It is suitable for a CMS, static page, or\nnon-React host."
+  },
+  {
+    "title": "Complex props and callbacks",
+    "pageTitle": "Shadow Dom",
+    "href": "./shadow-dom.html#complex-props-and-callbacks",
+    "excerpt": "The web-component entry renders the normal React viewer inside an open shadow\nroot and embeds its stylesheet. It is suitable for a CMS, static page, or\nnon-React host."
+  },
+  {
+    "title": "Events",
+    "pageTitle": "Shadow Dom",
+    "href": "./shadow-dom.html#events",
+    "excerpt": "The web-component entry renders the normal React viewer inside an open shadow\nroot and embeds its stylesheet. It is suitable for a CMS, static page, or\nnon-React host."
+  },
+  {
+    "title": "Shadow-root styling",
+    "pageTitle": "Shadow Dom",
+    "href": "./shadow-dom.html#shadow-root-styling",
+    "excerpt": "The web-component entry renders the normal React viewer inside an open shadow\nroot and embeds its stylesheet. It is suitable for a CMS, static page, or\nnon-React host."
+  },
+  {
+    "title": "Components",
+    "pageTitle": "Components and helpers",
+    "href": "./components.html",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "ScaleBarOverlay",
+    "pageTitle": "Components",
+    "href": "./components.html#scalebaroverlay",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "AnnotationOverlay",
+    "pageTitle": "Components",
+    "href": "./components.html#annotationoverlay",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "TelemetryDrawer",
+    "pageTitle": "Components",
+    "href": "./components.html#telemetrydrawer",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "ParadataDrawer",
+    "pageTitle": "Components",
+    "href": "./components.html#paradatadrawer",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "AnimationTimeline",
+    "pageTitle": "Components",
+    "href": "./components.html#animationtimeline",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "ThemeToggle",
+    "pageTitle": "Components",
+    "href": "./components.html#themetoggle",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "BottomToolbar",
+    "pageTitle": "Components",
+    "href": "./components.html#bottomtoolbar",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "TopBar",
+    "pageTitle": "Components",
+    "href": "./components.html#topbar",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "Accessibility behavior",
+    "pageTitle": "Components",
+    "href": "./components.html#accessibility-behavior",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "Annotation helpers",
+    "pageTitle": "Components",
+    "href": "./components.html#annotation-helpers",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "Distance helper",
+    "pageTitle": "Components",
+    "href": "./components.html#distance-helper",
+    "excerpt": "The main package exports the full viewer plus controlled HUD components and\nannotation utilities. Standalone HUD components do not create a Three.js\nrenderer; the host supplies sta"
+  },
+  {
+    "title": "Troubleshooting",
+    "pageTitle": "Troubleshooting and deployment",
+    "href": "./troubleshooting.html",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Fetch and CORS failures",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#fetch-and-cors-failures",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Draco and KTX2",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#draco-and-ktx2",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Blank viewer or no WebGL",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#blank-viewer-or-no-webgl",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Physical scale appears wrong",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#physical-scale-appears-wrong",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Controlled annotations do not update",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#controlled-annotations-do-not-update",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Playlist shows thumbnails but metadata stays unchanged",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#playlist-shows-thumbnails-but-metadata-stays-unchanged",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Export or recording is unavailable",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#export-or-recording-is-unavailable",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "AR action is disabled",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#ar-action-is-disabled",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Accessibility checks fail",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#accessibility-checks-fail",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Keyboard and mouse controls",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#keyboard-and-mouse-controls",
+    "excerpt": "Pass onError while integrating:"
+  }
+]

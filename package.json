@@ -32,7 +32,7 @@
   ],
   "scripts": {
     "dev": "vite",
-    "test": "node --test tests/tailwind.test.js && vitest run && npm run test:types",
+    "test": "node --test tests/tailwind.test.js tests/build-docs.test.js && vitest run && npm run test:types",
     "test:a11y": "vitest run tests/accessibility.test.jsx",
     "test:types": "tsc --noEmit --strict --module nodenext --moduleResolution nodenext --target es2022 --jsx react-jsx tests/types.fixture.tsx",
     "build": "vite build && cp src/index.d.ts src/web-component.d.ts dist/",

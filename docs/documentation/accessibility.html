@@ -1,92 +1,125 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Accessibility — GLB Model Viewer</title>
-  <link rel="stylesheet" href="./documentation.css">
-</head>
-<body>
-  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
-  <div class="layout">
-    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
-<a href="./getting-started.html">Getting Started</a>
-<a href="./accessibility.html" aria-current="page">Accessibility</a>
-<a href="./examples.html">Examples</a>
-<a href="./configuration.html">Configuration</a>
-<a href="./data-shapes.html">Data Shapes</a>
-<a href="./theming.html">Theming</a>
-<a href="./internationalisation.html">Internationalisation</a>
-<a href="./shadow-dom.html">Shadow Dom</a>
-<a href="./components.html">Components</a>
-<a href="./troubleshooting.html">Troubleshooting</a></nav>
-    <main><h1>Accessibility</h1>
-<p>The viewer is designed to be operable with keyboard, pointer, touch, and assistive technology. This section describes the public guarantees and the integration responsibilities that remain with the host application.</p>
-<h2>Keyboard operation</h2>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accessibility — GLB Model Viewer Docs</title>
+    <meta name="description" content="The viewer is designed to be operable with keyboard, pointer, touch, and
+assistive technology. This section describes the public guarantees and the
+integration responsibilities tha" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('glb-model-viewer:docs-theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">3D</span>
+          <span>GLB Model Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn" href="../configuration.html">Configurator</a>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview</a></li>
+<li><a class="nav-link" href="./getting-started.html">Getting Started</a></li>
+<li><a class="nav-link" href="./accessibility.html" aria-current="page">Accessibility</a></li>
+<li><a class="nav-link" href="./examples.html">Examples</a></li>
+<li><a class="nav-link" href="./configuration.html">Configuration</a></li>
+<li><a class="nav-link" href="./data-shapes.html">Data Shapes</a></li>
+<li><a class="nav-link" href="./theming.html">Theming</a></li>
+<li><a class="nav-link" href="./internationalisation.html">Internationalisation</a></li>
+<li><a class="nav-link" href="./shadow-dom.html">Shadow Dom</a></li>
+<li><a class="nav-link" href="./components.html">Components</a></li>
+<li><a class="nav-link" href="./troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <div class="sidebar-label">Interactive Examples</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html">Live 3D Playground</a></li>
+<li><a class="nav-link" href="../configuration.html">Configuration Playground</a></li>
+<li><a class="nav-link" href="../bootstrap.html">Bootstrap 5 Integration</a></li>
+<li><a class="nav-link" href="../shadow-dom.html">Shadow DOM (Full)</a></li>
+<li><a class="nav-link" href="../shadow-dom-minimal.html">Shadow DOM (Minimal)</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">GLB Model Viewer Guide</div>
+        <h1>Accessibility</h1>
+        
+        <p>The viewer is designed to be operable with keyboard, pointer, touch, and assistive technology. This section describes the public guarantees and the integration responsibilities that remain with the host application.</p>
+<h2 id="keyboard-operation">Keyboard operation<a class="heading-anchor" href="#keyboard-operation" aria-label="Link to Keyboard operation">#</a></h2>
 <p>Focus the 3D viewport to use:</p>
-<div class="table-scroll"><table>
-<thead><tr><th>Input</th><th>Action</th></tr></thead>
-<tbody><tr><td>Arrow keys</td><td>Orbit</td></tr><tr><td>Shift + arrow keys</td><td>Pan</td></tr><tr><td><code>+</code> / <code>-</code></td><td>Zoom</td></tr><tr><td><code>M</code></td><td>Toggle measurement</td></tr><tr><td><code>C</code></td><td>Toggle calibration</td></tr><tr><td><code>P</code></td><td>Toggle projection</td></tr><tr><td><code>G</code></td><td>Toggle scale grid</td></tr><tr><td><code>R</code></td><td>Toggle auto-rotation</td></tr><tr><td><code>F</code></td><td>Fit to view</td></tr><tr><td>Escape</td><td>Cancel the active point, menu, or dialog</td></tr></tbody></table></div>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Input</th><th scope="col">Action</th></tr></thead><tbody><tr><td>Arrow keys</td><td>Orbit</td></tr><tr><td>Shift + arrow keys</td><td>Pan</td></tr><tr><td><code>+</code> / <code>-</code></td><td>Zoom</td></tr><tr><td><code>M</code></td><td>Toggle measurement</td></tr><tr><td><code>C</code></td><td>Toggle calibration</td></tr><tr><td><code>P</code></td><td>Toggle projection</td></tr><tr><td><code>G</code></td><td>Toggle scale grid</td></tr><tr><td><code>R</code></td><td>Toggle auto-rotation</td></tr><tr><td><code>F</code></td><td>Fit to view</td></tr><tr><td>Escape</td><td>Cancel the active point, menu, or dialog</td></tr></tbody></table></div>
 <p>Toolbar buttons support normal Tab activation plus arrow, Home, and End navigation. Focus indicators remain visible at compact and desktop sizes. Dialogs return focus to the control that opened them.</p>
-<h2>Screen-reader behavior</h2>
-<ul>
-<li>Interactive controls use native buttons, inputs, selects, links, and</li>
-<p>disclosure elements.</p>
-<li>Toggle and disclosure state is exposed with <code>aria-pressed</code> and</li>
-<p><code>aria-expanded</code>.</p>
-<li>Compact rails, drawers, measurement controls, AR placement, telemetry, and</li>
-<p>animation playback have named groups or regions.</p>
-<li>Loading and error states use status/progress/alert semantics.</li>
-<li>Shading and projection changes are announced without announcing every orbit</li>
-<p>or drag update.</p>
-<li>Decorative SVGs, the orientation gizmo, and projected measurement badges</li>
-<p>are hidden from assistive technology where their information is exposed elsewhere.</p>
-<li>Tooltips appear on hover or focus, remain hoverable, and dismiss with Escape.</li>
-<p>Their <code>role=&quot;tooltip&quot;</code> is connected to the trigger with <code>aria-describedby</code>.</p>
-</ul>
-<h2>Pointer and touch</h2>
+<h2 id="screen-reader-behavior">Screen-reader behavior<a class="heading-anchor" href="#screen-reader-behavior" aria-label="Link to Screen-reader behavior">#</a></h2>
+<ul><li>Interactive controls use native buttons, inputs, selects, links, and disclosure elements.</li><li>Toggle and disclosure state is exposed with <code>aria-pressed</code> and <code>aria-expanded</code>.</li><li>Compact rails, drawers, measurement controls, AR placement, telemetry, and animation playback have named groups or regions.</li><li>Loading and error states use status/progress/alert semantics.</li><li>Shading and projection changes are announced without announcing every orbit or drag update.</li><li>Decorative SVGs, the orientation gizmo, and projected measurement badges are hidden from assistive technology where their information is exposed elsewhere.</li><li>Tooltips appear on hover or focus, remain hoverable, and dismiss with Escape. Their <code>role=&quot;tooltip&quot;</code> is connected to the trigger with <code>aria-describedby</code>.</li></ul>
+<h2 id="pointer-and-touch">Pointer and touch<a class="heading-anchor" href="#pointer-and-touch" aria-label="Link to Pointer and touch">#</a></h2>
 <p>Compact rails support vertical touch scrolling with momentum and are contained so rail scrolling does not control the model. The compact rail layout is also used on coarse-pointer touch devices up to 1366px wide, including iPad portrait and landscape. Interactive targets are at least 24×24 CSS pixels. Sliders include readable <code>aria-valuetext</code> values with units.</p>
-<h2>Contrast and theming</h2>
+<h2 id="contrast-and-theming">Contrast and theming<a class="heading-anchor" href="#contrast-and-theming" aria-label="Link to Contrast and theming">#</a></h2>
 <p>The supplied <code>theme</code> accent affects active buttons, icons, focus indicators, sliders, photoscale elements, and AR placement. Light mode derives a darker readable accent for text and focus contrast while retaining the selected background accent. Test custom themes against the host surfaces:</p>
-<ul>
-<li>Normal text: 4.5:1 minimum.</li>
-<li>Large text: 3:1 minimum.</li>
-<li>UI boundaries, focus indicators, and selected-state indicators: 3:1 minimum.</li>
-</ul>
+<ul><li>Normal text: 4.5:1 minimum.</li><li>Large text: 3:1 minimum.</li><li>UI boundaries, focus indicators, and selected-state indicators: 3:1 minimum.</li></ul>
 <p>Do not communicate active state only through color. The viewer also exposes ARIA state and text labels, and custom integrations should preserve those cues.</p>
-<h2>AR accessibility</h2>
+<h2 id="ar-accessibility">AR accessibility<a class="heading-anchor" href="#ar-accessibility" aria-label="Link to AR accessibility">#</a></h2>
 <p><code>enableAR</code> shows the AR action even on unsupported devices, using <code>aria-disabled</code> and an explanatory tooltip so keyboard users can discover why it is unavailable. During an AR session, the normal HUD is hidden and the placement panel announces surface detection, placement, scale certainty, and the Exit action.</p>
 <p>WebXR remains dependent on HTTPS/localhost, camera permission, a compatible browser/device, and hit testing. There is no USDZ fallback.</p>
-<h2>Host integration responsibilities</h2>
-<ul>
-<li>Give the viewer a nonzero, responsive height.</li>
-<li>Do not remove the viewport focus indicator in host styles.</li>
-<li>Supply meaningful titles and annotation content.</li>
-<li>Keep additional overlays outside the viewer's keyboard focus path unless</li>
-<p>they are interactive.</p>
-<li>Provide equivalent information for custom <code>children</code> overlays.</li>
-<li>Preserve CORS and loading/error feedback.</li>
-<li>Test your application with keyboard-only use, zoom, reflow, light/dark modes,</li>
-<p>and the supported mobile browsers.</p>
-</ul>
-<h2>Automated regression test</h2>
+<h2 id="host-integration-responsibilities">Host integration responsibilities<a class="heading-anchor" href="#host-integration-responsibilities" aria-label="Link to Host integration responsibilities">#</a></h2>
+<ul><li>Give the viewer a nonzero, responsive height.</li><li>Do not remove the viewport focus indicator in host styles.</li><li>Supply meaningful titles and annotation content.</li><li>Keep additional overlays outside the viewer&#39;s keyboard focus path unless they are interactive.</li><li>Provide equivalent information for custom <code>children</code> overlays.</li><li>Preserve CORS and loading/error feedback.</li><li>Test your application with keyboard-only use, zoom, reflow, light/dark modes, and the supported mobile browsers.</li></ul>
+<h2 id="automated-regression-test">Automated regression test<a class="heading-anchor" href="#automated-regression-test" aria-label="Link to Automated regression test">#</a></h2>
 <p>Run:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-sh">npm run test:a11y</code></pre></div>
-<p>The suite covers accessible names and native controls, ARIA states and control relationships, decorative icons, toolbar navigation, tooltip focus/Escape behavior, viewport focus visibility, target sizing, slider value text, live regions, disabled-state discoverability, and contrast tokens. The audit history is recorded in the repository at <code>audits/accessibility-audit-2026-12-04.md</code>.</p></main>
-  </div>
-  <script>
-    document.querySelectorAll('.copy-code').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const code = button.nextElementSibling?.textContent || '';
-        try {
-          await navigator.clipboard.writeText(code);
-          button.textContent = 'Copied';
-        } catch {
-          button.textContent = 'Select to copy';
-        }
-        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      });
-    });
-  </script>
-</body>
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy sh code snippet">Copy</button></div><pre tabindex="0"><code class="language-sh">npm run test:a11y</code></pre></div>
+<p>The suite covers accessible names and native controls, ARIA states and control relationships, decorative icons, toolbar navigation, tooltip focus/Escape behavior, viewport focus visibility, target sizing, slider value text, live regions, disabled-state discoverability, and contrast tokens. The audit history is recorded in the repository at <code>audits/accessibility-audit-2026-12-04.md</code>.</p>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./getting-started.html"><span class="pager-dir">← Previous</span><span class="pager-title">Getting Started</span></a><a class="pager-link next" href="./examples.html"><span class="pager-dir">Next →</span><span class="pager-title">Examples</span></a></nav>
+        <footer class="docs-footer">
+          <span><code>@micropasts/glb-model-viewer</code> · Documentation &amp; Examples</span>
+          <a href="../configuration.html">Open Interactive Configurator →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#keyboard-operation">Keyboard operation</a></li><li class="toc-item depth-2"><a href="#screen-reader-behavior">Screen-reader behavior</a></li><li class="toc-item depth-2"><a href="#pointer-and-touch">Pointer and touch</a></li><li class="toc-item depth-2"><a href="#contrast-and-theming">Contrast and theming</a></li><li class="toc-item depth-2"><a href="#ar-accessibility">AR accessibility</a></li><li class="toc-item depth-2"><a href="#host-integration-responsibilities">Host integration responsibilities</a></li><li class="toc-item depth-2"><a href="#automated-regression-test">Automated regression test</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
 </html>

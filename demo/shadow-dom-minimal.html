@@ -5,10 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GLB Model Viewer — Minimal Shadow DOM controls</title>
     <style>
-        html, body { height: 100%; margin: 0; background: #f8fafc; color: #0f172a; }
-        body { display: grid; grid-template-rows: auto 1fr; font: 14px Inter, system-ui, sans-serif; }
-        nav { display: flex; gap: 1rem; padding: 0.75rem 1rem; background: white; }
-        a { color: #92400e; font-weight: 600; }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; background: #f8fafc; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; }
+        body { display: grid; grid-template-rows: auto 1fr; }
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem 1rem;
+            padding: 0.55rem 1.25rem;
+            border-bottom: 1px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+        }
+        .topbar-left, .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+        .brand { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; color: #0f172a; font-weight: 700; font-size: 0.92rem; }
+        .brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0f172a; font-weight: 800; font-size: 0.75rem; }
+        .brand-badge { font-size: 0.68rem; font-weight: 600; padding: 0.14rem 0.5rem; border-radius: 999px; background: rgba(245, 158, 11, 0.16); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.35); }
+        .nav-btn {
+            display: inline-flex; align-items: center; min-height: 32px; padding: 0.3rem 0.7rem;
+            border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
+            font-size: 0.78rem; font-weight: 600; text-decoration: none;
+        }
+        .nav-btn:hover { background: #f1f5f9; }
+        .nav-btn-primary { background: #f59e0b; border-color: #f59e0b; color: #0f172a; }
+        .nav-btn-primary:hover { background: #d97706; }
         glb-model-viewer {
             display: block;
             min-height: 0;
@@ -18,11 +40,22 @@
     </style>
 </head>
 <body>
-    <nav aria-label="Example navigation">
-        <a href="./index.html">Playground</a>
-        <a href="./shadow-dom.html">Full-controls example</a>
-        <a href="./documentation/configuration.html">Configuration</a>
-    </nav>
+    <header class="topbar">
+        <div class="topbar-left">
+            <a class="brand" href="./index.html">
+                <span class="brand-mark" aria-hidden="true">3D</span>
+                <span>GLB Model Viewer</span>
+                <span class="brand-badge">Minimal Embed</span>
+            </a>
+        </div>
+        <nav class="topbar-right" aria-label="Example navigation">
+            <a class="nav-btn" href="./index.html">Playground</a>
+            <a class="nav-btn" href="./configuration.html">Configurator</a>
+            <a class="nav-btn" href="./bootstrap.html">Bootstrap 5</a>
+            <a class="nav-btn" href="./shadow-dom.html">Full Shadow DOM</a>
+            <a class="nav-btn nav-btn-primary" href="./documentation/configuration.html">Docs</a>
+        </nav>
+    </header>
     <glb-model-viewer
         model-url="./models/hatshepsut.glb"
         title="Sphinx of Hatshepsut"
@@ -33,6 +66,7 @@
         show-reference-objects="false"
         show-animation-timeline="false"
         show-theme-toggle="false"
+        show-locale-toggle="false"
         show-telemetry="false"
         show-paradata="false"
         show-controls-toggle="false"

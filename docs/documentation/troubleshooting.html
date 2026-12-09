@@ -1,42 +1,107 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Troubleshooting and deployment — GLB Model Viewer</title>
-  <link rel="stylesheet" href="./documentation.css">
-</head>
-<body>
-  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
-  <div class="layout">
-    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
-<a href="./getting-started.html">Getting Started</a>
-<a href="./accessibility.html">Accessibility</a>
-<a href="./examples.html">Examples</a>
-<a href="./configuration.html">Configuration</a>
-<a href="./data-shapes.html">Data Shapes</a>
-<a href="./theming.html">Theming</a>
-<a href="./internationalisation.html">Internationalisation</a>
-<a href="./shadow-dom.html">Shadow Dom</a>
-<a href="./components.html">Components</a>
-<a href="./troubleshooting.html" aria-current="page">Troubleshooting</a></nav>
-    <main><h1>Troubleshooting and deployment</h1>
-<h2>Fetch and CORS failures</h2>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Troubleshooting — GLB Model Viewer Docs</title>
+    <meta name="description" content="Pass onError while integrating:" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('glb-model-viewer:docs-theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">3D</span>
+          <span>GLB Model Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn" href="../configuration.html">Configurator</a>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview</a></li>
+<li><a class="nav-link" href="./getting-started.html">Getting Started</a></li>
+<li><a class="nav-link" href="./accessibility.html">Accessibility</a></li>
+<li><a class="nav-link" href="./examples.html">Examples</a></li>
+<li><a class="nav-link" href="./configuration.html">Configuration</a></li>
+<li><a class="nav-link" href="./data-shapes.html">Data Shapes</a></li>
+<li><a class="nav-link" href="./theming.html">Theming</a></li>
+<li><a class="nav-link" href="./internationalisation.html">Internationalisation</a></li>
+<li><a class="nav-link" href="./shadow-dom.html">Shadow Dom</a></li>
+<li><a class="nav-link" href="./components.html">Components</a></li>
+<li><a class="nav-link" href="./troubleshooting.html" aria-current="page">Troubleshooting</a></li>
+        </ul>
+        <div class="sidebar-label">Interactive Examples</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html">Live 3D Playground</a></li>
+<li><a class="nav-link" href="../configuration.html">Configuration Playground</a></li>
+<li><a class="nav-link" href="../bootstrap.html">Bootstrap 5 Integration</a></li>
+<li><a class="nav-link" href="../shadow-dom.html">Shadow DOM (Full)</a></li>
+<li><a class="nav-link" href="../shadow-dom-minimal.html">Shadow DOM (Minimal)</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">GLB Model Viewer Guide</div>
+        <h1>Troubleshooting and deployment</h1>
+        
+        <h2 id="fetch-and-cors-failures">Fetch and CORS failures<a class="heading-anchor" href="#fetch-and-cors-failures" aria-label="Link to Fetch and CORS failures">#</a></h2>
 <p>Pass <code>onError</code> while integrating:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ModelViewer
   modelUrl=&quot;https://assets.example/object.glb&quot;
   onError={(error) =&gt; {
-    console.error('Model load failed', error);
+    console.error(&#39;Model load failed&#39;, error);
   }}
 /&gt;</code></pre></div>
 <p>Check the Network and Console panels for redirects, authentication responses, HTML error pages, mixed-content errors, blocked textures and missing external glTF buffers. Serve the app over HTTP(S), not <code>file://</code>.</p>
 <p>For cross-origin assets, configure <code>Access-Control-Allow-Origin</code> on every model, buffer and texture response. Canvas screenshots and video capture can fail if a cross-origin texture taints the canvas.</p>
-<h2>Draco and KTX2</h2>
+<h2 id="draco-and-ktx2">Draco and KTX2<a class="heading-anchor" href="#draco-and-ktx2" aria-label="Link to Draco and KTX2">#</a></h2>
 <p>The default CDN decoder directories are:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-text">https://www.gstatic.com/draco/versioned/decoders/1.5.7/
+<div class="code-block"><div class="code-header"><span class="code-lang">text</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy text code snippet">Copy</button></div><pre tabindex="0"><code class="language-text">https://www.gstatic.com/draco/versioned/decoders/1.5.7/
 https://www.gstatic.com/basis-universal/versioned/2021-04-15-ba1c3e4/</code></pre></div>
 <p>For self-hosting:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-sh">mkdir -p public/decoders/draco public/decoders/basis
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy sh code snippet">Copy</button></div><pre tabindex="0"><code class="language-sh">mkdir -p public/decoders/draco public/decoders/basis
 cp node_modules/three/examples/jsm/libs/draco/draco_decoder.js \
    node_modules/three/examples/jsm/libs/draco/draco_wasm_wrapper.js \
    node_modules/three/examples/jsm/libs/draco/draco_decoder.wasm \
@@ -44,41 +109,35 @@ cp node_modules/three/examples/jsm/libs/draco/draco_decoder.js \
 cp node_modules/three/examples/jsm/libs/basis/basis_transcoder.js \
    node_modules/three/examples/jsm/libs/basis/basis_transcoder.wasm \
    public/decoders/basis/</code></pre></div>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ModelViewer
   modelUrl=&quot;/models/object.glb&quot;
   dracoDecoderPath=&quot;/decoders/draco/&quot;
   ktx2TranscoderPath=&quot;/decoders/basis/&quot;
 /&gt;</code></pre></div>
 <p>These paths are public directory URLs ending in <code>/</code>. Serve WASM with <code>application/wasm</code> where possible and allow workers/WebAssembly in CSP.</p>
-<h2>Blank viewer or no WebGL</h2>
-<ul>
-<li>Give the host width and height greater than zero.</li>
-<li>Confirm WebGL and hardware acceleration are available.</li>
-<li>Inspect Console for renderer initialization or context-loss errors.</li>
-<li>Avoid mounting many simultaneous viewers; each viewer owns WebGL resources.</li>
-<li>Unmount viewers that are no longer visible.</li>
-</ul>
+<h2 id="blank-viewer-or-no-webgl">Blank viewer or no WebGL<a class="heading-anchor" href="#blank-viewer-or-no-webgl" aria-label="Link to Blank viewer or no WebGL">#</a></h2>
+<ul><li>Give the host width and height greater than zero.</li><li>Confirm WebGL and hardware acceleration are available.</li><li>Inspect Console for renderer initialization or context-loss errors.</li><li>Avoid mounting many simultaneous viewers; each viewer owns WebGL resources.</li><li>Unmount viewers that are no longer visible.</li></ul>
 <p><code>onError</code> covers model-loading failures, not every possible WebGL or context-loss event.</p>
 <p>On iPhone/iPad and iPadOS browsers, the viewer automatically uses a constrained rendering profile: one WebGL context, 1× pixel ratio, antialiasing disabled, a 4-megapixel backing-store cap, 30fps non-XR rendering, no separate WebGL orientation-gizmo renderer, and no WebGL playlist-thumbnail generation. This trades some reflection/thumbnail fidelity for stability on devices with strict WebGL context and memory limits. A temporary context interruption is handled as a paused/restored state rather than repeatedly recreating the renderer.</p>
-<h2>Physical scale appears wrong</h2>
+<h2 id="physical-scale-appears-wrong">Physical scale appears wrong<a class="heading-anchor" href="#physical-scale-appears-wrong" aria-label="Link to Physical scale appears wrong">#</a></h2>
 <p>The preferred source is a known physical maximum dimension:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ModelViewer
   modelUrl=&quot;/models/object.glb&quot;
   knownMaxDimensionMm={318}
 /&gt;</code></pre></div>
 <p>Without it, <code>defaultUnitScale</code> is applied and checked against <code>sanityRangeMm</code>. Set <code>defaultUnitScale={null}</code> to require manual calibration. Perspective scale varies with depth; orthographic projection gives a more consistent apparent pixels-per-unit relationship.</p>
-<h2>Controlled annotations do not update</h2>
+<h2 id="controlled-annotations-do-not-update">Controlled annotations do not update<a class="heading-anchor" href="#controlled-annotations-do-not-update" aria-label="Link to Controlled annotations do not update">#</a></h2>
 <p>When <code>annotations</code> is provided, the viewer is controlled. Update the array from the create/update/delete callbacks in the host. Creation callbacks can return the saved annotation; update callbacks must preserve its ID.</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">onUpdateAnnotation={async (updated) =&gt; {
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">onUpdateAnnotation={async (updated) =&gt; {
   const saved = await api.save(updated);
   setAnnotations((items) =&gt;
     items.map((item) =&gt; item.id === saved.id ? saved : item)
   );
   return saved;
 }}</code></pre></div>
-<h2>Playlist shows thumbnails but metadata stays unchanged</h2>
+<h2 id="playlist-shows-thumbnails-but-metadata-stays-unchanged">Playlist shows thumbnails but metadata stays unchanged<a class="heading-anchor" href="#playlist-shows-thumbnails-but-metadata-stays-unchanged" aria-label="Link to Playlist shows thumbnails but metadata stays unchanged">#</a></h2>
 <p>The playlist is controlled. On selection, update the active model and all metadata that belongs to it:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">onSelectModel={(model) =&gt; {
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">onSelectModel={(model) =&gt; {
   setActive({
     modelUrl: model.modelUrl,
     title: model.title,
@@ -86,33 +145,27 @@ cp node_modules/three/examples/jsm/libs/basis/basis_transcoder.js \
     paradata: model.paradata ?? null,
   });
 }}</code></pre></div>
-<h2>Export or recording is unavailable</h2>
+<h2 id="export-or-recording-is-unavailable">Export or recording is unavailable<a class="heading-anchor" href="#export-or-recording-is-unavailable" aria-label="Link to Export or recording is unavailable">#</a></h2>
 <p>PNG and WebM export require a canvas that is not tainted by blocked cross-origin textures. WebM additionally requires a browser with <code>captureStream</code> and <code>MediaRecorder</code> support for <code>video/webm</code>.</p>
-<h2>AR action is disabled</h2>
+<h2 id="ar-action-is-disabled">AR action is disabled<a class="heading-anchor" href="#ar-action-is-disabled" aria-label="Link to AR action is disabled">#</a></h2>
 <p><code>enableAR</code> exposes the action, but immersive WebXR must be supported before it becomes active. Serve the page over HTTPS or localhost, allow camera permission, and use a browser/device with immersive AR hit testing. The action remains focusable with an explanatory tooltip when unsupported.</p>
 <p>Models with <code>knownMaxDimensionMm</code> or an active calibration use verified real-world scale in AR. Unscaled models use native glTF units and display an explicit unverified-scale message.</p>
-<h2>Accessibility checks fail</h2>
+<h2 id="accessibility-checks-fail">Accessibility checks fail<a class="heading-anchor" href="#accessibility-checks-fail" aria-label="Link to Accessibility checks fail">#</a></h2>
 <p>Run:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-sh">npm run test:a11y</code></pre></div>
-<p>Use the <a href="./accessibility.html">Accessibility guide</a> for custom controls and host overlays. Do not replace the viewer's focus outlines with <code>outline: none</code> without an equivalent visible indicator.</p>
-<h2>Keyboard and mouse controls</h2>
-<div class="table-scroll"><table>
-<thead><tr><th>Input</th><th>Action</th></tr></thead>
-<tbody><tr><td>Double-click a surface</td><td>Focus camera on that point</td></tr><tr><td>Double-click the background</td><td>Reset to fit view</td></tr><tr><td>Arrow keys</td><td>Orbit</td></tr><tr><td>Shift + arrow keys</td><td>Pan</td></tr><tr><td><code>+</code> / <code>-</code></td><td>Zoom</td></tr><tr><td><code>M</code></td><td>Measurement</td></tr><tr><td><code>C</code></td><td>Calibration</td></tr><tr><td><code>P</code></td><td>Projection</td></tr><tr><td><code>G</code></td><td>Scale grid</td></tr><tr><td><code>R</code></td><td>Auto-rotate</td></tr><tr><td><code>F</code></td><td>Reset camera</td></tr><tr><td>Escape</td><td>Cancel active point, menu or dialog</td></tr></tbody></table></div></main>
-  </div>
-  <script>
-    document.querySelectorAll('.copy-code').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const code = button.nextElementSibling?.textContent || '';
-        try {
-          await navigator.clipboard.writeText(code);
-          button.textContent = 'Copied';
-        } catch {
-          button.textContent = 'Select to copy';
-        }
-        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      });
-    });
-  </script>
-</body>
+<div class="code-block"><div class="code-header"><span class="code-lang">sh</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy sh code snippet">Copy</button></div><pre tabindex="0"><code class="language-sh">npm run test:a11y</code></pre></div>
+<p>Use the <a href="./accessibility.html">Accessibility guide</a> for custom controls and host overlays. Do not replace the viewer&#39;s focus outlines with <code>outline: none</code> without an equivalent visible indicator.</p>
+<h2 id="keyboard-and-mouse-controls">Keyboard and mouse controls<a class="heading-anchor" href="#keyboard-and-mouse-controls" aria-label="Link to Keyboard and mouse controls">#</a></h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Input</th><th scope="col">Action</th></tr></thead><tbody><tr><td>Double-click a surface</td><td>Focus camera on that point</td></tr><tr><td>Double-click the background</td><td>Reset to fit view</td></tr><tr><td>Arrow keys</td><td>Orbit</td></tr><tr><td>Shift + arrow keys</td><td>Pan</td></tr><tr><td><code>+</code> / <code>-</code></td><td>Zoom</td></tr><tr><td><code>M</code></td><td>Measurement</td></tr><tr><td><code>C</code></td><td>Calibration</td></tr><tr><td><code>P</code></td><td>Projection</td></tr><tr><td><code>G</code></td><td>Scale grid</td></tr><tr><td><code>R</code></td><td>Auto-rotate</td></tr><tr><td><code>F</code></td><td>Reset camera</td></tr><tr><td>Escape</td><td>Cancel active point, menu or dialog</td></tr></tbody></table></div>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./components.html"><span class="pager-dir">← Previous</span><span class="pager-title">Components</span></a></nav>
+        <footer class="docs-footer">
+          <span><code>@micropasts/glb-model-viewer</code> · Documentation &amp; Examples</span>
+          <a href="../configuration.html">Open Interactive Configurator →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#fetch-and-cors-failures">Fetch and CORS failures</a></li><li class="toc-item depth-2"><a href="#draco-and-ktx2">Draco and KTX2</a></li><li class="toc-item depth-2"><a href="#blank-viewer-or-no-webgl">Blank viewer or no WebGL</a></li><li class="toc-item depth-2"><a href="#physical-scale-appears-wrong">Physical scale appears wrong</a></li><li class="toc-item depth-2"><a href="#controlled-annotations-do-not-update">Controlled annotations do not update</a></li><li class="toc-item depth-2"><a href="#playlist-shows-thumbnails-but-metadata-stays-unchanged">Playlist shows thumbnails but metadata stays unchanged</a></li><li class="toc-item depth-2"><a href="#export-or-recording-is-unavailable">Export or recording is unavailable</a></li><li class="toc-item depth-2"><a href="#ar-action-is-disabled">AR action is disabled</a></li><li class="toc-item depth-2"><a href="#accessibility-checks-fail">Accessibility checks fail</a></li><li class="toc-item depth-2"><a href="#keyboard-and-mouse-controls">Keyboard and mouse controls</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
 </html>

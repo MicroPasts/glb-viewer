@@ -27,10 +27,15 @@ function documentationPlugin() {
 
                 try {
                     const content = await readFile(filePath);
-                    response.statusCode = 200;
-                    response.setHeader('Content-Type', filePath.endsWith('.css')
+                    const contentType = filePath.endsWith('.css')
                         ? 'text/css; charset=utf-8'
-                        : 'text/html; charset=utf-8');
+                        : filePath.endsWith('.js')
+                            ? 'application/javascript; charset=utf-8'
+                            : filePath.endsWith('.json')
+                                ? 'application/json; charset=utf-8'
+                                : 'text/html; charset=utf-8';
+                    response.statusCode = 200;
+                    response.setHeader('Content-Type', contentType);
                     response.end(content);
                 } catch (error) {
                     if (error.code === 'ENOENT') {
@@ -77,6 +82,7 @@ export default defineConfig(({ command, mode }) => {
                     input: {
                         index: resolve(import.meta.dirname, 'demo/index.html'),
                         'examples/configuration': resolve(import.meta.dirname, 'demo/configuration.html'),
+                        'examples/bootstrap': resolve(import.meta.dirname, 'demo/bootstrap.html'),
                         'examples/shadow-dom': resolve(import.meta.dirname, 'demo/shadow-dom.html'),
                         'examples/shadow-dom-minimal': resolve(import.meta.dirname, 'demo/shadow-dom-minimal.html'),
                     },

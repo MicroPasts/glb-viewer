@@ -145,11 +145,21 @@ function Playground() {
 
     return (
         <main className="config-page">
-            <nav className="config-nav" aria-label="Example navigation">
-                <a href="./index.html">Playground</a>
-                <a href="./documentation/index.html">Documentation</a>
-                <a href="./shadow-dom.html">Shadow DOM</a>
-            </nav>
+            <header className="config-topbar">
+                <div className="config-topbar-left">
+                    <a className="config-brand" href="./index.html">
+                        <span className="config-brand-mark" aria-hidden="true">3D</span>
+                        <span>GLB Model Viewer</span>
+                        <span className="config-brand-badge">Configurator</span>
+                    </a>
+                </div>
+                <nav className="config-nav" aria-label="Example navigation">
+                    <a className="config-nav-btn" href="./index.html">Playground</a>
+                    <a className="config-nav-btn" href="./bootstrap.html">Bootstrap 5</a>
+                    <a className="config-nav-btn" href="./shadow-dom.html">Shadow DOM</a>
+                    <a className="config-nav-btn config-nav-btn-primary" href="./documentation/index.html">Documentation</a>
+                </nav>
+            </header>
 
             <header className="config-header">
                 <div>

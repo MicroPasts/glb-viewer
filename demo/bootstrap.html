@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GLB Model Viewer + Bootstrap 5 Integration Example</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <style>
+      glb-model-viewer {
+        display: block;
+        width: 100%;
+        height: 640px;
+        border-radius: var(--bs-border-radius-lg);
+        overflow: hidden;
+      }
+
+      @media (max-width: 767.98px) {
+        glb-model-viewer {
+          height: 540px;
+        }
+      }
+
+      .event-log {
+        max-height: 200px;
+        overflow-y: auto;
+        font-family: var(--bs-font-monospace);
+        font-size: 0.78rem;
+      }
+    </style>
+  </head>
+  <body class="bg-body-tertiary">
+    <!-- Bootstrap 5 Navbar -->
+    <nav class="navbar navbar-expand-lg bg-body border-bottom sticky-top">
+      <div class="container-xl">
+        <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="./index.html">
+          <span class="badge text-bg-warning text-dark">BS 5</span>
+          <span>GLB Model Viewer</span>
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#viewerControls"
+          aria-controls="viewerControls"
+          aria-expanded="false"
+          aria-label="Toggle viewer controls"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="viewerControls">
+          <div class="ms-auto d-flex flex-wrap align-items-center gap-2 pt-3 pt-lg-0">
+            <label for="modelSelect" class="visually-hidden">Select 3D artifact</label>
+            <select id="modelSelect" class="form-select form-select-sm w-auto">
+              <option value="./models/scarab.glb" data-title="Scarab Sculpture (EA74)" data-mm="1535" selected>
+                Scarab Sculpture (1535 mm)
+              </option>
+              <option value="./models/hatshepsut.glb" data-title="Sphinx of Hatshepsut" data-mm="520">
+                Sphinx of Hatshepsut (520 mm)
+              </option>
+              <option value="./models/aa.glb" data-title="Animated Statue of A'a" data-mm="1170">
+                Animated Statue of A'a (1170 mm)
+              </option>
+            </select>
+
+            <label for="localeSelect" class="visually-hidden">Select viewer language</label>
+            <select id="localeSelect" class="form-select form-select-sm w-auto font-monospace">
+              <option value="en" selected>EN</option>
+              <option value="fr">FR</option>
+              <option value="de">DE</option>
+              <option value="es">ES</option>
+              <option value="it">IT</option>
+              <option value="cy">CY</option>
+              <option value="ar">AR</option>
+              <option value="nl">NL</option>
+              <option value="pt">PT</option>
+              <option value="el">EL</option>
+            </select>
+
+            <label for="accentSelect" class="visually-hidden">Viewer accent color</label>
+            <select id="accentSelect" class="form-select form-select-sm w-auto">
+              <option value="#f59e0b" selected>Amber (#f59e0b)</option>
+              <option value="#0d6efd">Bootstrap Primary (#0d6efd)</option>
+              <option value="#10b981">Emerald (#10b981)</option>
+              <option value="#38bdf8">Sky (#38bdf8)</option>
+              <option value="#f43f5e">Rose (#f43f5e)</option>
+            </select>
+
+            <button
+              id="themeToggleBtn"
+              type="button"
+              class="btn btn-sm btn-outline-secondary"
+              aria-pressed="true"
+            >
+              Switch to Light Mode
+            </button>
+
+            <a class="btn btn-sm btn-outline-secondary" href="./configuration.html">Configurator</a>
+            <a class="btn btn-sm btn-warning text-dark fw-semibold" href="./documentation/index.html">Docs</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container-xl py-4">
+      <div
+        class="alert alert-warning d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4"
+        role="region"
+        aria-label="Bootstrap Shadow DOM note"
+      >
+        <div>
+          <strong>Zero Bootstrap CSS collisions:</strong> The viewer below uses
+          <code>&lt;glb-model-viewer&gt;</code> (Shadow DOM Web Component) so Bootstrap 5 Reboot
+          never alters the 3D HUD and Tailwind utilities never alter Bootstrap cards, buttons, or navbars.
+        </div>
+        <span class="badge rounded-pill text-bg-dark text-nowrap" id="statsBadge">
+          Loading mesh…
+        </span>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-body p-2">
+          <glb-model-viewer
+            id="bootstrapViewer"
+            model-url="./models/scarab.glb"
+            title="Scarab Sculpture (EA74)"
+            subtitle="Diorite • British Museum"
+            badge="GLB"
+            known-max-dimension-mm="1535"
+            initial-theme="dark"
+            locale="en"
+            show-scale-bar
+            enable-measure
+            enable-calibrate
+            enable-export
+            enable-ar
+          ></glb-model-viewer>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <span class="fw-semibold small">Live CustomEvent Log</span>
+          <button id="clearLogBtn" type="button" class="btn btn-sm btn-outline-secondary">Clear</button>
+        </div>
+        <div class="card-body">
+          <ul id="eventLog" class="list-unstyled mb-0 event-log"></ul>
+        </div>
+      </div>
+    </main>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      crossorigin="anonymous"
+    ></script>
+    <script type="module" src="./shadow-dom.js"></script>
+    <script type="module">
+      const viewer = document.getElementById('bootstrapViewer');
+      const modelSelect = document.getElementById('modelSelect');
+      const localeSelect = document.getElementById('localeSelect');
+      const accentSelect = document.getElementById('accentSelect');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const statsBadge = document.getElementById('statsBadge');
+      const eventLog = document.getElementById('eventLog');
+      const clearLogBtn = document.getElementById('clearLogBtn');
+
+      function logEvent(name, detail) {
+        const li = document.createElement('li');
+        const ts = new Date().toLocaleTimeString();
+        li.textContent = `[${ts}] ${name}: ${JSON.stringify(detail)}`;
+        eventLog.prepend(li);
+      }
+
+      modelSelect.addEventListener('change', () => {
+        const opt = modelSelect.selectedOptions[0];
+        viewer.setAttribute('model-url', opt.value);
+        viewer.setAttribute('title', opt.dataset.title || '3D Model');
+        viewer.setAttribute('known-max-dimension-mm', opt.dataset.mm || '');
+        statsBadge.textContent = 'Loading mesh…';
+      });
+
+      localeSelect.addEventListener('change', () => {
+        viewer.locale = localeSelect.value;
+      });
+
+      accentSelect.addEventListener('change', () => {
+        viewer.style.setProperty('--gmv-accent', accentSelect.value);
+      });
+
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        const next = isDark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-bs-theme', next);
+        viewer.setAttribute('initial-theme', next);
+        themeToggleBtn.setAttribute('aria-pressed', String(next === 'dark'));
+        themeToggleBtn.textContent = next === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+      });
+
+      clearLogBtn.addEventListener('click', () => {
+        eventLog.innerHTML = '';
+      });
+
+      viewer.addEventListener('viewer-load', (event) => {
+        const { triangles, vertices } = event.detail || {};
+        statsBadge.textContent = triangles
+          ? `${triangles.toLocaleString()} tris · ${vertices?.toLocaleString() ?? 0} verts`
+          : 'Loaded';
+        logEvent('viewer-load', { triangles, vertices });
+      });
+
+      viewer.addEventListener('viewer-locale-change', (event) => {
+        localeSelect.value = event.detail;
+        logEvent('viewer-locale-change', event.detail);
+      });
+
+      viewer.addEventListener('viewer-calibrate', (event) => {
+        logEvent('viewer-calibrate', event.detail);
+      });
+
+      viewer.addEventListener('viewer-error', (event) => {
+        statsBadge.textContent = 'Load error';
+        logEvent('viewer-error', String(event.detail));
+      });
+    </script>
+  </body>
+</html>

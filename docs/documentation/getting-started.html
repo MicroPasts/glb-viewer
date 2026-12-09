@@ -1,39 +1,108 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Getting started — GLB Model Viewer</title>
-  <link rel="stylesheet" href="./documentation.css">
-</head>
-<body>
-  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
-  <div class="layout">
-    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
-<a href="./getting-started.html" aria-current="page">Getting Started</a>
-<a href="./accessibility.html">Accessibility</a>
-<a href="./examples.html">Examples</a>
-<a href="./configuration.html">Configuration</a>
-<a href="./data-shapes.html">Data Shapes</a>
-<a href="./theming.html">Theming</a>
-<a href="./internationalisation.html">Internationalisation</a>
-<a href="./shadow-dom.html">Shadow Dom</a>
-<a href="./components.html">Components</a>
-<a href="./troubleshooting.html">Troubleshooting</a></nav>
-    <main><h1>Getting started</h1>
-<h2>Choose an integration</h2>
-<div class="table-scroll"><table>
-<thead><tr><th>Environment</th><th>Entry point</th><th>Styles</th></tr></thead>
-<tbody><tr><td>React/Vite/Next-compatible client component</td><td><code>@micropasts/glb-model-viewer</code></td><td>Import <code>@micropasts/glb-model-viewer/style.css</code></td></tr><tr><td>Static site or non-React host</td><td><code>@micropasts/glb-model-viewer/web-component</code></td><td>Embedded in the shadow root</td></tr></tbody></table></div>
-<h2>Install</h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-bash">npm install @micropasts/glb-model-viewer react react-dom three</code></pre></div>
-<h2>React</h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">import { ModelViewer } from '@micropasts/glb-model-viewer';
-import '@micropasts/glb-model-viewer/style.css';
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Getting Started — GLB Model Viewer Docs</title>
+    <meta name="description" content="export function Artifact() {
+  return (
+    &lt;div style={{ height: 640, width: &#39;100%&#39; }}&gt;
+      &lt;ModelViewer
+        modelUrl=&quot;/models/artifact.glb&quot;
+        title=&quot;Bronze object&quot;
+  " />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('glb-model-viewer:docs-theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">3D</span>
+          <span>GLB Model Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn" href="../configuration.html">Configurator</a>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview</a></li>
+<li><a class="nav-link" href="./getting-started.html" aria-current="page">Getting Started</a></li>
+<li><a class="nav-link" href="./accessibility.html">Accessibility</a></li>
+<li><a class="nav-link" href="./examples.html">Examples</a></li>
+<li><a class="nav-link" href="./configuration.html">Configuration</a></li>
+<li><a class="nav-link" href="./data-shapes.html">Data Shapes</a></li>
+<li><a class="nav-link" href="./theming.html">Theming</a></li>
+<li><a class="nav-link" href="./internationalisation.html">Internationalisation</a></li>
+<li><a class="nav-link" href="./shadow-dom.html">Shadow Dom</a></li>
+<li><a class="nav-link" href="./components.html">Components</a></li>
+<li><a class="nav-link" href="./troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <div class="sidebar-label">Interactive Examples</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html">Live 3D Playground</a></li>
+<li><a class="nav-link" href="../configuration.html">Configuration Playground</a></li>
+<li><a class="nav-link" href="../bootstrap.html">Bootstrap 5 Integration</a></li>
+<li><a class="nav-link" href="../shadow-dom.html">Shadow DOM (Full)</a></li>
+<li><a class="nav-link" href="../shadow-dom-minimal.html">Shadow DOM (Minimal)</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">GLB Model Viewer Guide</div>
+        <h1>Getting started</h1>
+        
+        <h2 id="choose-an-integration">Choose an integration<a class="heading-anchor" href="#choose-an-integration" aria-label="Link to Choose an integration">#</a></h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Environment</th><th scope="col">Entry point</th><th scope="col">Styles</th></tr></thead><tbody><tr><td>React/Vite/Next-compatible client component</td><td><code>@micropasts/glb-model-viewer</code></td><td>Import <code>@micropasts/glb-model-viewer/style.css</code></td></tr><tr><td>Static site or non-React host</td><td><code>@micropasts/glb-model-viewer/web-component</code></td><td>Embedded in the shadow root</td></tr></tbody></table></div>
+<h2 id="install">Install<a class="heading-anchor" href="#install" aria-label="Link to Install">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">bash</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy bash code snippet">Copy</button></div><pre tabindex="0"><code class="language-bash">npm install @micropasts/glb-model-viewer react react-dom three</code></pre></div>
+<h2 id="react">React<a class="heading-anchor" href="#react" aria-label="Link to React">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">import { ModelViewer } from &#39;@micropasts/glb-model-viewer&#39;;
+import &#39;@micropasts/glb-model-viewer/style.css&#39;;
 
 export function Artifact() {
   return (
-    &lt;div style={{ height: 640, width: '100%' }}&gt;
+    &lt;div style={{ height: 640, width: &#39;100%&#39; }}&gt;
       &lt;ModelViewer
         modelUrl=&quot;/models/artifact.glb&quot;
         title=&quot;Bronze object&quot;
@@ -44,10 +113,10 @@ export function Artifact() {
   );
 }</code></pre></div>
 <p>Serve the model from the same origin or enable CORS for cross-origin assets. Draco and KTX2 decoder paths can be configured with <code>dracoDecoderPath</code> and <code>ktx2TranscoderPath</code>.</p>
-<h2>No framework</h2>
+<h2 id="no-framework">No framework<a class="heading-anchor" href="#no-framework" aria-label="Link to No framework">#</a></h2>
 <p>Import the Shadow DOM entry once, then use the custom element:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-html">&lt;script type=&quot;module&quot;&gt;
-  import '@micropasts/glb-model-viewer/web-component';
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy html code snippet">Copy</button></div><pre tabindex="0"><code class="language-html">&lt;script type=&quot;module&quot;&gt;
+  import &#39;@micropasts/glb-model-viewer/web-component&#39;;
 &lt;/script&gt;
 
 &lt;glb-model-viewer
@@ -58,39 +127,28 @@ export function Artifact() {
   style=&quot;height:640px&quot;
 &gt;&lt;/glb-model-viewer&gt;</code></pre></div>
 <p>No external stylesheet is required for the web-component entry.</p>
-<h2>Parent sizing</h2>
+<h2 id="parent-sizing">Parent sizing<a class="heading-anchor" href="#parent-sizing" aria-label="Link to Parent sizing">#</a></h2>
 <p>The viewer fills its parent. Give that parent both a nonzero width and height:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-css">.viewer-host {
+<div class="code-block"><div class="code-header"><span class="code-lang">css</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy css code snippet">Copy</button></div><pre tabindex="0"><code class="language-css">.viewer-host {
   width: 100%;
   height: min(75vh, 760px);
 }</code></pre></div>
-<h2>Asset and decoder URLs</h2>
+<h2 id="asset-and-decoder-urls">Asset and decoder URLs<a class="heading-anchor" href="#asset-and-decoder-urls" aria-label="Link to Asset and decoder URLs">#</a></h2>
 <p>Serve the app and model over HTTP(S). Models, external buffers, textures and decoder files on another origin need appropriate CORS headers. Paths configured with <code>dracoDecoderPath</code> and <code>ktx2TranscoderPath</code> are directory URLs and should end with <code>/</code>.</p>
-<h2>Production checklist</h2>
-<p>1. Confirm the model returns the expected binary or glTF JSON response. 2. Configure a physical dimension or accept unscaled display. 3. Self-host decoders when the deployment must work offline. 4. Test WebGL, memory and download size on the lowest-spec intended device. 5. Add <code>onError</code> during integration so failed assets are visible to your app. 6. Review the <a href="./accessibility.html">Accessibility guide</a> and test keyboard, zoom, reflow, contrast, and custom overlays in the host page.</p>
-<h2>Next steps</h2>
-<ul>
-<li>See <a href="./configuration.html">Configuration</a> for every <code>ModelViewer</code> prop.</li>
-<li>See <a href="./examples.html">Examples</a> for copyable integration patterns.</li>
-<li>See <a href="./accessibility.html">Accessibility</a> for keyboard, screen-reader, focus,</li>
-<p>touch target, contrast, and AR guidance.</p>
-<li>See <a href="./data-shapes.html">Data shapes</a> for playlist, annotation and paradata JSON.</li>
-<li>See <a href="./shadow-dom.html">Shadow DOM</a> for attribute and event details.</li>
-</ul></main>
-  </div>
-  <script>
-    document.querySelectorAll('.copy-code').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const code = button.nextElementSibling?.textContent || '';
-        try {
-          await navigator.clipboard.writeText(code);
-          button.textContent = 'Copied';
-        } catch {
-          button.textContent = 'Select to copy';
-        }
-        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      });
-    });
-  </script>
-</body>
+<h2 id="production-checklist">Production checklist<a class="heading-anchor" href="#production-checklist" aria-label="Link to Production checklist">#</a></h2>
+<ol><li>Confirm the model returns the expected binary or glTF JSON response.</li><li>Configure a physical dimension or accept unscaled display.</li><li>Self-host decoders when the deployment must work offline.</li><li>Test WebGL, memory and download size on the lowest-spec intended device.</li><li>Add <code>onError</code> during integration so failed assets are visible to your app.</li><li>Review the <a href="./accessibility.html">Accessibility guide</a> and test keyboard, zoom, reflow, contrast, and custom overlays in the host page.</li></ol>
+<h2 id="next-steps">Next steps<a class="heading-anchor" href="#next-steps" aria-label="Link to Next steps">#</a></h2>
+<ul><li>See <a href="./configuration.html">Configuration</a> for every <code>ModelViewer</code> prop.</li><li>See <a href="./examples.html">Examples</a> for copyable integration patterns.</li><li>See <a href="./accessibility.html">Accessibility</a> for keyboard, screen-reader, focus, touch target, contrast, and AR guidance.</li><li>See <a href="./data-shapes.html">Data shapes</a> for playlist, annotation and paradata JSON.</li><li>See <a href="./shadow-dom.html">Shadow DOM</a> for attribute and event details.</li></ul>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./index.html"><span class="pager-dir">← Previous</span><span class="pager-title">Overview</span></a><a class="pager-link next" href="./accessibility.html"><span class="pager-dir">Next →</span><span class="pager-title">Accessibility</span></a></nav>
+        <footer class="docs-footer">
+          <span><code>@micropasts/glb-model-viewer</code> · Documentation &amp; Examples</span>
+          <a href="../configuration.html">Open Interactive Configurator →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#choose-an-integration">Choose an integration</a></li><li class="toc-item depth-2"><a href="#install">Install</a></li><li class="toc-item depth-2"><a href="#react">React</a></li><li class="toc-item depth-2"><a href="#no-framework">No framework</a></li><li class="toc-item depth-2"><a href="#parent-sizing">Parent sizing</a></li><li class="toc-item depth-2"><a href="#asset-and-decoder-urls">Asset and decoder URLs</a></li><li class="toc-item depth-2"><a href="#production-checklist">Production checklist</a></li><li class="toc-item depth-2"><a href="#next-steps">Next steps</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
 </html>

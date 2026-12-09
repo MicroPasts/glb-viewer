@@ -1,28 +1,95 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Components and helpers — GLB Model Viewer</title>
-  <link rel="stylesheet" href="./documentation.css">
-</head>
-<body>
-  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
-  <div class="layout">
-    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
-<a href="./getting-started.html">Getting Started</a>
-<a href="./accessibility.html">Accessibility</a>
-<a href="./examples.html">Examples</a>
-<a href="./configuration.html">Configuration</a>
-<a href="./data-shapes.html">Data Shapes</a>
-<a href="./theming.html">Theming</a>
-<a href="./internationalisation.html">Internationalisation</a>
-<a href="./shadow-dom.html">Shadow Dom</a>
-<a href="./components.html" aria-current="page">Components</a>
-<a href="./troubleshooting.html">Troubleshooting</a></nav>
-    <main><h1>Components and helpers</h1>
-<p>The main package exports the full viewer plus controlled HUD components and annotation utilities. Standalone HUD components do not create a Three.js renderer; the host supplies state and event handlers.</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">import {
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Components — GLB Model Viewer Docs</title>
+    <meta name="description" content="The main package exports the full viewer plus controlled HUD components and
+annotation utilities. Standalone HUD components do not create a Three.js
+renderer; the host supplies sta" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('glb-model-viewer:docs-theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">3D</span>
+          <span>GLB Model Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn" href="../configuration.html">Configurator</a>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview</a></li>
+<li><a class="nav-link" href="./getting-started.html">Getting Started</a></li>
+<li><a class="nav-link" href="./accessibility.html">Accessibility</a></li>
+<li><a class="nav-link" href="./examples.html">Examples</a></li>
+<li><a class="nav-link" href="./configuration.html">Configuration</a></li>
+<li><a class="nav-link" href="./data-shapes.html">Data Shapes</a></li>
+<li><a class="nav-link" href="./theming.html">Theming</a></li>
+<li><a class="nav-link" href="./internationalisation.html">Internationalisation</a></li>
+<li><a class="nav-link" href="./shadow-dom.html">Shadow Dom</a></li>
+<li><a class="nav-link" href="./components.html" aria-current="page">Components</a></li>
+<li><a class="nav-link" href="./troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <div class="sidebar-label">Interactive Examples</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html">Live 3D Playground</a></li>
+<li><a class="nav-link" href="../configuration.html">Configuration Playground</a></li>
+<li><a class="nav-link" href="../bootstrap.html">Bootstrap 5 Integration</a></li>
+<li><a class="nav-link" href="../shadow-dom.html">Shadow DOM (Full)</a></li>
+<li><a class="nav-link" href="../shadow-dom-minimal.html">Shadow DOM (Minimal)</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">GLB Model Viewer Guide</div>
+        <h1>Components and helpers</h1>
+        
+        <p>The main package exports the full viewer plus controlled HUD components and annotation utilities. Standalone HUD components do not create a Three.js renderer; the host supplies state and event handlers.</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">import {
   ModelViewer,
   TopBar,
   BottomToolbar,
@@ -38,11 +105,11 @@
   toW3CWebAnnotations,
   encodeAnnotationsHash,
   decodeAnnotationsHash,
-} from '@micropasts/glb-model-viewer';
-import '@micropasts/glb-model-viewer/style.css';</code></pre></div>
+} from &#39;@micropasts/glb-model-viewer&#39;;
+import &#39;@micropasts/glb-model-viewer/style.css&#39;;</code></pre></div>
 <p>Render standalone HUD components under <code>.gmv-root</code>; add <code>.dark</code> for dark mode.</p>
-<h2><code>ScaleBarOverlay</code></h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;div className=&quot;gmv-root dark&quot;&gt;
+<h2 id="scalebaroverlay"><code>ScaleBarOverlay</code><a class="heading-anchor" href="#scalebaroverlay" aria-label="Link to ScaleBarOverlay">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;div className=&quot;gmv-root dark&quot;&gt;
   &lt;ScaleBarOverlay
     pixelsPerMm={1.2}
     isUnscaled={false}
@@ -50,73 +117,49 @@ import '@micropasts/glb-model-viewer/style.css';</code></pre></div>
     allowReferenceToggle
   /&gt;
 &lt;/div&gt;</code></pre></div>
-<div class="table-scroll"><table>
-<thead><tr><th>Prop</th><th>Type</th><th>Default</th></tr></thead>
-<tbody><tr><td><code>pixelsPerMm</code></td><td><code>number</code></td><td>Required</td></tr><tr><td><code>isUnscaled</code></td><td><code>boolean</code></td><td>Required</td></tr><tr><td><code>measureUnit</code></td><td><code>&quot;mm&quot; | &quot;cm&quot; | &quot;in&quot;</code></td><td><code>&quot;mm&quot;</code></td></tr><tr><td><code>allowReferenceToggle</code></td><td><code>boolean</code></td><td><code>true</code></td></tr></tbody></table></div>
-<h2><code>AnnotationOverlay</code></h2>
-<div class="table-scroll"><table>
-<thead><tr><th>Props</th><th>Type</th><th>Default</th></tr></thead>
-<tbody><tr><td><code>annotations</code></td><td><code>Annotation[]</code></td><td><code>[]</code></td></tr><tr><td><code>projectedPins</code></td><td><code>ProjectedPin[]</code></td><td><code>[]</code></td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td><code>null</code></td></tr><tr><td><code>onSelect</code></td><td><code>(annotation | null) =&gt; void</code></td><td><code>undefined</code></td></tr><tr><td><code>draftAnchor</code></td><td>draft target/camera or <code>null</code></td><td><code>null</code></td></tr><tr><td><code>onCancelDraft</code></td><td><code>() =&gt; void</code></td><td><code>undefined</code></td></tr><tr><td><code>onSaveDraft</code></td><td><code>(draft) =&gt; void | Promise&lt;void&gt;</code></td><td><code>undefined</code></td></tr><tr><td><code>canCreate</code>, <code>canEdit</code>, <code>canDelete</code></td><td>booleans</td><td><code>false</code></td></tr><tr><td><code>onUpdate</code>, <code>onDelete</code></td><td>callback(s)</td><td><code>undefined</code></td></tr><tr><td><code>renderAnnotationBody</code></td><td>callback</td><td><code>null</code></td></tr><tr><td><code>showTourBar</code></td><td>boolean</td><td><code>true</code></td></tr></tbody></table></div>
-<h2><code>TelemetryDrawer</code></h2>
-<div class="table-scroll"><table>
-<thead><tr><th>Props</th><th>Purpose</th></tr></thead>
-<tbody><tr><td><code>id</code></td><td>Optional controlled ID for <code>aria-controls</code> wiring.</td></tr><tr><td><code>isOpen</code>, <code>onClose</code></td><td>Visibility and close handler.</td></tr><tr><td><code>formattedDims</code></td><td>Display-ready bounding-box dimensions.</td></tr><tr><td><code>isUnscaled</code>, <code>scaleSource</code></td><td>Calibration status.</td></tr><tr><td><code>stats</code></td><td><code>MeshStats</code>.</td></tr><tr><td><code>fileName</code>, <code>fileSize</code></td><td>Optional asset metadata.</td></tr><tr><td><code>measurements</code></td><td><code>{ id, rawDistance }[]</code>.</td></tr><tr><td><code>onClearMeasurements</code></td><td>Clears host measurement state.</td></tr><tr><td><code>formatDistanceFn</code></td><td>Formats raw distances.</td></tr></tbody></table></div>
-<h2><code>ParadataDrawer</code></h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ParadataDrawer isOpen={open} onClose={() =&gt; setOpen(false)} paradata={record} /&gt;</code></pre></div>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Prop</th><th scope="col">Type</th><th scope="col">Default</th></tr></thead><tbody><tr><td><code>pixelsPerMm</code></td><td><code>number</code></td><td>Required</td></tr><tr><td><code>isUnscaled</code></td><td><code>boolean</code></td><td>Required</td></tr><tr><td><code>measureUnit</code></td><td><code>&quot;mm&quot; | &quot;cm&quot; | &quot;in&quot;</code></td><td><code>&quot;mm&quot;</code></td></tr><tr><td><code>allowReferenceToggle</code></td><td><code>boolean</code></td><td><code>true</code></td></tr></tbody></table></div>
+<h2 id="annotationoverlay"><code>AnnotationOverlay</code><a class="heading-anchor" href="#annotationoverlay" aria-label="Link to AnnotationOverlay">#</a></h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Props</th><th scope="col">Type</th><th scope="col">Default</th></tr></thead><tbody><tr><td><code>annotations</code></td><td><code>Annotation[]</code></td><td><code>[]</code></td></tr><tr><td><code>projectedPins</code></td><td><code>ProjectedPin[]</code></td><td><code>[]</code></td></tr><tr><td><code>selectedId</code></td><td><code>string | null</code></td><td><code>null</code></td></tr><tr><td><code>onSelect</code></td><td><code>(annotation | null) =&gt; void</code></td><td><code>undefined</code></td></tr><tr><td><code>draftAnchor</code></td><td>draft target/camera or <code>null</code></td><td><code>null</code></td></tr><tr><td><code>onCancelDraft</code></td><td><code>() =&gt; void</code></td><td><code>undefined</code></td></tr><tr><td><code>onSaveDraft</code></td><td><code>(draft) =&gt; void | Promise&lt;void&gt;</code></td><td><code>undefined</code></td></tr><tr><td><code>canCreate</code>, <code>canEdit</code>, <code>canDelete</code></td><td>booleans</td><td><code>false</code></td></tr><tr><td><code>onUpdate</code>, <code>onDelete</code></td><td>callback(s)</td><td><code>undefined</code></td></tr><tr><td><code>renderAnnotationBody</code></td><td>callback</td><td><code>null</code></td></tr><tr><td><code>showTourBar</code></td><td>boolean</td><td><code>true</code></td></tr></tbody></table></div>
+<h2 id="telemetrydrawer"><code>TelemetryDrawer</code><a class="heading-anchor" href="#telemetrydrawer" aria-label="Link to TelemetryDrawer">#</a></h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Props</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td><code>id</code></td><td>Optional controlled ID for <code>aria-controls</code> wiring.</td></tr><tr><td><code>isOpen</code>, <code>onClose</code></td><td>Visibility and close handler.</td></tr><tr><td><code>formattedDims</code></td><td>Display-ready bounding-box dimensions.</td></tr><tr><td><code>isUnscaled</code>, <code>scaleSource</code></td><td>Calibration status.</td></tr><tr><td><code>stats</code></td><td><code>MeshStats</code>.</td></tr><tr><td><code>fileName</code>, <code>fileSize</code></td><td>Optional asset metadata.</td></tr><tr><td><code>measurements</code></td><td><code>{ id, rawDistance }[]</code>.</td></tr><tr><td><code>onClearMeasurements</code></td><td>Clears host measurement state.</td></tr><tr><td><code>formatDistanceFn</code></td><td>Formats raw distances.</td></tr></tbody></table></div>
+<h2 id="paradatadrawer"><code>ParadataDrawer</code><a class="heading-anchor" href="#paradatadrawer" aria-label="Link to ParadataDrawer">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ParadataDrawer isOpen={open} onClose={() =&gt; setOpen(false)} paradata={record} /&gt;</code></pre></div>
 <p><code>ParadataDrawer</code> accepts an optional <code>id</code> for disclosure relationships. Closing the dialog restores focus to the element that opened it.</p>
-<h2><code>AnimationTimeline</code></h2>
+<h2 id="animationtimeline"><code>AnimationTimeline</code><a class="heading-anchor" href="#animationtimeline" aria-label="Link to AnimationTimeline">#</a></h2>
 <p>Required props are <code>animations</code>, <code>activeClipIndex</code>, <code>onSelectClip</code>, <code>isPlaying</code>, <code>onTogglePlay</code>, <code>currentTime</code>, <code>duration</code>, <code>onScrub</code>, <code>playbackSpeed</code>, and <code>onChangeSpeed</code>. The host owns the Three.js animation mixer.</p>
-<h2><code>ThemeToggle</code></h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ThemeToggle theme={theme} onToggleTheme={() =&gt; setTheme(toggleTheme(theme))} /&gt;</code></pre></div>
-<h2><code>BottomToolbar</code></h2>
+<h2 id="themetoggle"><code>ThemeToggle</code><a class="heading-anchor" href="#themetoggle" aria-label="Link to ThemeToggle">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ThemeToggle theme={theme} onToggleTheme={() =&gt; setTheme(toggleTheme(theme))} /&gt;</code></pre></div>
+<h2 id="bottomtoolbar"><code>BottomToolbar</code><a class="heading-anchor" href="#bottomtoolbar" aria-label="Link to BottomToolbar">#</a></h2>
 <p>The host supplies React state and setters:</p>
-<ul>
-<li><code>shadingMode</code>, <code>setShadingMode</code></li>
-<li><code>wireframe</code>, <code>setWireframe</code></li>
-<li><code>clipEnabled</code>, <code>setClipEnabled</code></li>
-<li><code>showGrid</code>, <code>setShowGrid</code></li>
-<li><code>showBBox</code>, <code>setShowBBox</code></li>
-<li><code>autoRotate</code>, <code>setAutoRotate</code></li>
-<li><code>projectionMode</code>, <code>switchProjection</code>, <code>setCameraView</code></li>
-<li><code>lightAngle</code>, <code>setLightAngle</code></li>
-<li><code>envIntensity</code>, <code>setEnvIntensity</code></li>
-<li><code>exposure</code>, <code>setExposure</code></li>
-<li><code>bgColor</code>, <code>setBgColor</code></li>
-<li>Optional <code>textureFilters</code>, <code>showPlaylist</code>, <code>playlistId</code>,</li>
-<p><code>playlistExpanded</code>, and <code>onTogglePlaylist</code> props for compact texture and playlist drawers</p>
-</ul>
-<h2><code>TopBar</code></h2>
+<ul><li><code>shadingMode</code>, <code>setShadingMode</code></li><li><code>wireframe</code>, <code>setWireframe</code></li><li><code>clipEnabled</code>, <code>setClipEnabled</code></li><li><code>showGrid</code>, <code>setShowGrid</code></li><li><code>showBBox</code>, <code>setShowBBox</code></li><li><code>autoRotate</code>, <code>setAutoRotate</code></li><li><code>projectionMode</code>, <code>switchProjection</code>, <code>setCameraView</code></li><li><code>lightAngle</code>, <code>setLightAngle</code></li><li><code>envIntensity</code>, <code>setEnvIntensity</code></li><li><code>exposure</code>, <code>setExposure</code></li><li><code>bgColor</code>, <code>setBgColor</code></li><li>Optional <code>textureFilters</code>, <code>showPlaylist</code>, <code>playlistId</code>, <code>playlistExpanded</code>, and <code>onTogglePlaylist</code> props for compact texture and playlist drawers</li></ul>
+<h2 id="topbar"><code>TopBar</code><a class="heading-anchor" href="#topbar" aria-label="Link to TopBar">#</a></h2>
 <p><code>TopBar</code> is a fully controlled toolbar. Supply its active-state booleans, feature flags, export statuses, and all corresponding <code>onToggle</code>, sharing and export callbacks. See <code>TopBarProps</code> in the package declarations for the exact TypeScript signatures.</p>
 <p>For AR, pass <code>enableAR</code>, capability state <code>arSupported</code>, active state <code>arActive</code>, and <code>onToggleAR</code>. Keep the button mounted on unsupported devices so its <code>aria-disabled</code> explanation remains keyboard-discoverable.</p>
-<h2>Accessibility behavior</h2>
+<h2 id="accessibility-behavior">Accessibility behavior<a class="heading-anchor" href="#accessibility-behavior" aria-label="Link to Accessibility behavior">#</a></h2>
 <p>See the <a href="./accessibility.html">Accessibility guide</a>. Standalone components retain the same named regions, native controls, tooltips, pressed/expanded state, and minimum target behavior as the full viewer. Hosts must preserve focus movement and callbacks when composing them.</p>
-<h2>Annotation helpers</h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const normalized = normalizeAnnotation(w3cAnnotation);
+<h2 id="annotation-helpers">Annotation helpers<a class="heading-anchor" href="#annotation-helpers" aria-label="Link to Annotation helpers">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy js code snippet">Copy</button></div><pre tabindex="0"><code class="language-js">const normalized = normalizeAnnotation(w3cAnnotation);
 const list = normalizeAnnotationList(rawAnnotations);
-const webAnnotations = toW3CWebAnnotations(list, '/models/object.glb');
+const webAnnotations = toW3CWebAnnotations(list, &#39;/models/object.glb&#39;);
 const hash = encodeAnnotationsHash(list);
 const restored = decodeAnnotationsHash(window.location.hash);</code></pre></div>
-<h2>Distance helper</h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const label = formatDistance(rawDistance, {
+<h2 id="distance-helper">Distance helper<a class="heading-anchor" href="#distance-helper" aria-label="Link to Distance helper">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy js code snippet">Copy</button></div><pre tabindex="0"><code class="language-js">const label = formatDistance(rawDistance, {
   isUnscaled: false,
   customScaleFactor: 1.25,
-  measureUnit: 'mm',
+  measureUnit: &#39;mm&#39;,
   compact: true,
-});</code></pre></div></main>
-  </div>
-  <script>
-    document.querySelectorAll('.copy-code').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const code = button.nextElementSibling?.textContent || '';
-        try {
-          await navigator.clipboard.writeText(code);
-          button.textContent = 'Copied';
-        } catch {
-          button.textContent = 'Select to copy';
-        }
-        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      });
-    });
-  </script>
-</body>
+});</code></pre></div>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./shadow-dom.html"><span class="pager-dir">← Previous</span><span class="pager-title">Shadow Dom</span></a><a class="pager-link next" href="./troubleshooting.html"><span class="pager-dir">Next →</span><span class="pager-title">Troubleshooting</span></a></nav>
+        <footer class="docs-footer">
+          <span><code>@micropasts/glb-model-viewer</code> · Documentation &amp; Examples</span>
+          <a href="../configuration.html">Open Interactive Configurator →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#scalebaroverlay">ScaleBarOverlay</a></li><li class="toc-item depth-2"><a href="#annotationoverlay">AnnotationOverlay</a></li><li class="toc-item depth-2"><a href="#telemetrydrawer">TelemetryDrawer</a></li><li class="toc-item depth-2"><a href="#paradatadrawer">ParadataDrawer</a></li><li class="toc-item depth-2"><a href="#animationtimeline">AnimationTimeline</a></li><li class="toc-item depth-2"><a href="#themetoggle">ThemeToggle</a></li><li class="toc-item depth-2"><a href="#bottomtoolbar">BottomToolbar</a></li><li class="toc-item depth-2"><a href="#topbar">TopBar</a></li><li class="toc-item depth-2"><a href="#accessibility-behavior">Accessibility behavior</a></li><li class="toc-item depth-2"><a href="#annotation-helpers">Annotation helpers</a></li><li class="toc-item depth-2"><a href="#distance-helper">Distance helper</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
 </html>

@@ -1,0 +1,1 @@
+import"../ModelViewer-CZQKP_rv.js";import"../shadow-dom-CGTfPosF.js";var e=document.getElementById(`shadowViewer`),t=document.getElementById(`hostLocale`);t.addEventListener(`change`,()=>{e.locale=t.value}),e.addEventListener(`viewer-locale-change`,e=>{t.value=e.detail});

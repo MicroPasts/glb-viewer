@@ -4,16 +4,27 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GLB Model Viewer — Minimal Shadow DOM controls</title>
-    <style>html,body{color:#0f172a;background:#f8fafc;height:100%;margin:0}body{grid-template-rows:auto 1fr;font:14px Inter,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;display:grid}nav{background:#fff;gap:1rem;padding:.75rem 1rem;display:flex}a{color:#92400e;font-weight:600}glb-model-viewer{--gmv-accent:#d97706;--gmv-accent-contrast:#451a03;min-height:0;display:block}</style>
+    <style>*{box-sizing:border-box}html,body{color:#0f172a;background:#f8fafc;height:100%;margin:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Inter,sans-serif}body{grid-template-rows:auto 1fr;display:grid}.topbar{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:#fffffff0;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem 1rem;padding:.55rem 1.25rem;display:flex}.topbar-left,.topbar-right{flex-wrap:wrap;align-items:center;gap:.55rem;display:flex}.brand{color:#0f172a;align-items:center;gap:.55rem;font-size:.92rem;font-weight:700;text-decoration:none;display:inline-flex}.brand-mark{color:#0f172a;background:linear-gradient(135deg,#f59e0b,#ea580c);border-radius:7px;justify-content:center;align-items:center;width:28px;height:28px;font-size:.75rem;font-weight:800;display:inline-flex}.brand-badge{color:#b45309;background:#f59e0b29;border:1px solid #f59e0b59;border-radius:999px;padding:.14rem .5rem;font-size:.68rem;font-weight:600}.nav-btn{color:#0f172a;background:#fff;border:1px solid #cbd5e1;border-radius:8px;align-items:center;min-height:32px;padding:.3rem .7rem;font-size:.78rem;font-weight:600;text-decoration:none;display:inline-flex}.nav-btn:hover{background:#f1f5f9}.nav-btn-primary{color:#0f172a;background:#f59e0b;border-color:#f59e0b}.nav-btn-primary:hover{background:#d97706}glb-model-viewer{--gmv-accent:#d97706;--gmv-accent-contrast:#451a03;min-height:0;display:block}</style>
   <script type="module" crossorigin src="./assets/ModelViewer-CZQKP_rv.js"></script>
-  <script type="module" crossorigin src="./assets/shadow-dom-CHiUcw2U.js"></script>
+  <script type="module" crossorigin src="./assets/shadow-dom-CGTfPosF.js"></script>
 </head>
 <body>
-    <nav aria-label="Example navigation">
-        <a href="./index.html">Playground</a>
-        <a href="./shadow-dom.html">Full-controls example</a>
-        <a href="./documentation/configuration.html">Configuration</a>
-    </nav>
+    <header class="topbar">
+        <div class="topbar-left">
+            <a class="brand" href="./index.html">
+                <span class="brand-mark" aria-hidden="true">3D</span>
+                <span>GLB Model Viewer</span>
+                <span class="brand-badge">Minimal Embed</span>
+            </a>
+        </div>
+        <nav class="topbar-right" aria-label="Example navigation">
+            <a class="nav-btn" href="./index.html">Playground</a>
+            <a class="nav-btn" href="./configuration.html">Configurator</a>
+            <a class="nav-btn" href="./bootstrap.html">Bootstrap 5</a>
+            <a class="nav-btn" href="./shadow-dom.html">Full Shadow DOM</a>
+            <a class="nav-btn nav-btn-primary" href="./documentation/configuration.html">Docs</a>
+        </nav>
+    </header>
     <glb-model-viewer
         model-url="./models/hatshepsut.glb"
         title="Sphinx of Hatshepsut"
@@ -24,6 +35,7 @@
         show-reference-objects="false"
         show-animation-timeline="false"
         show-theme-toggle="false"
+        show-locale-toggle="false"
         show-telemetry="false"
         show-paradata="false"
         show-controls-toggle="false"

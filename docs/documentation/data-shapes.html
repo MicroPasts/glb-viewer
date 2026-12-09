@@ -1,134 +1,200 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Data shapes — GLB Model Viewer</title>
-  <link rel="stylesheet" href="./documentation.css">
-</head>
-<body>
-  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
-  <div class="layout">
-    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
-<a href="./getting-started.html">Getting Started</a>
-<a href="./accessibility.html">Accessibility</a>
-<a href="./examples.html">Examples</a>
-<a href="./configuration.html">Configuration</a>
-<a href="./data-shapes.html" aria-current="page">Data Shapes</a>
-<a href="./theming.html">Theming</a>
-<a href="./internationalisation.html">Internationalisation</a>
-<a href="./shadow-dom.html">Shadow Dom</a>
-<a href="./components.html">Components</a>
-<a href="./troubleshooting.html">Troubleshooting</a></nav>
-    <main><h1>Data shapes</h1>
-<h2><code>PlaylistModel</code></h2>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Shapes — GLB Model Viewer Docs</title>
+    <meta name="description" content="Each playlist entry selects a model and may replace its display metadata,
+scale, annotations and paradata." />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('glb-model-viewer:docs-theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">3D</span>
+          <span>GLB Model Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn" href="../configuration.html">Configurator</a>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview</a></li>
+<li><a class="nav-link" href="./getting-started.html">Getting Started</a></li>
+<li><a class="nav-link" href="./accessibility.html">Accessibility</a></li>
+<li><a class="nav-link" href="./examples.html">Examples</a></li>
+<li><a class="nav-link" href="./configuration.html">Configuration</a></li>
+<li><a class="nav-link" href="./data-shapes.html" aria-current="page">Data Shapes</a></li>
+<li><a class="nav-link" href="./theming.html">Theming</a></li>
+<li><a class="nav-link" href="./internationalisation.html">Internationalisation</a></li>
+<li><a class="nav-link" href="./shadow-dom.html">Shadow Dom</a></li>
+<li><a class="nav-link" href="./components.html">Components</a></li>
+<li><a class="nav-link" href="./troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <div class="sidebar-label">Interactive Examples</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html">Live 3D Playground</a></li>
+<li><a class="nav-link" href="../configuration.html">Configuration Playground</a></li>
+<li><a class="nav-link" href="../bootstrap.html">Bootstrap 5 Integration</a></li>
+<li><a class="nav-link" href="../shadow-dom.html">Shadow DOM (Full)</a></li>
+<li><a class="nav-link" href="../shadow-dom-minimal.html">Shadow DOM (Minimal)</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">GLB Model Viewer Guide</div>
+        <h1>Data shapes</h1>
+        
+        <h2 id="playlistmodel"><code>PlaylistModel</code><a class="heading-anchor" href="#playlistmodel" aria-label="Link to PlaylistModel">#</a></h2>
 <p>Each playlist entry selects a model and may replace its display metadata, scale, annotations and paradata.</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const model = {
-  id: 'scarab',
-  label: 'Scarab',
-  modelUrl: '/models/scarab.glb',
-  title: 'Scarab sculpture (EA74)',
-  subtitle: 'Diorite • British Museum',
-  badge: 'GLB',
-  fileName: 'scarab.glb',
-  fileSize: '48.5 MB',
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy js code snippet">Copy</button></div><pre tabindex="0"><code class="language-js">const model = {
+  id: &#39;scarab&#39;,
+  label: &#39;Scarab&#39;,
+  modelUrl: &#39;/models/scarab.glb&#39;,
+  title: &#39;Scarab sculpture (EA74)&#39;,
+  subtitle: &#39;Diorite • British Museum&#39;,
+  badge: &#39;GLB&#39;,
+  fileName: &#39;scarab.glb&#39;,
+  fileSize: &#39;48.5 MB&#39;,
   knownMaxDimensionMm: 1535,
   annotations: [],
   paradata: record,
 };</code></pre></div>
-<h2>Native annotation</h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const annotation = {
-  id: 'mark-1',
+<h2 id="native-annotation">Native annotation<a class="heading-anchor" href="#native-annotation" aria-label="Link to Native annotation">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy js code snippet">Copy</button></div><pre tabindex="0"><code class="language-js">const annotation = {
+  id: &#39;mark-1&#39;,
   target: {
     position: [1.5, 2.1, -0.4],
     normal: [0.2, 0.9, 0.1],
-    meshName: 'Object',
+    meshName: &#39;Object&#39;,
   },
   camera: {
     position: [5, 4, 8],
     target: [1.5, 2.1, -0.4],
-    projection: 'perspective',
+    projection: &#39;perspective&#39;,
   },
   body: {
-    title: 'Tool mark',
-    summary: 'Fine incised line near the base.',
-    category: 'manufacture',
-    tags: ['tool mark', 'incision'],
-    author: 'Conservator',
-    createdAt: '2026-01-18T12:00:00Z',
+    title: &#39;Tool mark&#39;,
+    summary: &#39;Fine incised line near the base.&#39;,
+    category: &#39;manufacture&#39;,
+    tags: [&#39;tool mark&#39;, &#39;incision&#39;],
+    author: &#39;Conservator&#39;,
+    createdAt: &#39;2026-01-18T12:00:00Z&#39;,
   },
-  style: { color: '#f59e0b' },
+  style: { color: &#39;#f59e0b&#39; },
 };</code></pre></div>
 <p>Supported categories are <code>note</code>, <code>damage</code>, <code>iconography</code>, <code>inscription</code>, and <code>manufacture</code>.</p>
-<h2>Paradata</h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-js">const record = {
-  title: 'Object processing record',
-  recordId: 'OBJECT-001',
+<h2 id="paradata">Paradata<a class="heading-anchor" href="#paradata" aria-label="Link to Paradata">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">js</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy js code snippet">Copy</button></div><pre tabindex="0"><code class="language-js">const record = {
+  title: &#39;Object processing record&#39;,
+  recordId: &#39;OBJECT-001&#39;,
   objectMetadata: [
-    { label: 'Collection', value: 'Example Museum' },
-    { label: 'Material', value: 'Stone' },
-    { label: 'Height', value: '318 mm' },
+    { label: &#39;Collection&#39;, value: &#39;Example Museum&#39; },
+    { label: &#39;Material&#39;, value: &#39;Stone&#39; },
+    { label: &#39;Height&#39;, value: &#39;318 mm&#39; },
   ],
   processingSummary: {
     fields: [
-      { label: 'Software', value: 'RealityCapture' },
-      { label: 'Capture date', value: '2026-01-18' },
+      { label: &#39;Software&#39;, value: &#39;RealityCapture&#39; },
+      { label: &#39;Capture date&#39;, value: &#39;2026-01-18&#39; },
     ],
     ratings: [
-      { label: 'Surface complexity', value: 'Medium' },
+      { label: &#39;Surface complexity&#39;, value: &#39;Medium&#39; },
     ],
   },
   textureMaps: [
     {
-      name: 'Base colour',
-      statuses: ['MEASURED'],
-      notes: 'Unmodified embedded JPEG.',
+      name: &#39;Base colour&#39;,
+      statuses: [&#39;MEASURED&#39;],
+      notes: &#39;Unmodified embedded JPEG.&#39;,
     },
   ],
   assessment: [
-    { label: 'Condition', value: 'Stable' },
+    { label: &#39;Condition&#39;, value: &#39;Stable&#39; },
   ],
-  labNotes: 'Captured on a turntable with a calibrated scale.',
+  labNotes: &#39;Captured on a turntable with a calibrated scale.&#39;,
   captureTolerances: [
-    { label: 'Accuracy', value: 'Not independently assessed' },
+    { label: &#39;Accuracy&#39;, value: &#39;Not independently assessed&#39; },
   ],
   acquisitionChunks: [
     {
-      chunk: 'Turntable pass 1',
-      exposure: '1/125',
-      opticsAndFocus: '50 mm, f/8',
+      chunk: &#39;Turntable pass 1&#39;,
+      exposure: &#39;1/125&#39;,
+      opticsAndFocus: &#39;50 mm, f/8&#39;,
       rotationalSteps: 72,
       images: 72,
     },
   ],
   derivedAssets: {
-    software: 'RealityCapture',
+    software: &#39;RealityCapture&#39;,
     assets: [
       {
-        asset: 'Web model',
-        mesh: 'Decimated mesh',
-        alignment: 'Complete',
+        asset: &#39;Web model&#39;,
+        mesh: &#39;Decimated mesh&#39;,
+        alignment: &#39;Complete&#39;,
         tiePoints: 120000,
         vertices: 800000,
         faces: 1600000,
-        filename: 'object.glb',
-        format: 'GLB',
-        size: '82 MB',
-        downloadUrl: '/models/object.glb',
+        filename: &#39;object.glb&#39;,
+        format: &#39;GLB&#39;,
+        size: &#39;82 MB&#39;,
+        downloadUrl: &#39;/models/object.glb&#39;,
       },
     ],
   },
   extraSections: [
     {
-      title: 'Conservation note',
-      fields: [{ label: 'Handler', value: 'Conservation team' }],
-      notes: 'No intervention during imaging.',
+      title: &#39;Conservation note&#39;,
+      fields: [{ label: &#39;Handler&#39;, value: &#39;Conservation team&#39; }],
+      notes: &#39;No intervention during imaging.&#39;,
     },
   ],
 };</code></pre></div>
 <p>All sections are optional. Validate external <code>downloadUrl</code> values as trusted links before placing them in this data structure.</p>
-<h2>Callback payloads</h2>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-ts">type MeshStats = {
+<h2 id="callback-payloads">Callback payloads<a class="heading-anchor" href="#callback-payloads" aria-label="Link to Callback payloads">#</a></h2>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy ts code snippet">Copy</button></div><pre tabindex="0"><code class="language-ts">type MeshStats = {
   triangles: number;
   vertices: number;
   meshes: number;
@@ -139,22 +205,18 @@ type CalibrationResult = {
   scaleFactor: number;
   targetMm: number;
 };</code></pre></div>
-<h2>Mutation callbacks</h2>
-<p>Create/update callbacks receive a normalized <code>Annotation</code>. They may return an <code>AnnotationInput</code>, return nothing, or return a promise. If a returned annotation does not retain the original ID during update, the result is rejected.</p></main>
-  </div>
-  <script>
-    document.querySelectorAll('.copy-code').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const code = button.nextElementSibling?.textContent || '';
-        try {
-          await navigator.clipboard.writeText(code);
-          button.textContent = 'Copied';
-        } catch {
-          button.textContent = 'Select to copy';
-        }
-        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      });
-    });
-  </script>
-</body>
+<h2 id="mutation-callbacks">Mutation callbacks<a class="heading-anchor" href="#mutation-callbacks" aria-label="Link to Mutation callbacks">#</a></h2>
+<p>Create/update callbacks receive a normalized <code>Annotation</code>. They may return an <code>AnnotationInput</code>, return nothing, or return a promise. If a returned annotation does not retain the original ID during update, the result is rejected.</p>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./configuration.html"><span class="pager-dir">← Previous</span><span class="pager-title">Configuration</span></a><a class="pager-link next" href="./theming.html"><span class="pager-dir">Next →</span><span class="pager-title">Theming</span></a></nav>
+        <footer class="docs-footer">
+          <span><code>@micropasts/glb-model-viewer</code> · Documentation &amp; Examples</span>
+          <a href="../configuration.html">Open Interactive Configurator →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#playlistmodel">PlaylistModel</a></li><li class="toc-item depth-2"><a href="#native-annotation">Native annotation</a></li><li class="toc-item depth-2"><a href="#paradata">Paradata</a></li><li class="toc-item depth-2"><a href="#callback-payloads">Callback payloads</a></li><li class="toc-item depth-2"><a href="#mutation-callbacks">Mutation callbacks</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
 </html>

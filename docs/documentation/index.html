@@ -1,62 +1,125 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GLB Model Viewer documentation — GLB Model Viewer</title>
-  <link rel="stylesheet" href="./documentation.css">
-</head>
-<body>
-  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
-  <div class="layout">
-    <nav aria-label="Documentation"><a href="./index.html" aria-current="page">Overview</a>
-<a href="./getting-started.html">Getting Started</a>
-<a href="./accessibility.html">Accessibility</a>
-<a href="./examples.html">Examples</a>
-<a href="./configuration.html">Configuration</a>
-<a href="./data-shapes.html">Data Shapes</a>
-<a href="./theming.html">Theming</a>
-<a href="./internationalisation.html">Internationalisation</a>
-<a href="./shadow-dom.html">Shadow Dom</a>
-<a href="./components.html">Components</a>
-<a href="./troubleshooting.html">Troubleshooting</a></nav>
-    <main><h1>GLB Model Viewer documentation</h1>
-<p>The viewer can be embedded as a React component or as a framework-independent <code>&lt;glb-model-viewer&gt;</code> Shadow DOM custom element.</p>
-<h2>Guides</h2>
-<ul>
-<li><a href="./getting-started.html">Getting started</a></li>
-<li><a href="./accessibility.html">Accessibility</a></li>
-<li><a href="./examples.html">Examples</a></li>
-<li><a href="./configuration.html">Configuration reference</a></li>
-<li><a href="./data-shapes.html">Data shapes</a></li>
-<li><a href="./theming.html">Themes and custom CSS</a></li>
-<li><a href="./internationalisation.html">Internationalisation (i18n)</a></li>
-<li><a href="./shadow-dom.html">Shadow DOM web component</a></li>
-<li><a href="./components.html">Components and helpers</a></li>
-<li><a href="./troubleshooting.html">Troubleshooting</a></li>
-</ul>
-<h2>Examples</h2>
-<ul>
-<li><a href="../configuration.html">Configuration playground</a></li>
-<li><a href="../examples/react.jsx">React page</a></li>
-<li><a href="../shadow-dom.html">Full-controls Shadow DOM page</a></li>
-<li><a href="../shadow-dom-minimal.html">Few-controls Shadow DOM page</a></li>
-</ul>
-<p>The viewer requires an explicit parent height. React 18 or 19, React DOM and Three.js 0.163 or later are peer dependencies.</p></main>
-  </div>
-  <script>
-    document.querySelectorAll('.copy-code').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const code = button.nextElementSibling?.textContent || '';
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GLB Model Viewer — Documentation</title>
+    <meta name="description" content="The viewer can be embedded as a React component or as a framework-independent
+&lt;glb-model-viewer&gt; Shadow DOM custom element." />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
         try {
-          await navigator.clipboard.writeText(code);
-          button.textContent = 'Copied';
-        } catch {
-          button.textContent = 'Select to copy';
-        }
-        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      });
-    });
-  </script>
-</body>
+          var t = localStorage.getItem('glb-model-viewer:docs-theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">3D</span>
+          <span>GLB Model Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn" href="../configuration.html">Configurator</a>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html" aria-current="page">Overview</a></li>
+<li><a class="nav-link" href="./getting-started.html">Getting Started</a></li>
+<li><a class="nav-link" href="./accessibility.html">Accessibility</a></li>
+<li><a class="nav-link" href="./examples.html">Examples</a></li>
+<li><a class="nav-link" href="./configuration.html">Configuration</a></li>
+<li><a class="nav-link" href="./data-shapes.html">Data Shapes</a></li>
+<li><a class="nav-link" href="./theming.html">Theming</a></li>
+<li><a class="nav-link" href="./internationalisation.html">Internationalisation</a></li>
+<li><a class="nav-link" href="./shadow-dom.html">Shadow Dom</a></li>
+<li><a class="nav-link" href="./components.html">Components</a></li>
+<li><a class="nav-link" href="./troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <div class="sidebar-label">Interactive Examples</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html">Live 3D Playground</a></li>
+<li><a class="nav-link" href="../configuration.html">Configuration Playground</a></li>
+<li><a class="nav-link" href="../bootstrap.html">Bootstrap 5 Integration</a></li>
+<li><a class="nav-link" href="../shadow-dom.html">Shadow DOM (Full)</a></li>
+<li><a class="nav-link" href="../shadow-dom-minimal.html">Shadow DOM (Minimal)</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">Documentation</div>
+        <h1>GLB Model Viewer documentation</h1>
+        <div class="section-cards" aria-label="Documentation sections"><a class="section-card" href="./getting-started.html"><span class="section-card-title">Getting Started</span><span class="section-card-desc">export function Artifact() {
+  return (
+    &lt;div style={{ height: 640, width: &#39;100%&#39; }}&gt;
+      &lt;ModelViewer
+        modelUrl=&quot;/models/artifact.glb&quot;
+        title=&quot;Bronze object&quot;
+  </span></a><a class="section-card" href="./accessibility.html"><span class="section-card-title">Accessibility</span><span class="section-card-desc">The viewer is designed to be operable with keyboard, pointer, touch, and
+assistive technology. This section describes the public guarantees and the
+integration responsibilities tha</span></a><a class="section-card" href="./examples.html"><span class="section-card-title">Examples</span><span class="section-card-desc">Try the interactive configuration playground to toggle
+viewer options and copy the resulting React configuration.</span></a><a class="section-card" href="./configuration.html"><span class="section-card-title">Configuration</span><span class="section-card-desc">ModelViewer accepts the public ModelViewerProps contract exported from the
+package. The only required prop is modelUrl.</span></a><a class="section-card" href="./data-shapes.html"><span class="section-card-title">Data Shapes</span><span class="section-card-desc">Each playlist entry selects a model and may replace its display metadata,
+scale, annotations and paradata.</span></a><a class="section-card" href="./theming.html"><span class="section-card-title">Theming</span><span class="section-card-desc">Semantic theme values are applied as CSS custom properties:</span></a><a class="section-card" href="./internationalisation.html"><span class="section-card-title">Internationalisation</span><span class="section-card-desc">The viewer ships with 10 built-in languages matching chrono-manifest, full
+right-to-left (RTL) layout support for Arabic, runtime custom locale
+registration, and per-instance strin</span></a><a class="section-card" href="./shadow-dom.html"><span class="section-card-title">Shadow Dom</span><span class="section-card-desc">The web-component entry renders the normal React viewer inside an open shadow
+root and embeds its stylesheet. It is suitable for a CMS, static page, or
+non-React host.</span></a><a class="section-card" href="./components.html"><span class="section-card-title">Components</span><span class="section-card-desc">The main package exports the full viewer plus controlled HUD components and
+annotation utilities. Standalone HUD components do not create a Three.js
+renderer; the host supplies sta</span></a><a class="section-card" href="./troubleshooting.html"><span class="section-card-title">Troubleshooting</span><span class="section-card-desc">Pass onError while integrating:</span></a></div>
+        <p>The viewer can be embedded as a React component or as a framework-independent <code>&lt;glb-model-viewer&gt;</code> Shadow DOM custom element.</p>
+<h2 id="guides">Guides<a class="heading-anchor" href="#guides" aria-label="Link to Guides">#</a></h2>
+<ul><li><a href="./getting-started.html">Getting started</a></li><li><a href="./accessibility.html">Accessibility</a></li><li><a href="./examples.html">Examples</a></li><li><a href="./configuration.html">Configuration reference</a></li><li><a href="./data-shapes.html">Data shapes</a></li><li><a href="./theming.html">Themes and custom CSS</a></li><li><a href="./internationalisation.html">Internationalisation (i18n)</a></li><li><a href="./shadow-dom.html">Shadow DOM web component</a></li><li><a href="./components.html">Components and helpers</a></li><li><a href="./troubleshooting.html">Troubleshooting</a></li></ul>
+<h2 id="examples">Examples<a class="heading-anchor" href="#examples" aria-label="Link to Examples">#</a></h2>
+<ul><li><a href="../configuration.html">Configuration playground</a></li><li><a href="../bootstrap.html">Bootstrap 5 integration</a></li><li><a href="../examples/react.jsx">React page</a></li><li><a href="../shadow-dom.html">Full-controls Shadow DOM page</a></li><li><a href="../shadow-dom-minimal.html">Few-controls Shadow DOM page</a></li></ul>
+<p>The viewer requires an explicit parent height. React 18 or 19, React DOM and Three.js 0.163 or later are peer dependencies.</p>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link next" href="./getting-started.html"><span class="pager-dir">Next →</span><span class="pager-title">Getting Started</span></a></nav>
+        <footer class="docs-footer">
+          <span><code>@micropasts/glb-model-viewer</code> · Documentation &amp; Examples</span>
+          <a href="../configuration.html">Open Interactive Configurator →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#guides">Guides</a></li><li class="toc-item depth-2"><a href="#examples">Examples</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
 </html>

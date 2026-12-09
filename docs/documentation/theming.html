@@ -1,75 +1,132 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Themes and custom CSS — GLB Model Viewer</title>
-  <link rel="stylesheet" href="./documentation.css">
-</head>
-<body>
-  <header><a class="brand" href="../index.html">GLB Model Viewer</a><a href="../index.html">Open demo ↗</a></header>
-  <div class="layout">
-    <nav aria-label="Documentation"><a href="./index.html">Overview</a>
-<a href="./getting-started.html">Getting Started</a>
-<a href="./accessibility.html">Accessibility</a>
-<a href="./examples.html">Examples</a>
-<a href="./configuration.html">Configuration</a>
-<a href="./data-shapes.html">Data Shapes</a>
-<a href="./theming.html" aria-current="page">Theming</a>
-<a href="./internationalisation.html">Internationalisation</a>
-<a href="./shadow-dom.html">Shadow Dom</a>
-<a href="./components.html">Components</a>
-<a href="./troubleshooting.html">Troubleshooting</a></nav>
-    <main><h1>Themes and custom CSS</h1>
-<h2>React theme object</h2>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Theming — GLB Model Viewer Docs</title>
+    <meta name="description" content="Semantic theme values are applied as CSS custom properties:" />
+    <link rel="stylesheet" href="./docs.css" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('glb-model-viewer:docs-theme');
+          if (t === 'light') document.documentElement.classList.remove('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to documentation content</a>
+    <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          id="docs-menu-toggle"
+          type="button"
+          class="btn menu-toggle"
+          aria-expanded="false"
+          aria-controls="docs-sidebar"
+          aria-label="Toggle documentation navigation"
+        >
+          Menu
+        </button>
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">3D</span>
+          <span>GLB Model Viewer</span>
+          <span class="brand-badge">Docs</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <label class="sr-only" for="docs-search-input">Search documentation</label>
+          <input
+            id="docs-search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search docs (press /)…"
+            autocomplete="off"
+          />
+          <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
+        </div>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <a class="btn" href="../configuration.html">Configurator</a>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav id="docs-sidebar" class="sidebar" aria-label="Documentation sections">
+        <div class="sidebar-label">Guide</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="./index.html">Overview</a></li>
+<li><a class="nav-link" href="./getting-started.html">Getting Started</a></li>
+<li><a class="nav-link" href="./accessibility.html">Accessibility</a></li>
+<li><a class="nav-link" href="./examples.html">Examples</a></li>
+<li><a class="nav-link" href="./configuration.html">Configuration</a></li>
+<li><a class="nav-link" href="./data-shapes.html">Data Shapes</a></li>
+<li><a class="nav-link" href="./theming.html" aria-current="page">Theming</a></li>
+<li><a class="nav-link" href="./internationalisation.html">Internationalisation</a></li>
+<li><a class="nav-link" href="./shadow-dom.html">Shadow Dom</a></li>
+<li><a class="nav-link" href="./components.html">Components</a></li>
+<li><a class="nav-link" href="./troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+        <div class="sidebar-label">Interactive Examples</div>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="../index.html">Live 3D Playground</a></li>
+<li><a class="nav-link" href="../configuration.html">Configuration Playground</a></li>
+<li><a class="nav-link" href="../bootstrap.html">Bootstrap 5 Integration</a></li>
+<li><a class="nav-link" href="../shadow-dom.html">Shadow DOM (Full)</a></li>
+<li><a class="nav-link" href="../shadow-dom-minimal.html">Shadow DOM (Minimal)</a></li>
+        </ul>
+      </nav>
+
+      <main id="main-content" class="content">
+        <div class="page-eyebrow">GLB Model Viewer Guide</div>
+        <h1>Themes and custom CSS</h1>
+        
+        <h2 id="react-theme-object">React theme object<a class="heading-anchor" href="#react-theme-object" aria-label="Link to React theme object">#</a></h2>
 <p>Semantic theme values are applied as CSS custom properties:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ModelViewer
   modelUrl=&quot;/models/artifact.glb&quot;
   theme={{
-    accent: '#0ea5e9',
-    accentContrast: '#082f49',
-    focus: '#38bdf8',
-    surface: '#082f49',
-    surfaceStrong: '#164e63',
-    text: '#ecfeff',
-    textMuted: '#a5f3fc',
-    border: '#155e75',
+    accent: &#39;#0ea5e9&#39;,
+    accentContrast: &#39;#082f49&#39;,
+    focus: &#39;#38bdf8&#39;,
+    surface: &#39;#082f49&#39;,
+    surfaceStrong: &#39;#164e63&#39;,
+    text: &#39;#ecfeff&#39;,
+    textMuted: &#39;#a5f3fc&#39;,
+    border: &#39;#155e75&#39;,
   }}
 /&gt;</code></pre></div>
 <p>Available tokens are <code>accent</code>, <code>accentContrast</code>, <code>focus</code>, <code>surface</code>, <code>surfaceSubtle</code>, <code>surfaceStrong</code>, <code>text</code>, <code>textMuted</code>, <code>border</code>, <code>danger</code>, and <code>success</code>.</p>
 <p><code>accent</code> is the primary interaction colour for active controls, selected states, sliders, focus outlines, accent icons, photoscale details, and AR placement highlights. <code>accentContrast</code> controls foreground colour on filled accent buttons. Semantic status colours such as calibration success, scale warnings, and destructive actions continue to use <code>success</code>, <code>danger</code>, and related slate tokens rather than the accent.</p>
-<h2>CSS custom properties</h2>
+<h2 id="css-custom-properties">CSS custom properties<a class="heading-anchor" href="#css-custom-properties" aria-label="Link to CSS custom properties">#</a></h2>
 <p>The same values can be set by a host stylesheet:</p>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-css">.museum-viewer {
+<div class="code-block"><div class="code-header"><span class="code-lang">css</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy css code snippet">Copy</button></div><pre tabindex="0"><code class="language-css">.museum-viewer {
   --gmv-accent: #0ea5e9;
   --gmv-accent-contrast: #082f49;
   --gmv-surface: #082f49;
   --gmv-text: #ecfeff;
   --gmv-border: #155e75;
 }</code></pre></div>
-<div class="code-block"><button type="button" class="copy-code" aria-label="Copy code sample">Copy</button><pre><code class="language-jsx">&lt;ModelViewer className=&quot;museum-viewer&quot; modelUrl=&quot;/models/artifact.glb&quot; /&gt;</code></pre></div>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ModelViewer className=&quot;museum-viewer&quot; modelUrl=&quot;/models/artifact.glb&quot; /&gt;</code></pre></div>
 <p>For one-off rules, pass <code>style</code>, or target a custom class under <code>.gmv-root</code>.</p>
-<h2>Shadow DOM</h2>
+<h2 id="shadow-dom">Shadow DOM<a class="heading-anchor" href="#shadow-dom" aria-label="Link to Shadow DOM">#</a></h2>
 <p>Custom properties inherit through a shadow boundary. For rule-based styling, the web component exposes:</p>
-<ul>
-<li><code>::part(container)</code> for the React mount container.</li>
-<li><code>::part(viewer)</code> for the <code>.gmv-root</code> viewport.</li>
-<li><code>viewer.styles = '...'</code> for styles appended inside the shadow root.</li>
-</ul></main>
-  </div>
-  <script>
-    document.querySelectorAll('.copy-code').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const code = button.nextElementSibling?.textContent || '';
-        try {
-          await navigator.clipboard.writeText(code);
-          button.textContent = 'Copied';
-        } catch {
-          button.textContent = 'Select to copy';
-        }
-        window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      });
-    });
-  </script>
-</body>
+<ul><li><code>::part(container)</code> for the React mount container.</li><li><code>::part(viewer)</code> for the <code>.gmv-root</code> viewport.</li><li><code>viewer.styles = &#39;...&#39;</code> for styles appended inside the shadow root.</li></ul>
+        <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./data-shapes.html"><span class="pager-dir">← Previous</span><span class="pager-title">Data Shapes</span></a><a class="pager-link next" href="./internationalisation.html"><span class="pager-dir">Next →</span><span class="pager-title">Internationalisation</span></a></nav>
+        <footer class="docs-footer">
+          <span><code>@micropasts/glb-model-viewer</code> · Documentation &amp; Examples</span>
+          <a href="../configuration.html">Open Interactive Configurator →</a>
+        </footer>
+      </main>
+
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#react-theme-object">React theme object</a></li><li class="toc-item depth-2"><a href="#css-custom-properties">CSS custom properties</a></li><li class="toc-item depth-2"><a href="#shadow-dom">Shadow DOM</a></li></ul></aside>
+    </div>
+
+    <script src="./docs.js"></script>
+  </body>
 </html>
