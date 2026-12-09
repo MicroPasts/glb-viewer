@@ -344,8 +344,8 @@ export default function DemoApp() {
                         High-precision <span className="demo-title-accent">3D artifact inspection</span> for the web
                     </h1>
                     <p className="demo-intro">
-                        A lightweight Three.js GLB/glTF viewer built for museums, archaeology, and digital collections —
-                        with calibrated physical measurements, 10-language internationalisation (including RTL Arabic),
+                        A lightweight, open licensed, Three.js GLB/glTF viewer built for museums, archaeology, and digital collections —
+                        with AR, calibrated physical measurements, 10-language internationalisation (including RTL Arabic),
                         diagnostic shaders, W3C spatial annotations, paradata records, and multi-format exports.
                     </p>
 
