@@ -282,11 +282,35 @@ export default function DemoApp() {
             {/* Sticky Glassmorphism Topbar */}
             <header className="demo-topbar">
                 <div className="demo-topbar-inner">
-                    <a className="demo-brand" href="./index.html">
-                        <span className="demo-brand-mark" aria-hidden="true">3D</span>
-                        <span>GLB Model Viewer</span>
-                        <span className="demo-brand-badge">@micropasts</span>
-                    </a>
+                    <div className="demo-brand-group">
+                        <a
+                            className="demo-mp-logo-link"
+                            href="https://micropasts.org/"
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="MicroPasts"
+                            title="Visit MicroPasts"
+                        >
+                            <img
+                                src="./logos/MP_SOCIALMEDIA.webp"
+                                alt="MicroPasts"
+                                width={32}
+                                height={32}
+                                className="demo-mp-logo"
+                            />
+                        </a>
+                        <a className="demo-brand" href="./index.html">
+                            <span>GLB Model Viewer</span>
+                        </a>
+                        <a
+                            className="demo-brand-badge"
+                            href="https://micropasts.org/"
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            micropasts.org
+                        </a>
+                    </div>
 
                     <nav className="demo-topbar-nav" aria-label="Primary navigation">
                         <a className="demo-nav-btn" href="./configuration.html">Configurator</a>
