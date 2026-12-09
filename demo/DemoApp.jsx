@@ -314,9 +314,6 @@ export default function DemoApp() {
 
                     <nav className="demo-topbar-nav" aria-label="Primary navigation">
                         <a className="demo-nav-btn" href="./configuration.html">Configurator</a>
-                        <a className="demo-nav-btn" href="./react.html">React</a>
-                        <a className="demo-nav-btn" href="./bootstrap.html">Bootstrap 5</a>
-                        <a className="demo-nav-btn" href="./shadow-dom.html">Shadow DOM</a>
                         <a className="demo-nav-btn" href="./documentation/index.html">Docs</a>
                         <a
                             className="demo-nav-btn"
