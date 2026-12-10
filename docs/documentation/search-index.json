@@ -186,9 +186,9 @@
     "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
   },
   {
-    "title": "Internationalisation (10 languages & RTL)",
+    "title": "Internationalisation (11 languages & RTL)",
     "pageTitle": "Examples",
-    "href": "./examples.html#internationalisation-10-languages-rtl",
+    "href": "./examples.html#internationalisation-11-languages-rtl",
     "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
   },
   {
@@ -303,43 +303,43 @@
     "title": "Internationalisation",
     "pageTitle": "Internationalisation (i18n)",
     "href": "./internationalisation.html",
-    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+    "excerpt": "The viewer ships with 11 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
   },
   {
     "title": "Built-in locales",
     "pageTitle": "Internationalisation",
     "href": "./internationalisation.html#built-in-locales",
-    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+    "excerpt": "The viewer ships with 11 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
   },
   {
     "title": "React usage",
     "pageTitle": "Internationalisation",
     "href": "./internationalisation.html#react-usage",
-    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+    "excerpt": "The viewer ships with 11 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
   },
   {
     "title": "Controlled locale",
     "pageTitle": "Internationalisation",
     "href": "./internationalisation.html#controlled-locale",
-    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+    "excerpt": "The viewer ships with 11 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
   },
   {
     "title": "Uncontrolled initial locale and overrides",
     "pageTitle": "Internationalisation",
     "href": "./internationalisation.html#uncontrolled-initial-locale-and-overrides",
-    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+    "excerpt": "The viewer ships with 11 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
   },
   {
     "title": "Registering a custom locale",
     "pageTitle": "Internationalisation",
     "href": "./internationalisation.html#registering-a-custom-locale",
-    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+    "excerpt": "The viewer ships with 11 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
   },
   {
     "title": "Shadow DOM web component & chrono-manifest sync",
     "pageTitle": "Internationalisation",
     "href": "./internationalisation.html#shadow-dom-web-component-chrono-manifest-sync",
-    "excerpt": "The viewer ships with 10 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
+    "excerpt": "The viewer ships with 11 built-in languages matching chrono-manifest, full\nright-to-left (RTL) layout support for Arabic, runtime custom locale\nregistration, and per-instance strin"
   },
   {
     "title": "Shadow Dom",

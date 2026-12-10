@@ -1,6 +1,6 @@
 # Internationalisation (i18n)
 
-The viewer ships with 10 built-in languages matching `chrono-manifest`, full
+The viewer ships with 11 built-in languages matching `chrono-manifest`, full
 right-to-left (RTL) layout support for Arabic, runtime custom locale
 registration, and per-instance string overrides.
 
@@ -18,6 +18,7 @@ registration, and per-instance string overrides.
 | `nl` | Dutch | Nederlands | `ltr` |
 | `pt` | Portuguese | Português | `ltr` |
 | `el` | Greek | Ελληνικά | `ltr` |
+| `ja` | Japanese | 日本語 | `ltr` |
 
 BCP-47 regional tags such as `fr-CA`, `cy-GB`, or `ar-EG` automatically match
 their registered base language. When `locale` is Arabic (`ar`) or another RTL
@@ -120,4 +121,4 @@ The `<glb-model-viewer>` custom element supports `locale`, `initial-locale`,
 ```
 
 See the [interactive configuration playground](../configuration.html) to switch
-between all 10 languages live and copy the generated JSX.
+between all 11 languages live and copy the generated JSX.

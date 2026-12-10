@@ -95,7 +95,7 @@ the desktop rail, playlist and annotation mutation controls.
 The interactive configuration playground exposes the badge, language selector,
 logo width and height, `initialBackground`, and `desktopRailControls` options
 and generates copyable JSX containing the selected values. See
-[Internationalisation](./internationalisation.md) for all 10 built-in languages,
+[Internationalisation](./internationalisation.md) for all 11 built-in languages,
 RTL layout, custom locales, and `chrono-manifest` synchronization.
 
 Minimal inspection embed:

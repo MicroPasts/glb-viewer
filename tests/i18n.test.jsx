@@ -75,6 +75,7 @@ import { ar } from '../src/i18n/locales/ar.js';
 import { nl } from '../src/i18n/locales/nl.js';
 import { pt } from '../src/i18n/locales/pt.js';
 import { el } from '../src/i18n/locales/el.js';
+import { ja } from '../src/i18n/locales/ja.js';
 import {
     attributesToViewerProps,
     defineGlbModelViewer,
@@ -92,6 +93,7 @@ const ALL_DICTIONARIES = {
     nl,
     pt,
     el,
+    ja,
 };
 
 function extractPlaceholders(str) {
@@ -116,16 +118,16 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-describe('i18n core utilities and 10 built-in locales', () => {
-    it('registers all 10 built-in locales matching chrono-manifest', () => {
-        expect(BUILTIN_VIEWER_LOCALES).toEqual(['en', 'fr', 'de', 'es', 'it', 'cy', 'ar', 'nl', 'pt', 'el']);
+describe('i18n core utilities and 11 built-in locales', () => {
+    it('registers all 11 built-in locales matching chrono-manifest', () => {
+        expect(BUILTIN_VIEWER_LOCALES).toEqual(['en', 'fr', 'de', 'es', 'it', 'cy', 'ar', 'nl', 'pt', 'el', 'ja']);
         const registeredCodes = getRegisteredLocales().map((l) => l.code);
         for (const code of BUILTIN_VIEWER_LOCALES) {
             expect(registeredCodes).toContain(code);
         }
     });
 
-    it('provides complete translations and matching placeholders for all 10 languages', () => {
+    it('provides complete translations and matching placeholders for all 11 languages', () => {
         const enKeys = Object.keys(en).sort();
         expect(enKeys.length).toBeGreaterThan(150);
 
@@ -148,6 +150,7 @@ describe('i18n core utilities and 10 built-in locales', () => {
         expect(normalizeLocaleCode('cy_GB')).toBe('cy');
         expect(normalizeLocaleCode('AR-eg')).toBe('ar');
         expect(normalizeLocaleCode('el-GR')).toBe('el');
+        expect(normalizeLocaleCode('ja-JP')).toBe('ja');
         expect(normalizeLocaleCode('xx-YY')).toBeNull();
 
         expect(getLocaleDirection('ar')).toBe('rtl');
@@ -155,16 +158,17 @@ describe('i18n core utilities and 10 built-in locales', () => {
         expect(getLocaleDirection('cy')).toBe('ltr');
         expect(getLocaleInfo('ar').nativeLabel).toBe('العربية');
         expect(getLocaleInfo('cy').nativeLabel).toBe('Cymraeg');
+        expect(getLocaleInfo('ja').nativeLabel).toBe('日本語');
     });
 
     it('supports custom locale registration and per-instance message overrides', () => {
         registerLocale(
-            'ja',
+            'xx',
             { 'topbar.export': 'エクスポート' },
             { label: 'Japanese', nativeLabel: '日本語', dir: 'ltr' },
         );
-        expect(normalizeLocaleCode('ja-JP')).toBe('ja');
-        const resolved = resolveMessages('ja', { 'topbar.measure': 'カスタム計測' });
+        expect(normalizeLocaleCode('xx-JP')).toBe('xx');
+        const resolved = resolveMessages('xx', { 'topbar.measure': 'カスタム計測' });
         expect(resolved['topbar.export']).toBe('エクスポート');
         expect(resolved['topbar.measure']).toBe('カスタム計測');
         // Fallback to English for omitted keys

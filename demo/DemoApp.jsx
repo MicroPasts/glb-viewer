@@ -60,14 +60,15 @@ const DEMO_LOCALES = [
     { code: 'nl', name: 'Nederlands' },
     { code: 'pt', name: 'Português' },
     { code: 'el', name: 'Ελληνικά' },
+    { code: 'ja', name: '日本語' },
 ];
 
 const CAPABILITIES = [
     {
-        tag: '10 Languages + RTL',
+        tag: '11 Languages + RTL',
         title: 'Internationalisation Built In',
         description:
-            'Ships with English, French, German, Spanish, Italian, Welsh, Arabic (automatic RTL), Dutch, Portuguese, and Greek, plus custom locale registration and ChronoManifest sync.',
+            'Ships with English, French, German, Spanish, Italian, Welsh, Arabic (automatic RTL), Dutch, Portuguese, Greek, and Japanese, plus custom locale registration and ChronoManifest sync.',
         href: './documentation/internationalisation.html',
         linkLabel: 'i18n guide',
         icon: (
@@ -345,7 +346,7 @@ export default function DemoApp() {
                     </h1>
                     <p className="demo-intro">
                         A lightweight, open licensed, Three.js GLB/glTF viewer built for museums, archaeology, and digital collections —
-                        with AR, calibrated physical measurements, 10-language internationalisation (including RTL Arabic),
+                        with AR, calibrated physical measurements, 11-language internationalisation (including RTL Arabic),
                         diagnostic shaders, W3C spatial annotations, paradata records, and multi-format exports.
                     </p>
 
@@ -370,7 +371,7 @@ export default function DemoApp() {
                     </div>
 
                     <div className="demo-highlights" aria-label="Key highlights">
-                        <span>10 Built-In Languages + RTL</span>
+                        <span>11 Built-In Languages + RTL</span>
                         <span>BVH Surface Measurements</span>
                         <span>Shadow DOM Custom Element</span>
                         <span>Draco &amp; KTX2 Ready</span>

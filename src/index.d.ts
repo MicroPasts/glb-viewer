@@ -29,7 +29,8 @@ export type BuiltinViewerLocale =
     | 'ar'
     | 'nl'
     | 'pt'
-    | 'el';
+    | 'el'
+    | 'ja';
 
 export type ViewerLocale = BuiltinViewerLocale | (string & {});
 

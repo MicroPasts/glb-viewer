@@ -184,7 +184,7 @@ Decoder paths are directory URLs ending in `/`, not filesystem paths.
 />
 ```
 
-## Internationalisation (10 languages & RTL)
+## Internationalisation (11 languages & RTL)
 
 ```jsx
 function LocalizedViewer() {

@@ -35,7 +35,7 @@ The models in the demo include the *Head and Shoulders of a Sphinx of Hatshepsut
 - **Draco & KTX2 Compression Support**: Built-in `DRACOLoader` and `KTX2Loader` configuration with sensible CDN defaults and customizable decoder paths.
 - **Cross-Section Slicer**: Interactive X, Y, and Z clipping planes (`0%–100%`) with a translucent slice plane indicator.
 - **Scoped Light & Dark UI Themes**: Toggle between frosted Light and Dark HUD themes independently of the host page (`initialTheme="dark"` or `"light"`), with all CSS scoped under `.gmv-root`.
-- **Internationalisation (10 Built-In Languages & RTL)**: Ships with English (`en`), French (`fr`), German (`de`), Spanish (`es`), Italian (`it`), Welsh (`cy`), Arabic (`ar`, automatic `dir="rtl"`), Dutch (`nl`), Portuguese (`pt`), and Greek (`el`), matching `chrono-manifest`, plus `registerLocale` for custom languages, per-instance `messages` overrides, and `<glb-model-viewer>` locale synchronization.
+- **Internationalisation (11 Built-In Languages & RTL)**: Ships with English (`en`), French (`fr`), German (`de`), Spanish (`es`), Italian (`it`), Welsh (`cy`), Arabic (`ar`, automatic `dir="rtl"`), Dutch (`nl`), Portuguese (`pt`), Greek (`el`), and Japanese (`ja`), matching `chrono-manifest`, plus `registerLocale` for custom languages, per-instance `messages` overrides, and `<glb-model-viewer>` locale synchronization.
 - **Metadata & Paradata Record**: Optionally present object metadata, capture and processing details, texture provenance, and derived assets in an accessible viewer dialog.
 - **Optional Playlist Filmstrip**: Click generated model thumbnails to switch models. Previews are cached in the browser across visits.
 - **Modular & Composable**: Toggle individual toolbars, panels, and features on or off via boolean props, or import standalone HUD sub-components (`ScaleBarOverlay`, `AnnotationOverlay`, `AnimationTimeline`, `TelemetryDrawer`, etc.) directly.
@@ -652,9 +652,9 @@ The demo fetches [`scarab.json`](./demo/public/data/scarab.json) as JSON and pas
 
 ---
 
-## Internationalisation (10 Languages & RTL)
+## Internationalisation (11 Languages & RTL)
 
-The viewer includes 10 built-in locales (`en`, `fr`, `de`, `es`, `it`, `cy`, `ar`, `nl`, `pt`, `el`) matching `chrono-manifest`, with automatic `dir="rtl"` layout for Arabic, BCP-47 regional tag normalization (`fr-CA` -> `fr`, `cy-GB` -> `cy`), runtime custom locale registration, and per-instance message overrides.
+The viewer includes 11 built-in locales (`en`, `fr`, `de`, `es`, `it`, `cy`, `ar`, `nl`, `pt`, `el`, `ja`) matching `chrono-manifest`, with automatic `dir="rtl"` layout for Arabic, BCP-47 regional tag normalization (`fr-CA` -> `fr`, `cy-GB` -> `cy`), runtime custom locale registration, and per-instance message overrides.
 
 ### React Example
 

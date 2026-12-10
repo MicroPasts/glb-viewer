@@ -9,6 +9,7 @@ import { ar } from './locales/ar';
 import { nl } from './locales/nl';
 import { pt } from './locales/pt';
 import { el } from './locales/el';
+import { ja } from './locales/ja';
 
 export const VIEWER_LOCALE_STORAGE_KEY = 'glb-model-viewer:locale';
 
@@ -23,6 +24,7 @@ const localeRegistry = new Map([
     ['nl', { info: { code: 'nl', label: 'Dutch', nativeLabel: 'Nederlands', dir: 'ltr' }, messages: nl }],
     ['pt', { info: { code: 'pt', label: 'Portuguese', nativeLabel: 'Português', dir: 'ltr' }, messages: pt }],
     ['el', { info: { code: 'el', label: 'Greek', nativeLabel: 'Ελληνικά', dir: 'ltr' }, messages: el }],
+    ['ja', { info: { code: 'ja', label: 'Japanese', nativeLabel: '日本語', dir: 'ltr' }, messages: ja }],
 ]);
 
 export const BUILTIN_VIEWER_LOCALES = Object.freeze([
@@ -36,6 +38,7 @@ export const BUILTIN_VIEWER_LOCALES = Object.freeze([
     'nl',
     'pt',
     'el',
+    'ja',
 ]);
 
 /**
