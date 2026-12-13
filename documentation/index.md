@@ -1,7 +1,7 @@
 # GLB Model Viewer documentation
 
-The viewer can be embedded as a React component or as a framework-independent
-`<glb-model-viewer>` Shadow DOM custom element.
+The viewer can be embedded in an iframe, as a React component, or as a
+framework-independent `<glb-model-viewer>` Shadow DOM custom element.
 
 ## Guides
 
@@ -19,6 +19,7 @@ The viewer can be embedded as a React component or as a framework-independent
 ## Examples
 
 - [Configuration playground](../configuration.html)
+- [Iframe embed](./examples.md#iframe-embed)
 - [React example](../react.html) ([source](../examples/react.jsx))
 - [Bootstrap 5 integration](../bootstrap.html)
 - [Full-controls Shadow DOM page](../examples/shadow-dom.html)

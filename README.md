@@ -59,6 +59,25 @@ For development, building, and running tests, use Node.js 24.15.0 or later on th
 
 ---
 
+## Iframe embed
+
+Embed the hosted viewer by passing an encoded model URL:
+
+```html
+<iframe
+    src="https://micropasts.github.io/glb-viewer/embed.html?modelUrl=https%3A%2F%2Fexample.org%2Fmodels%2Fobject.glb"
+    title="3D model viewer"
+    width="100%"
+    height="600"
+    allow="fullscreen; clipboard-write"
+    allowfullscreen
+></iframe>
+```
+
+The model must be accessible with CORS enabled. See the [iframe guide](./documentation/examples.md#iframe-embed) for URL encoding, resource, and permissions details.
+
+---
+
 ## Usage in Your App
 
 ### 1. Basic React / Vite Setup

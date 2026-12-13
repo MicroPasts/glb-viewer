@@ -3,19 +3,19 @@
     "title": "Overview",
     "pageTitle": "GLB Model Viewer documentation",
     "href": "./index.html",
-    "excerpt": "The viewer can be embedded as a React component or as a framework-independent\n<glb-model-viewer> Shadow DOM custom element."
+    "excerpt": "The viewer can be embedded in an iframe, as a React component, or as a\nframework-independent <glb-model-viewer> Shadow DOM custom element."
   },
   {
     "title": "Guides",
     "pageTitle": "Overview",
     "href": "./index.html#guides",
-    "excerpt": "The viewer can be embedded as a React component or as a framework-independent\n<glb-model-viewer> Shadow DOM custom element."
+    "excerpt": "The viewer can be embedded in an iframe, as a React component, or as a\nframework-independent <glb-model-viewer> Shadow DOM custom element."
   },
   {
     "title": "Examples",
     "pageTitle": "Overview",
     "href": "./index.html#examples",
-    "excerpt": "The viewer can be embedded as a React component or as a framework-independent\n<glb-model-viewer> Shadow DOM custom element."
+    "excerpt": "The viewer can be embedded in an iframe, as a React component, or as a\nframework-independent <glb-model-viewer> Shadow DOM custom element."
   },
   {
     "title": "Getting Started",
@@ -123,6 +123,12 @@
     "title": "Examples",
     "pageTitle": "Copyable examples",
     "href": "./examples.html",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
+    "title": "Iframe embed",
+    "pageTitle": "Examples",
+    "href": "./examples.html#iframe-embed",
     "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
   },
   {

@@ -3,6 +3,36 @@
 Try the [interactive configuration playground](../configuration.html) to toggle
 viewer options and copy the resulting React configuration.
 
+## Iframe embed
+
+Use the hosted `embed.html` page without installing React or the viewer. Pass
+the model URL as the `modelUrl` query parameter, URL-encoded as a single value:
+
+```html
+<iframe
+  src="https://micropasts.github.io/glb-viewer/embed.html?modelUrl=https%3A%2F%2Fexample.org%2Fmodels%2Fobject.glb"
+  title="3D model viewer"
+  width="100%"
+  height="600"
+  allow="fullscreen; clipboard-write"
+  allowfullscreen
+></iframe>
+```
+
+In JavaScript, use `encodeURIComponent(modelUrl)` when constructing the iframe
+URL, especially for model URLs with their own query parameters. Relative model
+URLs resolve against the embed page, not the parent page. Only HTTP(S) URLs are
+accepted. The model and any external glTF resources must be accessible to the
+viewer and allow cross-origin requests (CORS). An HTTPS embed also requires
+HTTPS model resources to avoid mixed-content blocking.
+
+The embed fills the iframe and uses compact controls, including measurement,
+calibration, rendering settings, export, fullscreen, and animation playback
+when available. Measurements depend on the model's scale; use calibration when
+its physical dimensions are not known. Model loading errors appear in the
+viewer. The iframe needs an explicit height; fullscreen and clipboard access
+also depend on browser and host-page permissions.
+
 All examples assume a wrapping element with a real height. React examples also
 import the bundled stylesheet once:
 

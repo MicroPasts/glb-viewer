@@ -1,1 +1,0 @@
-import"../ModelViewer-BMxfzMxh.js";import"../shadow-dom-ChZqR19L.js";var e=document.getElementById(`shadowViewer`),t=document.getElementById(`hostLocale`);t.addEventListener(`change`,()=>{e.locale=t.value}),e.addEventListener(`viewer-locale-change`,e=>{t.value=e.detail});

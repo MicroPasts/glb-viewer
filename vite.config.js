@@ -81,6 +81,7 @@ export default defineConfig(({ command, mode }) => {
                 rolldownOptions: {
                     input: {
                         index: resolve(import.meta.dirname, 'demo/index.html'),
+                        embed: resolve(import.meta.dirname, 'demo/embed.html'),
                         'examples/configuration': resolve(import.meta.dirname, 'demo/configuration.html'),
                         'examples/react': resolve(import.meta.dirname, 'demo/react.html'),
                         'examples/bootstrap': resolve(import.meta.dirname, 'demo/bootstrap.html'),
