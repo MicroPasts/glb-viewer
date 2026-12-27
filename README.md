@@ -5,6 +5,15 @@
 
 [![DOI](https://img.shields.io/badge/DOI-10.6084%2Fm9.figshare.35125159-blue?logo=figshare)](https://doi.org/10.6084/m9.figshare.35125159)
 
+
+[![CI](https://github.com/micropasts/glb-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/micropasts/glb-viewer/actions/workflows/ci.yml)
+[![Publish](https://github.com/micropasts/glb-viewer/actions/workflows/publish.yml/badge.svg)](https://github.com/micropasts/glb-viewer/actions/workflows/publish.yml)
+[![npm version](https://img.shields.io/npm/v/%40micropasts%2Fglb-model-viewer)](https://www.npmjs.com/package/@micropasts/glb-model-viewer)
+[![npm downloads](https://img.shields.io/npm/dm/%40micropasts%2Fglb-model-viewer)](https://www.npmjs.com/package/@micropasts/glb-model-viewer)
+[![GitHub release](https://img.shields.io/github/v/release/micropasts/glb-viewer)](https://github.com/micropasts/glb-viewer/releases)
+[![License](https://img.shields.io/github/license/micropasts/glb-viewer)](https://github.com/micropasts/glb-viewer/blob/main/LICENSE)
+[![Live Demo](https://img.shields.io/badge/demo-GitHub%20Pages-4338ca)](https://micropasts.github.io/glb-viewer/)
+
 A lightweight, high-precision Three.js GLB/glTF 3D artifact and model viewer for React. Built for cultural heritage, numismatics, archaeology, and scientific inspection, featuring 3-tier physical scale calibration, a collapsible zebra photoscale bar with universal reference object silhouettes, portable 3D spatial annotations with guided tours, point-to-point surface measurements, glTF animation playback, cross-section slicing, raking studio lighting, and multi-format mesh exports.
 
 Full guides, configuration reference, theming and copyable examples are in the
