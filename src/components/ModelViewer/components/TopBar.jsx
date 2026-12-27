@@ -65,6 +65,9 @@ export default function TopBar({
     paradataControlsId,
     telemetryControlsId,
     showHeader = true,
+    collapsibleTitleCard = false,
+    titleCardCollapsed = false,
+    onToggleTitleCard = null,
     enableCalibrate = true,
     enableMeasure = true,
     enableAnnotationCreate = false,
@@ -104,10 +107,12 @@ export default function TopBar({
     const exportMenuRef = useRef(null);
     const exportButtonRef = useRef(null);
     const exportMenuId = useId();
+    const titleDetailsId = useId();
     const handleToolbarKeyDown = useRovingToolbar();
     const closeMenu = useCallback(() => setDownloadMenuOpen(false), [setDownloadMenuOpen]);
     useClickOutside(exportMenuRef, downloadMenuOpen, closeMenu);
 
+    const isTitleCardCollapsed = Boolean(collapsibleTitleCard && titleCardCollapsed);
     const hasParadata = Boolean(paradata && showParadata);
 
     const hasAnyTool =
@@ -202,7 +207,11 @@ export default function TopBar({
         <div className="gmv-topbar flex flex-wrap items-start justify-between gap-2 w-full">
             {/* Top Left Bar: Back Link, Model Title & Scale Status */}
             {showHeader && (
-                <header className="gmv-title-card pointer-events-auto flex items-center gap-3 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/85 dark:text-slate-100 dark:border-slate-800/80 backdrop-blur-md border rounded-md px-3 py-2 shadow-lg max-w-full sm:max-w-md lg:max-w-lg">
+                <header
+                    className={`gmv-title-card pointer-events-auto flex items-center gap-3 bg-white/90 text-slate-800 border-slate-200/90 dark:bg-slate-900/85 dark:text-slate-100 dark:border-slate-800/80 backdrop-blur-md border rounded-md px-3 py-2 shadow-lg max-w-full sm:max-w-md lg:max-w-lg ${
+                        collapsibleTitleCard ? 'gmv-title-card-collapsible' : ''
+                    } ${isTitleCardCollapsed ? 'gmv-title-card-collapsed' : ''}`}
+                >
                     {backUrl && (
                         <a
                             href={backUrl}
@@ -214,7 +223,7 @@ export default function TopBar({
                             </svg>
                         </a>
                     )}
-                    {logo?.src && (
+                    {logo?.src && !isTitleCardCollapsed && (
                         logo.href ? (
                             <a href={logo.href} className="gmv-brand-logo-link shrink-0"
                                 aria-label={logo.alt || t('topbar.viewerBrand')}>
@@ -228,40 +237,78 @@ export default function TopBar({
                                 style={{ width: logo.width, height: logo.height }} />
                         )
                     )}
-                    <div className="min-w-0">
+                    <div className="gmv-title-card-body min-w-0 flex-1">
                         <h1 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2 flex-wrap">
                             <span className="gmv-title-text truncate">{title}</span>
-                            {badge && (
-                                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 border dark:border-amber-500/20 shrink-0">
-                                    {badge}
-                                </span>
-                            )}
-                            {isUnscaled ? (
-                                enableCalibrate ? (
-                                    <button
-                                        type="button"
-                                        onClick={onToggleCalibrate}
-                                        aria-label={t('topbar.unscaledCalibrateAria')}
-                                        className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-red-500/15 text-red-700 border-red-500/30 hover:bg-red-500/25 dark:text-red-300 border transition shrink-0"
-                                    >
-                                        {t('topbar.unscaledCalibrate')}
-                                    </button>
-                                ) : (
-                                    <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-red-500/15 text-red-700 border-red-500/30 dark:text-red-300 border shrink-0">
-                                        {t('topbar.unscaled')}
+                            <span
+                                id={titleDetailsId}
+                                hidden={isTitleCardCollapsed}
+                                className="gmv-title-card-badges inline-flex items-center gap-2 flex-wrap"
+                            >
+                                {badge && (
+                                    <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 border dark:border-amber-500/20 shrink-0">
+                                        {badge}
                                     </span>
-                                )
-                            ) : (
-                                <span
-                                    aria-label={t('topbar.scaledAria', { source: scaleSource })}
-                                    className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 border dark:border-emerald-500/20 shrink-0"
-                                >
-                                    {t('topbar.scaled', { source: scaleSource })}
-                                </span>
-                            )}
+                                )}
+                                {isUnscaled ? (
+                                    enableCalibrate ? (
+                                        <button
+                                            type="button"
+                                            onClick={onToggleCalibrate}
+                                            aria-label={t('topbar.unscaledCalibrateAria')}
+                                            className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-red-500/15 text-red-700 border-red-500/30 hover:bg-red-500/25 dark:text-red-300 border transition shrink-0"
+                                        >
+                                            {t('topbar.unscaledCalibrate')}
+                                        </button>
+                                    ) : (
+                                        <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-red-500/15 text-red-700 border-red-500/30 dark:text-red-300 border shrink-0">
+                                            {t('topbar.unscaled')}
+                                        </span>
+                                    )
+                                ) : (
+                                    <span
+                                        aria-label={t('topbar.scaledAria', { source: scaleSource })}
+                                        className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 border dark:border-emerald-500/20 shrink-0"
+                                    >
+                                        {t('topbar.scaled', { source: scaleSource })}
+                                    </span>
+                                )}
+                            </span>
                         </h1>
-                        {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">{subtitle}</p>}
+                        {subtitle && (
+                            <p
+                                hidden={isTitleCardCollapsed}
+                                className="gmv-title-card-subtitle text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate"
+                            >
+                                {subtitle}
+                            </p>
+                        )}
                     </div>
+                    {collapsibleTitleCard && (
+                        <AccessibleTooltip
+                            content={isTitleCardCollapsed ? t('topbar.expandTitleCard') : t('topbar.collapseTitleCard')}
+                            placement="bottom"
+                        >
+                            <button
+                                type="button"
+                                aria-expanded={!isTitleCardCollapsed}
+                                aria-controls={titleDetailsId}
+                                aria-label={isTitleCardCollapsed ? t('topbar.expandTitleCardAria') : t('topbar.collapseTitleCardAria')}
+                                onClick={() => onToggleTitleCard?.()}
+                                className="gmv-title-card-toggle"
+                            >
+                                <svg
+                                    aria-hidden="true"
+                                    className={`w-4 h-4 transition-transform ${isTitleCardCollapsed ? '' : 'rotate-180'}`}
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                        </AccessibleTooltip>
+                    )}
                 </header>
             )}
 

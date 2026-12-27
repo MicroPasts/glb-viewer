@@ -216,7 +216,7 @@ export default function DemoApp() {
     const [paradataRecord, setParadataRecord] = useState(null);
     const [paradataError, setParadataError] = useState(false);
     const [demoTheme, setDemoTheme] = useState(() =>
-        sessionStorage.getItem('glb-demo-theme') === 'light' ? 'light' : 'dark'
+        sessionStorage.getItem('glb-demo-theme') === 'dark' ? 'dark' : 'light'
     );
     const current = DEMO_MODELS.find((m) => m.id === activeId) || DEMO_MODELS[0];
 
@@ -279,8 +279,8 @@ export default function DemoApp() {
     };
 
     return (
-        <div className="demo-page">
-            {/* Sticky Glassmorphism Topbar */}
+        <div id="top" className="demo-page">
+            {/* Sticky Editorial Topbar */}
             <header className="demo-topbar">
                 <div className="demo-topbar-inner">
                     <div className="demo-brand-group">
@@ -295,13 +295,14 @@ export default function DemoApp() {
                             <img
                                 src="./logos/MP_SOCIALMEDIA.webp"
                                 alt="MicroPasts"
-                                width={32}
-                                height={32}
+                                width={40}
+                                height={40}
                                 className="demo-mp-logo"
                             />
                         </a>
                         <a className="demo-brand" href="./index.html">
-                            <span>GLB Model Viewer</span>
+                            <span>glb<span>viewer</span></span>
+                            <small>MICROPASTS 3D</small>
                         </a>
                         <a
                             className="demo-brand-badge"
@@ -309,6 +310,7 @@ export default function DemoApp() {
                             target="_blank"
                             rel="noreferrer"
                         >
+                            <i aria-hidden="true" />
                             micropasts.org
                         </a>
                     </div>
@@ -342,7 +344,7 @@ export default function DemoApp() {
                         Open-Source Cultural Heritage 3D Viewer · React &amp; Shadow DOM
                     </div>
                     <h1 id="demo-hero-title" className="demo-title">
-                        High-precision <span className="demo-title-accent">3D artifact inspection</span> for the web
+                        High-precision <span className="demo-title-accent">3D artifact inspection</span> for the web<span className="demo-period">.</span>
                     </h1>
                     <p className="demo-intro">
                         A lightweight, open licensed, Three.js GLB/glTF viewer built for museums, archaeology, and digital collections —
@@ -425,7 +427,6 @@ export default function DemoApp() {
 
                     <div className="demo-viewer-frame">
                         <ModelViewer
-                            key={`${current.id}-${demoTheme}`}
                             modelUrl={current.modelUrl}
                             title={current.title}
                             subtitle={current.subtitle}
@@ -529,6 +530,43 @@ export default function DemoApp() {
                     </div>
                 </section>
             </main>
+
+            <footer className="demo-footer">
+                <div className="demo-footer-inner">
+                    <div className="demo-footer-top">
+                        <a className="demo-footer-brand" href="#top">
+                            <img src="./logos/MP_SOCIALMEDIA.webp" alt="" width={40} height={40} />
+                            <span>
+                                micro<span>pasts</span>
+                                <small>GLB MODEL VIEWER</small>
+                            </span>
+                        </a>
+                        <p className="demo-footer-lead">
+                            Open, browser-first 3D tools for richer, more connected cultural heritage collections.
+                        </p>
+                        <div className="demo-footer-col">
+                            <span>Explore</span>
+                            <a href="./configuration.html">Configurator</a>
+                            <a href="./documentation/index.html">Documentation</a>
+                            <a href="./shadow-dom.html">Shadow DOM</a>
+                        </div>
+                        <div className="demo-footer-col">
+                            <span>Elsewhere</span>
+                            <a href="https://github.com/MicroPasts/glb-viewer" target="_blank" rel="noreferrer">GitHub ↗</a>
+                            <a href="https://www.npmjs.com/package/@micropasts/glb-model-viewer" target="_blank" rel="noreferrer">npm ↗</a>
+                            <a href="https://micropasts.org/" target="_blank" rel="noreferrer">MicroPasts ↗</a>
+                        </div>
+                        <div className="demo-footer-col">
+                            <span>The Details</span>
+                            <p>Open source · MIT<br />React 18/19 &amp; Shadow DOM<br />Three.js · WebXR · W3C 3D</p>
+                        </div>
+                    </div>
+                    <div className="demo-footer-bottom">
+                        <span>© MICROPASTS &nbsp; / &nbsp; MADE FOR OPEN CULTURAL HERITAGE</span>
+                        <a href="#top">BACK TO TOP ↑</a>
+                    </div>
+                </div>
+            </footer>
         </div>
     );
 }

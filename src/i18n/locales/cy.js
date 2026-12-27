@@ -81,6 +81,10 @@ export const cy = {
     'topbar.arUnavailableAria': 'Nid yw realiti estynedig ar gael ar y ddyfais hon',
     'topbar.ar': 'AR',
     'topbar.selectLanguage': 'Dewis iaith',
+    'topbar.collapseTitleCard': 'Crebachu’r cerdyn teitl',
+    'topbar.expandTitleCard': 'Ehangu’r cerdyn teitl',
+    'topbar.collapseTitleCardAria': 'Crebachu cerdyn teitl y model',
+    'topbar.expandTitleCardAria': 'Ehangu cerdyn teitl y model',
 
     // ThemeToggle
     'theme.switchToLightTooltip': 'Newid i’r modd golau',

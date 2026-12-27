@@ -5,37 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>GLB Model Viewer — Minimal Shadow DOM controls</title>
     <style>
+        @import url('https://fonts.bunny.net/css?family=inter:400,500,600,700|jetbrains-mono:400,500,600,700|plus-jakarta-sans:400,500,600,700,800&display=swap');
         * { box-sizing: border-box; }
-        html, body { height: 100%; margin: 0; background: #f8fafc; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif; }
+        html, body { height: 100%; margin: 0; background: #f8fafc; color: #0f172a; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
         body { display: grid; grid-template-rows: auto 1fr; }
+        a:focus-visible { outline: 3px solid #b27b32; outline-offset: 2px; }
         .topbar {
+            min-height: 74px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 0.75rem 1rem;
-            padding: 0.55rem 1.25rem;
+            gap: 0.75rem 1.25rem;
+            padding: 0.65rem 1.25rem;
             border-bottom: 1px solid #e2e8f0;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(10px);
+            background: #ffffff;
         }
-        .topbar-left, .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
-        .brand { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; color: #0f172a; font-weight: 700; font-size: 0.92rem; }
-        .brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #f59e0b, #ea580c); color: #0f172a; font-weight: 800; font-size: 0.75rem; }
-        .brand-badge { font-size: 0.68rem; font-weight: 600; padding: 0.14rem 0.5rem; border-radius: 999px; background: rgba(245, 158, 11, 0.16); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.35); }
+        .topbar-left, .topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
+        .brand { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; color: #0f172a; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.15rem; line-height: 0.9; letter-spacing: -0.055em; }
+        .brand-logo { display: block; width: 38px; height: 38px; border-radius: 5px; object-fit: cover; border: 1px solid #e2e8f0; }
+        .brand-title { display: flex; flex-direction: column; }
+        .brand-title > span > span { font-weight: 500; }
+        .brand-title small { display: block; margin-top: 5px; font-family: 'JetBrains Mono', monospace; font-size: 0.54rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #64748b; }
+        .brand-badge { display: inline-flex; align-items: center; gap: 0.45rem; font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.4rem 0.65rem; border-radius: 4px; background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; }
+        .brand-badge i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #818cf8; }
         .nav-btn {
-            display: inline-flex; align-items: center; min-height: 32px; padding: 0.3rem 0.7rem;
-            border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
-            font-size: 0.78rem; font-weight: 600; text-decoration: none;
+            display: inline-flex; align-items: center; min-height: 36px; padding: 0.35rem 0.85rem;
+            border-radius: 3px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
+            font-size: 0.78rem; font-weight: 700; text-decoration: none;
         }
-        .nav-btn:hover { background: #f1f5f9; }
-        .nav-btn-primary { background: #f59e0b; border-color: #f59e0b; color: #0f172a; }
-        .nav-btn-primary:hover { background: #d97706; }
+        .nav-btn:hover { background: #f1f5f9; border-color: #4338ca; color: #94621e; }
+        .nav-btn-primary { background: #4338ca; border-color: #4338ca; color: #ffffff; }
+        .nav-btn-primary:hover { background: #312e81; border-color: #312e81; color: #ffffff; }
         glb-model-viewer {
             display: block;
             min-height: 0;
-            --gmv-accent: #d97706;
-            --gmv-accent-contrast: #451a03;
+            --gmv-accent: #4338ca;
+            --gmv-accent-contrast: #ffffff;
         }
     </style>
 </head>
@@ -43,10 +49,13 @@
     <header class="topbar">
         <div class="topbar-left">
             <a class="brand" href="./index.html">
-                <span class="brand-mark" aria-hidden="true">3D</span>
-                <span>GLB Model Viewer</span>
-                <span class="brand-badge">Minimal Embed</span>
+                <img src="./logos/MP_SOCIALMEDIA.webp" alt="" width="38" height="38" class="brand-logo">
+                <span class="brand-title">
+                    <span>glb<span>viewer</span></span>
+                    <small>MICROPASTS</small>
+                </span>
             </a>
+            <span class="brand-badge"><i aria-hidden="true"></i>Minimal Embed</span>
         </div>
         <nav class="topbar-right" aria-label="Example navigation">
             <a class="nav-btn" href="./index.html">Playground</a>

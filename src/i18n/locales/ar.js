@@ -81,6 +81,10 @@ export const ar = {
     'topbar.arUnavailableAria': 'الواقع المعزز غير متاح على هذا الجهاز',
     'topbar.ar': 'AR',
     'topbar.selectLanguage': 'اختر اللغة',
+    'topbar.collapseTitleCard': 'طي بطاقة العنوان',
+    'topbar.expandTitleCard': 'توسيع بطاقة العنوان',
+    'topbar.collapseTitleCardAria': 'طي بطاقة عنوان النموذج',
+    'topbar.expandTitleCardAria': 'توسيع بطاقة عنوان النموذج',
 
     // ThemeToggle
     'theme.switchToLightTooltip': 'التبديل إلى الوضع الفاتح',

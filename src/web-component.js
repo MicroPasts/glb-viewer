@@ -22,6 +22,7 @@ const BOOLEAN_ATTRIBUTES = [
     'enable-export', 'enable-fullscreen', 'enable-ar', 'enable-deep-link', 'show-annotations',
     'show-annotation-tour', 'enable-annotation-create', 'enable-annotation-edit',
     'enable-annotation-delete', 'show-filmstrip', 'desktop-rail-controls',
+    'collapsible-title-card', 'initial-title-card-collapsed', 'title-card-collapsed',
 ];
 
 const STRING_ATTRIBUTES = {
@@ -193,6 +194,12 @@ export class GlbModelViewerElement extends HTMLElementBase {
                     detail: nextLocale, bubbles: true, composed: true,
                 }));
                 this.viewerProps.onLocaleChange?.(nextLocale);
+            },
+            onTitleCardCollapsedChange: (collapsed) => {
+                this.dispatchEvent(new CustomEvent('viewer-title-card-change', {
+                    detail: collapsed, bubbles: true, composed: true,
+                }));
+                this.viewerProps.onTitleCardCollapsedChange?.(collapsed);
             },
         };
         this.reactRoot.render(props.modelUrl ? React.createElement(ModelViewer, props) : null);

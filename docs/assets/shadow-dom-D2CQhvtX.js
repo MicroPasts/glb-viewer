@@ -1,0 +1,1 @@
+import"./web-component-CBi-GRda.js";document.querySelector(`glb-model-viewer`).addEventListener(`viewer-load`,({detail:e})=>{console.info(`Shadow DOM model loaded`,e)});

@@ -54,6 +54,8 @@ it('maps web-component attributes to viewer props', () => {
     element.setAttribute('show-filmstrip', '');
     element.setAttribute('enable-ar', '');
     element.setAttribute('desktop-rail-controls', '');
+    element.setAttribute('collapsible-title-card', '');
+    element.setAttribute('initial-title-card-collapsed', '');
     element.setAttribute('logo-src', '/brand.svg');
     element.setAttribute('logo-alt', 'Museum');
     element.setAttribute('logo-href', '/');
@@ -64,10 +66,14 @@ it('maps web-component attributes to viewer props', () => {
         showFilmstrip: true,
         enableAR: true,
         desktopRailControls: true,
+        collapsibleTitleCard: true,
+        initialTitleCardCollapsed: true,
         logo: { src: '/brand.svg', alt: 'Museum', href: '/' },
     });
     element.setAttribute('desktop-rail-controls', 'false');
+    element.setAttribute('collapsible-title-card', 'false');
     expect(attributesToViewerProps(element).desktopRailControls).toBe(false);
+    expect(attributesToViewerProps(element).collapsibleTitleCard).toBe(false);
 });
 
 it('hides the entire HUD but retains a keyboard-accessible restore button and existing state', async () => {
@@ -357,6 +363,46 @@ it('renders an accessible linked brand logo with independent dimensions and a ba
     expect(screen.getByAltText('Museum').style.width).toBe('96px');
     expect(screen.getByAltText('Museum').style.height).toBe('32px');
     expect(screen.getByText('Collection')).toBeTruthy();
+});
+
+it('supports collapsing and expanding the title card with accessible state', async () => {
+    function CollapsibleTitleHarness() {
+        const [collapsed, setCollapsed] = useState(false);
+        return (
+            <TopBar
+                title="Object"
+                subtitle="Museum scan"
+                badge="GLB"
+                showHeader
+                collapsibleTitleCard
+                titleCardCollapsed={collapsed}
+                onToggleTitleCard={() => setCollapsed((prev) => !prev)}
+                isUnscaled={false}
+                scaleSource="catalog"
+                enableCalibrate={false}
+                enableMeasure={false}
+                enableAnnotationCreate={false}
+                enableDeepLink={false}
+                enableExport={false}
+                showTelemetry={false}
+                showThemeToggle={false}
+                enableFullscreen={false}
+            />
+        );
+    }
+    const user = userEvent.setup();
+    const { container } = render(<CollapsibleTitleHarness />);
+    const toggle = screen.getByRole('button', { name: 'Collapse model title card' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    const controlledId = toggle.getAttribute('aria-controls');
+    expect(container.querySelector(`#${CSS.escape(controlledId)}`)?.hidden).toBe(false);
+    expect(screen.getByText('Museum scan').hidden).toBe(false);
+
+    await user.click(toggle);
+    const expand = screen.getByRole('button', { name: 'Expand model title card' });
+    expect(expand.getAttribute('aria-expanded')).toBe('false');
+    expect(container.querySelector(`#${CSS.escape(controlledId)}`)?.hidden).toBe(true);
+    expect(screen.getByText('Museum scan').hidden).toBe(true);
 });
 
 it('uses ordinary buttons for export and returns focus on Escape', async () => {

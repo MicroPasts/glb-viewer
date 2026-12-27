@@ -81,6 +81,10 @@ export const nl = {
     'topbar.arUnavailableAria': 'Augmented reality niet beschikbaar op dit apparaat',
     'topbar.ar': 'AR',
     'topbar.selectLanguage': 'Taal selecteren',
+    'topbar.collapseTitleCard': 'Titelkaart samenvouwen',
+    'topbar.expandTitleCard': 'Titelkaart uitvouwen',
+    'topbar.collapseTitleCardAria': 'Modeltitelkaart samenvouwen',
+    'topbar.expandTitleCardAria': 'Modeltitelkaart uitvouwen',
 
     // ThemeToggle
     'theme.switchToLightTooltip': 'Overschakelen naar lichte modus',

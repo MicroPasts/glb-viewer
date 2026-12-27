@@ -1,1 +1,0 @@
-import"./web-component-lAh29gPk.js";document.querySelector(`glb-model-viewer`).addEventListener(`viewer-load`,({detail:e})=>{console.info(`Shadow DOM model loaded`,e)});

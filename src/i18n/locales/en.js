@@ -81,6 +81,10 @@ export const en = {
     'topbar.arUnavailableAria': 'Augmented reality unavailable on this device',
     'topbar.ar': 'AR',
     'topbar.selectLanguage': 'Select language',
+    'topbar.collapseTitleCard': 'Collapse title card',
+    'topbar.expandTitleCard': 'Expand title card',
+    'topbar.collapseTitleCardAria': 'Collapse model title card',
+    'topbar.expandTitleCardAria': 'Expand model title card',
 
     // ThemeToggle
     'theme.switchToLightTooltip': 'Switch to light mode',

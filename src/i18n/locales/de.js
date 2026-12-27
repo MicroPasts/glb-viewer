@@ -81,6 +81,10 @@ export const de = {
     'topbar.arUnavailableAria': 'Augmented Reality auf diesem Gerät nicht verfügbar',
     'topbar.ar': 'AR',
     'topbar.selectLanguage': 'Sprache auswählen',
+    'topbar.collapseTitleCard': 'Titelkarte einklappen',
+    'topbar.expandTitleCard': 'Titelkarte ausklappen',
+    'topbar.collapseTitleCardAria': 'Modell-Titelkarte einklappen',
+    'topbar.expandTitleCardAria': 'Modell-Titelkarte ausklappen',
 
     // ThemeToggle
     'theme.switchToLightTooltip': 'Zum hellen Modus wechseln',

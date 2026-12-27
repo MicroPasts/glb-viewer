@@ -77,7 +77,10 @@ the desktop rail, playlist and annotation mutation controls.
 | `showTelemetry` | `true` | Statistics and recorded measurements drawer. |
 | `showParadata` | `true` | Paradata action when a record is supplied. |
 | `showControlsToggle` | `true` | Hide all / Show all action. |
-| `desktopRailControls` | `false` | Compact icon rails and expandable rendering panels on desktop. |
+| `desktopRailControls` | `false` | Compact icon rails and expandable rendering panels on desktop; keeps a full-sized title card with collapse/expand enabled by default. |
+| `collapsibleTitleCard` | `desktopRailControls` | Shows a collapse/expand toggle button on the title card (`true` by default when `desktopRailControls` is enabled; pass `false` to disable or `true` to enable in standard desktop layout). |
+| `initialTitleCardCollapsed` | `false` | Starts the title card collapsed when collapsible (uncontrolled). |
+| `titleCardCollapsed` | `undefined` | Controlled collapsed state for the title card; pair with `onTitleCardCollapsedChange`. |
 | `enableTextureFilters` | `true` | PBR sharpness, contrast and saturation. |
 | `enableMeasure` | `true` | Surface point-to-point measurement. |
 | `enableCalibrate` | `true` | Interactive two-point calibration. |
@@ -93,10 +96,14 @@ the desktop rail, playlist and annotation mutation controls.
 | `enableAnnotationDelete` | `false` | Annotation deletion. |
 
 The interactive configuration playground exposes the badge, language selector,
-logo width and height, `initialBackground`, and `desktopRailControls` options
+logo width and height, `initialBackground`, `desktopRailControls`,
+`collapsibleTitleCard`, and `initialTitleCardCollapsed` options
 and generates copyable JSX containing the selected values. See
 [Internationalisation](./internationalisation.md) for all 11 built-in languages,
 RTL layout, custom locales, and `chrono-manifest` synchronization.
+
+For controlled title-card state, pass `titleCardCollapsed` together with
+`onTitleCardCollapsedChange={(collapsed) => setCollapsed(collapsed)}`.
 
 Minimal inspection embed:
 
@@ -157,7 +164,9 @@ function PlaylistExample() {
 ```
 
 Thumbnails are generated once, cached in browser storage, and retained across
-filmstrip collapse or model switches.
+filmstrip collapse or model switches. When `desktopRailControls` is enabled, the
+filmstrip starts collapsed, and once opened it stays open as you move to the
+next model in the playlist sequence.
 
 ### Annotations
 

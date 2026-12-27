@@ -5,6 +5,7 @@
 
 [![DOI](https://img.shields.io/badge/DOI-10.6084%2Fm9.figshare.35125159-blue?logo=figshare)](https://doi.org/10.6084/m9.figshare.35125159)
 
+[![CI](https://github.com/micropasts/glb-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/micropasts/glb-viewer/actions/workflows/ci.yml)
 [![Publish](https://github.com/micropasts/glb-viewer/actions/workflows/publish.yml/badge.svg)](https://github.com/micropasts/glb-viewer/actions/workflows/publish.yml)
 [![npm version](https://img.shields.io/npm/v/%40micropasts%2Fglb-model-viewer)](https://www.npmjs.com/package/@micropasts/glb-model-viewer)
 [![npm downloads](https://img.shields.io/npm/dm/%40micropasts%2Fglb-model-viewer)](https://www.npmjs.com/package/@micropasts/glb-model-viewer)
@@ -160,8 +161,14 @@ filmstrip appears in the bottom control area without mounting a second standalon
 rails scroll vertically with touch momentum when more enabled actions are available than the viewport
 height permits.
 Set `desktopRailControls={true}` to use the same compact rails and expandable rendering panels on
-desktop; the default desktop layout remains unchanged. The playlist starts collapsed in this mode.
-The [interactive configuration playground](./demo/configuration.jsx) exposes this option alongside
+desktop; the default desktop layout remains unchanged. On desktop viewports, the title card retains
+full desktop sizing (including subtitle, badge, and scale status) and includes a collapse/expand
+toggle by default. Use `collapsibleTitleCard` (`true` or `false`) to enable or disable the
+collapse/expand button in any layout, `initialTitleCardCollapsed={true}` to start collapsed, or
+`titleCardCollapsed` and `onTitleCardCollapsedChange` for controlled state. The playlist starts
+collapsed in this mode, and once opened, stays open when advancing to the next model in the
+playlist sequence.
+The [interactive configuration playground](./demo/configuration.jsx) exposes these options alongside
 editable badge text and independent logo width and height controls.
 
 The XYZ orientation gimbal, zebra photoscale, and reference-object comparison control remain visible.
@@ -602,7 +609,11 @@ export function TypedViewer() {
 | `showAnimationTimeline` | `boolean` | `true` | Shows the timeline scrubber bar when the loaded glTF/GLB contains animations. |
 | `showFilmstrip` | `boolean` | `false` | Shows a scrollable thumbnail playlist when `playlist` and `onSelectModel` are supplied. |
 | `showControlsToggle` | `boolean` | `true` | Shows the persistent Hide/Show controls button. When false, controls remain visible. |
-| `desktopRailControls` | `boolean` | `false` | Uses the compact icon rails and expandable rendering panels on desktop. |
+| `desktopRailControls` | `boolean` | `false` | Uses the compact icon rails and expandable rendering panels on desktop. On desktop viewports, the title card keeps full sizing with a collapse/expand toggle by default. |
+| `collapsibleTitleCard` | `boolean` | `desktopRailControls` | Adds a collapse/expand toggle button to the title card. Defaults to `true` when `desktopRailControls` (or a collapsed title-card prop) is set, and `false` otherwise. |
+| `initialTitleCardCollapsed` | `boolean` | `false` | Starts the collapsible title card in its collapsed state (uncontrolled). |
+| `titleCardCollapsed` | `boolean` | `undefined` | Controlled collapsed state for the title card. |
+| `onTitleCardCollapsedChange` | `(collapsed: boolean) => void` | `null` | Callback fired when the user collapses or expands the title card. |
 | `enableTextureFilters` | `boolean` | `true` | Enables the PBR texture sharpness/contrast/saturation panel for textured models. Disable to render without texture adjustments. |
 | `showThemeToggle` | `boolean` | `true` | Shows the Light/Dark UI theme toggle button in the top-right toolbar. |
 | `showLocaleToggle` | `boolean` | `true` | Shows the language selector dropdown in the top-right toolbar. |

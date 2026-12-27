@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8fafc" />
     <title>Configuration — GLB Model Viewer Docs</title>
     <meta name="description" content="ModelViewer accepts the public ModelViewerProps contract exported from the
 package. The only required prop is modelUrl." />
@@ -11,12 +12,12 @@ package. The only required prop is modelUrl." />
       (function () {
         try {
           var t = localStorage.getItem('glb-model-viewer:docs-theme');
-          if (t === 'light') document.documentElement.classList.remove('dark');
+          if (t === 'dark') document.documentElement.classList.add('dark');
         } catch (e) {}
       })();
     </script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main-content">Skip to documentation content</a>
     <div id="docs-live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
@@ -33,10 +34,13 @@ package. The only required prop is modelUrl." />
           Menu
         </button>
         <a class="brand" href="./index.html">
-          <span class="brand-mark" aria-hidden="true">3D</span>
-          <span>GLB Model Viewer</span>
-          <span class="brand-badge">Docs</span>
+          <img src="../logos/MP_SOCIALMEDIA.webp" alt="" width="38" height="38" class="brand-logo" />
+          <span class="brand-title">
+            <span>glb<span>viewer</span></span>
+            <small>MICROPASTS DOCS</small>
+          </span>
         </a>
+        <span class="brand-badge"><i aria-hidden="true"></i>Documentation</span>
       </div>
 
       <div class="topbar-right">
@@ -51,9 +55,9 @@ package. The only required prop is modelUrl." />
           />
           <div id="docs-search-results" class="search-results" role="region" aria-label="Search results"></div>
         </div>
-        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="true">Light</button>
+        <button id="docs-theme-toggle" type="button" class="btn" aria-pressed="false">Dark</button>
         <a class="btn" href="../configuration.html">Configurator</a>
-        <a class="btn btn-primary" href="../index.html">Launch Live Demo</a>
+        <a class="btn btn-primary" href="../index.html">Launch Live Demo →</a>
       </div>
     </header>
 
@@ -119,8 +123,9 @@ package. The only required prop is modelUrl." />
 &lt;/div&gt;</code></pre></div>
 <h3 id="features-and-controls">Features and controls<a class="heading-anchor" href="#features-and-controls" aria-label="Link to Features and controls">#</a></h3>
 <p>Every flag below accepts a boolean. Most default to <code>true</code>; the exceptions are the desktop rail, playlist and annotation mutation controls.</p>
-<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Prop</th><th scope="col">Default</th><th scope="col">Controls</th></tr></thead><tbody><tr><td><code>showHeader</code></td><td><code>true</code></td><td>Title, badge and scale-status card.</td></tr><tr><td><code>showBottomToolbar</code></td><td><code>true</code></td><td>Shading, overlays, camera and lighting.</td></tr><tr><td><code>showScaleBar</code></td><td><code>true</code></td><td>Zebra photoscale and reference comparison.</td></tr><tr><td><code>showReferenceObjects</code></td><td><code>true</code></td><td>AA cell, ball, can and A4-sheet comparison.</td></tr><tr><td><code>showAnimationTimeline</code></td><td><code>true</code></td><td>Timeline when the asset has clips.</td></tr><tr><td><code>showThemeToggle</code></td><td><code>true</code></td><td>Light/dark action.</td></tr><tr><td><code>showLocaleToggle</code></td><td><code>true</code></td><td>Language selector dropdown in the top bar.</td></tr><tr><td><code>showTelemetry</code></td><td><code>true</code></td><td>Statistics and recorded measurements drawer.</td></tr><tr><td><code>showParadata</code></td><td><code>true</code></td><td>Paradata action when a record is supplied.</td></tr><tr><td><code>showControlsToggle</code></td><td><code>true</code></td><td>Hide all / Show all action.</td></tr><tr><td><code>desktopRailControls</code></td><td><code>false</code></td><td>Compact icon rails and expandable rendering panels on desktop.</td></tr><tr><td><code>enableTextureFilters</code></td><td><code>true</code></td><td>PBR sharpness, contrast and saturation.</td></tr><tr><td><code>enableMeasure</code></td><td><code>true</code></td><td>Surface point-to-point measurement.</td></tr><tr><td><code>enableCalibrate</code></td><td><code>true</code></td><td>Interactive two-point calibration.</td></tr><tr><td><code>enableExport</code></td><td><code>true</code></td><td>GLB, OBJ, STL, PNG and WebM export actions.</td></tr><tr><td><code>enableFullscreen</code></td><td><code>true</code></td><td>Fullscreen action.</td></tr><tr><td><code>enableAR</code></td><td><code>false</code></td><td>WebXR surface-placement action. The control is visible but disabled with an explanation on unsupported devices.</td></tr><tr><td><code>enableDeepLink</code></td><td><code>true</code></td><td>View and annotation URL-hash restoration.</td></tr><tr><td><code>showFilmstrip</code></td><td><code>false</code></td><td>Playlist thumbnail strip.</td></tr><tr><td><code>showAnnotations</code></td><td><code>true</code></td><td>Spatial pins and cards.</td></tr><tr><td><code>showAnnotationTour</code></td><td><code>true</code></td><td>Guided annotation stepper.</td></tr><tr><td><code>enableAnnotationCreate</code></td><td><code>false</code></td><td>Pin placement and save form.</td></tr><tr><td><code>enableAnnotationEdit</code></td><td><code>false</code></td><td>Annotation editing.</td></tr><tr><td><code>enableAnnotationDelete</code></td><td><code>false</code></td><td>Annotation deletion.</td></tr></tbody></table></div>
-<p>The interactive configuration playground exposes the badge, language selector, logo width and height, <code>initialBackground</code>, and <code>desktopRailControls</code> options and generates copyable JSX containing the selected values. See <a href="./internationalisation.html">Internationalisation</a> for all 11 built-in languages, RTL layout, custom locales, and <code>chrono-manifest</code> synchronization.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Prop</th><th scope="col">Default</th><th scope="col">Controls</th></tr></thead><tbody><tr><td><code>showHeader</code></td><td><code>true</code></td><td>Title, badge and scale-status card.</td></tr><tr><td><code>showBottomToolbar</code></td><td><code>true</code></td><td>Shading, overlays, camera and lighting.</td></tr><tr><td><code>showScaleBar</code></td><td><code>true</code></td><td>Zebra photoscale and reference comparison.</td></tr><tr><td><code>showReferenceObjects</code></td><td><code>true</code></td><td>AA cell, ball, can and A4-sheet comparison.</td></tr><tr><td><code>showAnimationTimeline</code></td><td><code>true</code></td><td>Timeline when the asset has clips.</td></tr><tr><td><code>showThemeToggle</code></td><td><code>true</code></td><td>Light/dark action.</td></tr><tr><td><code>showLocaleToggle</code></td><td><code>true</code></td><td>Language selector dropdown in the top bar.</td></tr><tr><td><code>showTelemetry</code></td><td><code>true</code></td><td>Statistics and recorded measurements drawer.</td></tr><tr><td><code>showParadata</code></td><td><code>true</code></td><td>Paradata action when a record is supplied.</td></tr><tr><td><code>showControlsToggle</code></td><td><code>true</code></td><td>Hide all / Show all action.</td></tr><tr><td><code>desktopRailControls</code></td><td><code>false</code></td><td>Compact icon rails and expandable rendering panels on desktop; keeps a full-sized title card with collapse/expand enabled by default.</td></tr><tr><td><code>collapsibleTitleCard</code></td><td><code>desktopRailControls</code></td><td>Shows a collapse/expand toggle button on the title card (<code>true</code> by default when <code>desktopRailControls</code> is enabled; pass <code>false</code> to disable or <code>true</code> to enable in standard desktop layout).</td></tr><tr><td><code>initialTitleCardCollapsed</code></td><td><code>false</code></td><td>Starts the title card collapsed when collapsible (uncontrolled).</td></tr><tr><td><code>titleCardCollapsed</code></td><td><code>undefined</code></td><td>Controlled collapsed state for the title card; pair with <code>onTitleCardCollapsedChange</code>.</td></tr><tr><td><code>enableTextureFilters</code></td><td><code>true</code></td><td>PBR sharpness, contrast and saturation.</td></tr><tr><td><code>enableMeasure</code></td><td><code>true</code></td><td>Surface point-to-point measurement.</td></tr><tr><td><code>enableCalibrate</code></td><td><code>true</code></td><td>Interactive two-point calibration.</td></tr><tr><td><code>enableExport</code></td><td><code>true</code></td><td>GLB, OBJ, STL, PNG and WebM export actions.</td></tr><tr><td><code>enableFullscreen</code></td><td><code>true</code></td><td>Fullscreen action.</td></tr><tr><td><code>enableAR</code></td><td><code>false</code></td><td>WebXR surface-placement action. The control is visible but disabled with an explanation on unsupported devices.</td></tr><tr><td><code>enableDeepLink</code></td><td><code>true</code></td><td>View and annotation URL-hash restoration.</td></tr><tr><td><code>showFilmstrip</code></td><td><code>false</code></td><td>Playlist thumbnail strip.</td></tr><tr><td><code>showAnnotations</code></td><td><code>true</code></td><td>Spatial pins and cards.</td></tr><tr><td><code>showAnnotationTour</code></td><td><code>true</code></td><td>Guided annotation stepper.</td></tr><tr><td><code>enableAnnotationCreate</code></td><td><code>false</code></td><td>Pin placement and save form.</td></tr><tr><td><code>enableAnnotationEdit</code></td><td><code>false</code></td><td>Annotation editing.</td></tr><tr><td><code>enableAnnotationDelete</code></td><td><code>false</code></td><td>Annotation deletion.</td></tr></tbody></table></div>
+<p>The interactive configuration playground exposes the badge, language selector, logo width and height, <code>initialBackground</code>, <code>desktopRailControls</code>, <code>collapsibleTitleCard</code>, and <code>initialTitleCardCollapsed</code> options and generates copyable JSX containing the selected values. See <a href="./internationalisation.html">Internationalisation</a> for all 11 built-in languages, RTL layout, custom locales, and <code>chrono-manifest</code> synchronization.</p>
+<p>For controlled title-card state, pass <code>titleCardCollapsed</code> together with <code>onTitleCardCollapsedChange={(collapsed) =&gt; setCollapsed(collapsed)}</code>.</p>
 <p>Minimal inspection embed:</p>
 <div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ModelViewer
   modelUrl=&quot;/models/object.glb&quot;
@@ -161,7 +166,7 @@ function PlaylistExample() {
     /&gt;
   );
 }</code></pre></div>
-<p>Thumbnails are generated once, cached in browser storage, and retained across filmstrip collapse or model switches.</p>
+<p>Thumbnails are generated once, cached in browser storage, and retained across filmstrip collapse or model switches. When <code>desktopRailControls</code> is enabled, the filmstrip starts collapsed, and once opened it stays open as you move to the next model in the playlist sequence.</p>
 <h3 id="annotations">Annotations<a class="heading-anchor" href="#annotations" aria-label="Link to Annotations">#</a></h3>
 <div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Prop</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody><tr><td><code>annotations</code></td><td><code>AnnotationInput[]</code></td><td><code>undefined</code></td><td>Controlled native or W3C annotation list.</td></tr><tr><td><code>defaultAnnotations</code></td><td><code>AnnotationInput[]</code></td><td><code>[]</code></td><td>Uncontrolled initial list.</td></tr><tr><td><code>selectedAnnotationId</code></td><td><code>string | null</code></td><td><code>undefined</code></td><td>Controlled selected pin ID.</td></tr><tr><td><code>onSelectAnnotation</code></td><td><code>(annotation | null) =&gt; void</code></td><td><code>null</code></td><td>Selection callback.</td></tr><tr><td><code>onCreateAnnotation</code></td><td>mutation callback</td><td><code>null</code></td><td>Persists a new annotation.</td></tr><tr><td><code>onUpdateAnnotation</code></td><td>mutation callback</td><td><code>null</code></td><td>Persists an edited annotation.</td></tr><tr><td><code>onDeleteAnnotation</code></td><td><code>(id) =&gt; void | Promise&lt;void&gt;</code></td><td><code>null</code></td><td>Deletes a persisted annotation.</td></tr><tr><td><code>renderAnnotationBody</code></td><td><code>(annotation) =&gt; ReactNode</code></td><td><code>null</code></td><td>Custom detail-card body.</td></tr></tbody></table></div>
 <p>Controlled example:</p>
@@ -239,6 +244,41 @@ const [selectedId, setSelectedId] = React.useState(null);
 
       <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#complete-viewer-props">Complete viewer props</a></li><li class="toc-item depth-3"><a href="#model-presentation-and-scale">Model, presentation, and scale</a></li><li class="toc-item depth-3"><a href="#features-and-controls">Features and controls</a></li><li class="toc-item depth-3"><a href="#playlist">Playlist</a></li><li class="toc-item depth-3"><a href="#annotations">Annotations</a></li><li class="toc-item depth-3"><a href="#metadata-loaders-and-callbacks">Metadata, loaders, and callbacks</a></li></ul></aside>
     </div>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div class="site-footer-top">
+          <a class="brand site-footer-brand" href="../index.html">
+            <img src="../logos/MP_SOCIALMEDIA.webp" alt="" width="38" height="38" class="brand-logo" />
+            <span class="brand-title">
+              <span>micro<span>pasts</span></span>
+              <small>GLB MODEL VIEWER</small>
+            </span>
+          </a>
+          <p class="site-footer-lead">Open, browser-first 3D artifact inspection for museums, archaeology, and cultural heritage collections.</p>
+          <div class="site-footer-col">
+            <span>Explore</span>
+            <a href="../index.html">Live 3D Playground</a>
+            <a href="../configuration.html">Configurator</a>
+            <a href="./index.html">Documentation</a>
+          </div>
+          <div class="site-footer-col">
+            <span>Elsewhere</span>
+            <a href="https://github.com/MicroPasts/glb-viewer" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a href="https://www.npmjs.com/package/@micropasts/glb-model-viewer" target="_blank" rel="noreferrer">npm ↗</a>
+            <a href="https://micropasts.org/" target="_blank" rel="noreferrer">MicroPasts ↗</a>
+          </div>
+          <div class="site-footer-col">
+            <span>The Details</span>
+            <p>Open source · MIT<br />React 18/19 &amp; Shadow DOM<br />Three.js · WebXR · W3C 3D</p>
+          </div>
+        </div>
+        <div class="site-footer-bottom">
+          <span>© MICROPASTS &nbsp; / &nbsp; MADE FOR OPEN CULTURAL HERITAGE</span>
+          <a href="#top">BACK TO TOP ↑</a>
+        </div>
+      </div>
+    </footer>
 
     <script src="./docs.js"></script>
   </body>

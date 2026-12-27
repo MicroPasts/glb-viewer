@@ -232,6 +232,10 @@ export interface ModelViewerProps {
     showParadata?: boolean;
     showControlsToggle?: boolean;
     desktopRailControls?: boolean;
+    collapsibleTitleCard?: boolean;
+    initialTitleCardCollapsed?: boolean;
+    titleCardCollapsed?: boolean;
+    onTitleCardCollapsedChange?: ((collapsed: boolean) => void) | null;
     enableTextureFilters?: boolean;
     paradata?: Paradata | null;
     enableMeasure?: boolean;
@@ -287,6 +291,9 @@ export interface TopBarProps {
     telemetryControlsId?: string;
     showParadata?: boolean;
     showHeader?: boolean;
+    collapsibleTitleCard?: boolean;
+    titleCardCollapsed?: boolean;
+    onToggleTitleCard?: () => void;
     enableCalibrate?: boolean;
     enableMeasure?: boolean;
     enableAnnotationCreate?: boolean;

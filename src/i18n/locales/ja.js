@@ -81,6 +81,10 @@ export const ja = {
     'topbar.arUnavailableAria': 'このデバイスでは拡張現実を利用できません',
     'topbar.ar': 'AR',
     'topbar.selectLanguage': '言語を選択',
+    'topbar.collapseTitleCard': 'タイトルカードを折りたたむ',
+    'topbar.expandTitleCard': 'タイトルカードを展開',
+    'topbar.collapseTitleCardAria': 'モデルのタイトルカードを折りたたむ',
+    'topbar.expandTitleCardAria': 'モデルのタイトルカードを展開する',
 
     // ThemeToggle
     'theme.switchToLightTooltip': 'ライトモードに切り替え',

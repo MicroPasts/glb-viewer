@@ -58,6 +58,7 @@ Boolean attributes:
 | `show-theme-toggle`, `show-locale-toggle`, `show-telemetry`, `show-paradata` | Header panels and language selector |
 | `show-controls-toggle`, `show-filmstrip` | Clean view and playlist |
 | `desktop-rail-controls` | Compact rails and expandable rendering panels on desktop |
+| `collapsible-title-card`, `initial-title-card-collapsed`, `title-card-collapsed` | Title card collapse/expand mode and state |
 | `enable-texture-filters`, `enable-measure`, `enable-calibrate` | Inspection tools |
 | `enable-export`, `enable-fullscreen`, `enable-ar`, `enable-deep-link` | Distribution and mobile AR tools |
 | `show-annotations`, `show-annotation-tour` | Annotation display |
@@ -71,7 +72,9 @@ A boolean attribute is enabled by presence. Use an explicit string value of
 ```
 
 `desktop-rail-controls` is the web-component equivalent of
-`desktopRailControls`. The title card supports the `badge` attribute. For
+`desktopRailControls`. Title card collapse/expand can be configured with
+`collapsible-title-card`, `initial-title-card-collapsed`, and
+`title-card-collapsed` (and listens for `viewer-title-card-change`). The title card supports the `badge` attribute. For
 independent logo width and height, assign a complete `logo` object through the
 element's `props` property:
 
@@ -141,6 +144,10 @@ viewer.addEventListener('viewer-select-model', (event) => {
 
 viewer.addEventListener('viewer-locale-change', (event) => {
   console.log('Locale switched to:', event.detail);
+});
+
+viewer.addEventListener('viewer-title-card-change', (event) => {
+  console.log('Title card collapsed:', event.detail);
 });
 ```
 

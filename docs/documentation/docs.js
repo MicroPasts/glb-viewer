@@ -25,7 +25,7 @@
     } catch (_) {}
   }
 
-  var savedTheme = 'dark';
+  var savedTheme = 'light';
   try {
     var stored = window.localStorage.getItem(THEME_KEY);
     if (stored === 'light' || stored === 'dark') savedTheme = stored;

@@ -81,6 +81,10 @@ export const it = {
     'topbar.arUnavailableAria': 'Realtà aumentata non disponibile su questo dispositivo',
     'topbar.ar': 'AR',
     'topbar.selectLanguage': 'Seleziona lingua',
+    'topbar.collapseTitleCard': 'Comprimi scheda del titolo',
+    'topbar.expandTitleCard': 'Espandi scheda del titolo',
+    'topbar.collapseTitleCardAria': 'Comprimi la scheda del titolo del modello',
+    'topbar.expandTitleCardAria': 'Espandi la scheda del titolo del modello',
 
     // ThemeToggle
     'theme.switchToLightTooltip': 'Passa alla modalità chiara',

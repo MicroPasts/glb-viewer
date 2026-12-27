@@ -100,6 +100,7 @@ it('opts into desktop rails and follows compact viewport changes without remount
 
     rerender(<ModelViewer modelUrl="/first.glb" desktopRailControls />);
     expect(root.classList.contains('gmv-compact-layout')).toBe(true);
+    expect(root.classList.contains('gmv-desktop-rail')).toBe(true);
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Open camera tools' }));
     expect(screen.getByRole('button', { name: 'Close camera tools' }).getAttribute('aria-expanded')).toBe('true');
@@ -107,9 +108,115 @@ it('opts into desktop rails and follows compact viewport changes without remount
     expect(screen.getByRole('button', { name: 'Open camera tools' }).getAttribute('aria-expanded')).toBe('false');
     rerender(<ModelViewer modelUrl="/first.glb" />);
     expect(root.classList.contains('gmv-compact-layout')).toBe(false);
+    expect(root.classList.contains('gmv-desktop-rail')).toBe(false);
     expect(screen.getByRole('button', { name: 'Close appearance tools' })).toBeTruthy();
     unmount();
     expect(mediaQuery.removeEventListener).toHaveBeenCalledWith('change', onChange);
+});
+
+it('provides desktop title-card sizing and controllable collapse/expand mode with desktopRailControls', async () => {
+    const user = userEvent.setup();
+    const onTitleCardCollapsedChange = vi.fn();
+    const { container, rerender } = render(
+        <ModelViewer
+            modelUrl="/first.glb"
+            title="Sphinx of Hatshepsut"
+            subtitle="Indurated Limestone"
+            badge="GLB"
+            desktopRailControls
+            onTitleCardCollapsedChange={onTitleCardCollapsedChange}
+        />
+    );
+    const root = container.querySelector('.gmv-root');
+    const header = container.querySelector('.gmv-title-card');
+    expect(root.classList.contains('gmv-desktop-rail')).toBe(true);
+    expect(header.classList.contains('gmv-title-card-collapsible')).toBe(true);
+    expect(header.classList.contains('gmv-title-card-collapsed')).toBe(false);
+    expect(screen.getByText('Indurated Limestone').hidden).toBe(false);
+
+    const collapseBtn = screen.getByRole('button', { name: 'Collapse model title card' });
+    expect(collapseBtn.getAttribute('aria-expanded')).toBe('true');
+    await user.click(collapseBtn);
+    expect(onTitleCardCollapsedChange).toHaveBeenCalledWith(true);
+    expect(header.classList.contains('gmv-title-card-collapsed')).toBe(true);
+    expect(screen.getByText('Indurated Limestone').hidden).toBe(true);
+
+    const expandBtn = screen.getByRole('button', { name: 'Expand model title card' });
+    expect(expandBtn.getAttribute('aria-expanded')).toBe('false');
+    await user.click(expandBtn);
+    expect(onTitleCardCollapsedChange).toHaveBeenCalledWith(false);
+    expect(header.classList.contains('gmv-title-card-collapsed')).toBe(false);
+
+    rerender(
+        <ModelViewer
+            modelUrl="/first.glb"
+            title="Sphinx of Hatshepsut"
+            subtitle="Indurated Limestone"
+            desktopRailControls
+            collapsibleTitleCard={false}
+        />
+    );
+    expect(screen.queryByRole('button', { name: /model title card/i })).toBeNull();
+    expect(header.classList.contains('gmv-title-card-collapsed')).toBe(false);
+
+    rerender(
+        <ModelViewer
+            modelUrl="/first.glb"
+            title="Sphinx of Hatshepsut"
+            subtitle="Indurated Limestone"
+            titleCardCollapsed={true}
+            onTitleCardCollapsedChange={onTitleCardCollapsedChange}
+        />
+    );
+    expect(container.querySelector('.gmv-title-card').classList.contains('gmv-title-card-collapsed')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Expand model title card' }).getAttribute('aria-expanded')).toBe('false');
+});
+
+it('keeps an open filmstrip open for the next model in the sequence under desktopRailControls', async () => {
+    const user = userEvent.setup();
+    const playlist = [
+        { modelUrl: '/seq-1.glb', title: 'First Model' },
+        { modelUrl: '/seq-2.glb', title: 'Second Model' },
+        { modelUrl: '/seq-3.glb', title: 'Third Model' },
+    ];
+
+    function StatefulPlaylistHost({ remountOnChange = false }) {
+        const [activeUrl, setActiveUrl] = React.useState(playlist[0].modelUrl);
+        return (
+            <ModelViewer
+                key={remountOnChange ? activeUrl : 'shared'}
+                modelUrl={activeUrl}
+                desktopRailControls
+                showFilmstrip
+                playlist={playlist}
+                onSelectModel={(next) => setActiveUrl(next.modelUrl)}
+            />
+        );
+    }
+
+    // 1. Same mounted instance: open filmstrip -> advance to next model -> stays open
+    const { unmount } = render(<StatefulPlaylistHost remountOnChange={false} />);
+    const railToggle = screen.getByRole('button', { name: 'Show model playlist' });
+    expect(railToggle.getAttribute('aria-expanded')).toBe('false');
+    await user.click(railToggle);
+    expect(screen.getByRole('button', { name: 'Hide model playlist' }).getAttribute('aria-expanded')).toBe('true');
+    await user.click(screen.getByRole('button', { name: 'Second Model' }));
+    expect(screen.getByRole('button', { name: 'Hide model playlist' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('navigation', { name: 'Model playlist' }).hidden).toBe(false);
+    unmount();
+
+    // 2. Remounted instance (e.g. keyed by model): open filmstrip -> advance -> stays open across remount
+    render(<StatefulPlaylistHost remountOnChange={true} />);
+    const remountToggle = screen.getByRole('button', { name: 'Show model playlist' });
+    expect(remountToggle.getAttribute('aria-expanded')).toBe('false');
+    await user.click(remountToggle);
+    expect(screen.getByRole('button', { name: 'Hide model playlist' }).getAttribute('aria-expanded')).toBe('true');
+    await user.click(screen.getByRole('button', { name: 'Second Model' }));
+    expect(screen.getByRole('button', { name: 'Hide model playlist' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('navigation', { name: 'Model playlist' }).hidden).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Third Model' }));
+    expect(screen.getByRole('button', { name: 'Hide model playlist' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('navigation', { name: 'Model playlist' }).hidden).toBe(false);
 });
 
 it('starts the playlist collapsed with desktop rails and retains its toggle without a bottom toolbar', () => {

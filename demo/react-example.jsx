@@ -8,14 +8,17 @@ function ReactExampleApp() {
     const locales = getRegisteredLocales();
 
     return (
-        <div style={{ display: 'grid', gridTemplateRows: 'auto 1fr', height: '100vh', background: '#020617' }}>
+        <div style={{ display: 'grid', gridTemplateRows: 'auto 1fr', height: '100vh', background: 'var(--bg)' }}>
             <header className="config-topbar">
                 <div className="config-topbar-left">
                     <a className="config-brand" href="./index.html">
-                        <span className="config-brand-mark" aria-hidden="true">3D</span>
-                        <span>GLB Model Viewer</span>
-                        <span className="config-brand-badge">React Example</span>
+                        <img src="./logos/MP_SOCIALMEDIA.webp" alt="" width={38} height={38} className="config-brand-logo" />
+                        <span className="config-brand-title">
+                            <span>glb<span>viewer</span></span>
+                            <small>MICROPASTS</small>
+                        </span>
                     </a>
+                    <span className="config-brand-badge"><i aria-hidden="true" />React Example</span>
                 </div>
                 <nav className="config-nav" aria-label="Example navigation">
                     <select

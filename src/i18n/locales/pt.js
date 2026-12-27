@@ -81,6 +81,10 @@ export const pt = {
     'topbar.arUnavailableAria': 'Realidade aumentada indisponível neste dispositivo',
     'topbar.ar': 'RA',
     'topbar.selectLanguage': 'Selecionar idioma',
+    'topbar.collapseTitleCard': 'Recolher cartão de título',
+    'topbar.expandTitleCard': 'Expandir cartão de título',
+    'topbar.collapseTitleCardAria': 'Recolher o cartão de título do modelo',
+    'topbar.expandTitleCardAria': 'Expandir o cartão de título do modelo',
 
     // ThemeToggle
     'theme.switchToLightTooltip': 'Alternar para modo claro',

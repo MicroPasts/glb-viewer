@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Test & Build (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests and typecheck
+        run: npm test
+
+      - name: Build library bundles (dist/)
+        run: npm run build
+
+      - name: Build demo & documentation site (docs/)
+        run: npm run build:pages
+
+      - name: Verify build outputs
+        run: |
+          test -f dist/glb-model-viewer.js
+          test -f dist/glb-model-viewer.css
+          test -f dist/web-component.js
+          test -f dist/index.d.ts
+          test -f dist/web-component.d.ts
+          test -f docs/index.html
+          test -f docs/embed.html
+          test -f docs/configuration.html
+          test -f docs/documentation/index.html
+          test -f docs/documentation/search-index.json

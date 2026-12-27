@@ -8,6 +8,7 @@ const DEFAULT_OPTIONS = {
     showReferenceObjects: true, showAnimationTimeline: true, showThemeToggle: true,
     showLocaleToggle: true,
     showTelemetry: true, showParadata: false, showControlsToggle: true, desktopRailControls: false,
+    collapsibleTitleCard: false, initialTitleCardCollapsed: false,
     showFilmstrip: false, enableTextureFilters: true, enableMeasure: true,
     enableCalibrate: true, enableExport: true, enableFullscreen: true, enableAR: false,
     enableDeepLink: true, showAnnotations: true, showAnnotationTour: true,
@@ -29,6 +30,7 @@ const OPTION_GROUPS = [
     ['Navigation and appearance', [
         ['showControlsToggle', 'Hide/show all controls'], ['showThemeToggle', 'Light/dark theme'],
         ['showLocaleToggle', 'Language selector'], ['desktopRailControls', 'Compact rails on desktop'],
+        ['collapsibleTitleCard', 'Collapsible title card'], ['initialTitleCardCollapsed', 'Start title card collapsed'],
         ['enableDeepLink', 'Shareable view links'], ['showFilmstrip', 'Model playlist'],
     ]],
     ['Annotations', [
@@ -58,7 +60,7 @@ const MODELS = [
 
 function Playground() {
     const [options, setOptions] = useState(DEFAULT_OPTIONS);
-    const [theme, setTheme] = useState('dark');
+    const [theme, setTheme] = useState('light');
     const [locale, setLocale] = useState('en');
     const locales = useMemo(() => getRegisteredLocales(), []);
     const [accent, setAccent] = useState('#f59e0b');
@@ -126,7 +128,11 @@ function Playground() {
             lines.push(`${indent}  }}`);
         }
         Object.entries(options).forEach(([name, enabled]) => {
-            if (DEFAULT_OPTIONS[name] !== enabled && name !== 'showFilmstrip') {
+            if (name === 'showFilmstrip') return;
+            const defaultValue = name === 'collapsibleTitleCard'
+                ? Boolean(options.desktopRailControls || options.initialTitleCardCollapsed)
+                : DEFAULT_OPTIONS[name];
+            if (defaultValue !== enabled) {
                 lines.push(`${indent}  ${name}={${enabled}}`);
             }
         });
@@ -148,10 +154,13 @@ function Playground() {
             <header className="config-topbar">
                 <div className="config-topbar-left">
                     <a className="config-brand" href="./index.html">
-                        <span className="config-brand-mark" aria-hidden="true">3D</span>
-                        <span>GLB Model Viewer</span>
-                        <span className="config-brand-badge">Configurator</span>
+                        <img src="./logos/MP_SOCIALMEDIA.webp" alt="" width={38} height={38} className="config-brand-logo" />
+                        <span className="config-brand-title">
+                            <span>glb<span>viewer</span></span>
+                            <small>MICROPASTS</small>
+                        </span>
                     </a>
+                    <span className="config-brand-badge"><i aria-hidden="true" />Configurator</span>
                 </div>
                 <nav className="config-nav" aria-label="Example navigation">
                     <a className="config-nav-btn" href="./index.html">Playground</a>
@@ -244,16 +253,23 @@ function Playground() {
                             {entries.map(([name, label]) => (
                                 <label className="config-check" key={name}>
                                     <input type="checkbox" checked={options[name]}
-                                        onChange={(event) => setOptions((value) => ({
-                                            ...value, [name]: event.target.checked,
-                                        }))} />
+                                        onChange={(event) => {
+                                            const checked = event.target.checked;
+                                            setOptions((value) => ({
+                                                ...value,
+                                                [name]: checked,
+                                                ...(name === 'desktopRailControls' ? { collapsibleTitleCard: checked } : {}),
+                                                ...(name === 'initialTitleCardCollapsed' && checked ? { collapsibleTitleCard: true } : {}),
+                                                ...(name === 'collapsibleTitleCard' && !checked ? { initialTitleCardCollapsed: false } : {}),
+                                            }));
+                                        }} />
                                     <span>{label}</span>
                                 </label>
                             ))}
                         </fieldset>
                     ))}
                     <button type="button" className="config-reset" onClick={() => {
-                        setOptions(DEFAULT_OPTIONS); setTheme('dark'); setLocale('en'); setAccent('#f59e0b');
+                        setOptions(DEFAULT_OPTIONS); setTheme('light'); setLocale('en'); setAccent('#f59e0b');
                         setInitialBackground('#090d16');
                         setBadge('GLB');
                         setShowLogo(true); setLogoSrc('./logos/MP_SOCIALMEDIA.webp');

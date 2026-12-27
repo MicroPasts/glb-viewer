@@ -52,6 +52,53 @@ import {
 } from '../../i18n';
 
 const COMPACT_VIEWPORT_QUERY = '(max-width: 767px), (max-height: 600px), (pointer: coarse) and (max-width: 1366px)';
+const PLAYLIST_HANDOFF_STORAGE_KEY = 'gmv:playlist-expanded-next';
+const PLAYLIST_HANDOFF_TTL_MS = 15000;
+let pendingOpenPlaylistHandoff = null;
+
+function rememberOpenPlaylistForModel(nextModelUrl) {
+    if (!nextModelUrl) return;
+    const payload = { modelUrl: String(nextModelUrl), timestamp: Date.now() };
+    pendingOpenPlaylistHandoff = payload;
+    try {
+        window.sessionStorage?.setItem(PLAYLIST_HANDOFF_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+        // Ignore unavailable sessionStorage
+    }
+}
+
+function readOpenPlaylistHandoff() {
+    if (pendingOpenPlaylistHandoff) return pendingOpenPlaylistHandoff;
+    try {
+        const raw = window.sessionStorage?.getItem(PLAYLIST_HANDOFF_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.modelUrl === 'string' && typeof parsed.timestamp === 'number') {
+            return parsed;
+        }
+    } catch {
+        // Ignore malformed or unavailable sessionStorage
+    }
+    return null;
+}
+
+function shouldRestoreOpenPlaylist(currentModelUrl) {
+    if (!currentModelUrl) return false;
+    const entry = readOpenPlaylistHandoff();
+    if (!entry) return false;
+    return entry.modelUrl === String(currentModelUrl) && (Date.now() - entry.timestamp) <= PLAYLIST_HANDOFF_TTL_MS;
+}
+
+function clearOpenPlaylistHandoff(targetModelUrl) {
+    const entry = readOpenPlaylistHandoff();
+    if (targetModelUrl && entry && entry.modelUrl !== String(targetModelUrl)) return;
+    pendingOpenPlaylistHandoff = null;
+    try {
+        window.sessionStorage?.removeItem(PLAYLIST_HANDOFF_STORAGE_KEY);
+    } catch {
+        // Ignore unavailable sessionStorage
+    }
+}
 
 export default function ModelViewer({
     modelUrl,
@@ -86,6 +133,10 @@ export default function ModelViewer({
     showParadata = true,
     showControlsToggle = true,
     desktopRailControls = false,
+    collapsibleTitleCard = undefined,
+    initialTitleCardCollapsed = false,
+    titleCardCollapsed: controlledTitleCardCollapsed = undefined,
+    onTitleCardCollapsedChange = null,
     enableTextureFilters = true,
     paradata = null,
     enableMeasure = true,
@@ -307,7 +358,32 @@ export default function ModelViewer({
         window.matchMedia(COMPACT_VIEWPORT_QUERY).matches
     ));
     const compactLayout = desktopRailControls || compactViewport;
-    const [playlistExpanded, setPlaylistExpanded] = useState(() => !compactLayout);
+    const desktopRailLayout = desktopRailControls && !compactViewport;
+    const isTitleCardCollapsible = collapsibleTitleCard ?? (
+        desktopRailControls || initialTitleCardCollapsed || controlledTitleCardCollapsed !== undefined
+    );
+    const [internalTitleCardCollapsed, setInternalTitleCardCollapsed] = useState(
+        () => Boolean(initialTitleCardCollapsed)
+    );
+    useEffect(() => {
+        setInternalTitleCardCollapsed(Boolean(initialTitleCardCollapsed));
+    }, [initialTitleCardCollapsed]);
+    const titleCardCollapsed = isTitleCardCollapsible
+        ? (controlledTitleCardCollapsed ?? internalTitleCardCollapsed)
+        : false;
+    const handleToggleTitleCard = useCallback(() => {
+        if (!isTitleCardCollapsible) return;
+        const nextCollapsed = !titleCardCollapsed;
+        if (controlledTitleCardCollapsed === undefined) {
+            setInternalTitleCardCollapsed(nextCollapsed);
+        }
+        onTitleCardCollapsedChange?.(nextCollapsed);
+    }, [isTitleCardCollapsible, titleCardCollapsed, controlledTitleCardCollapsed, onTitleCardCollapsedChange]);
+
+    const [playlistExpanded, setPlaylistExpanded] = useState(() => (
+        !compactLayout || (showFilmstrip && shouldRestoreOpenPlaylist(modelUrl))
+    ));
+    const prevCompactLayoutRef = useRef(compactLayout);
     const playlistId = useId();
     const telemetryDrawerId = useId();
     const paradataDrawerId = useId();
@@ -322,8 +398,24 @@ export default function ModelViewer({
     }, []);
 
     useEffect(() => {
-        if (compactLayout) setPlaylistExpanded(false);
+        if (compactLayout && !prevCompactLayoutRef.current) {
+            setPlaylistExpanded(false);
+        }
+        prevCompactLayoutRef.current = compactLayout;
     }, [compactLayout]);
+
+    useEffect(() => {
+        clearOpenPlaylistHandoff(modelUrl);
+    }, [modelUrl]);
+
+    const handleSelectPlaylistModel = useCallback((model) => {
+        if (playlistExpanded && model?.modelUrl && model.modelUrl !== modelUrl) {
+            rememberOpenPlaylistForModel(model.modelUrl);
+        } else {
+            clearOpenPlaylistHandoff();
+        }
+        onSelectModel?.(model);
+    }, [playlistExpanded, modelUrl, onSelectModel]);
 
     // Measurement Tool States
     const [measureMode, setMeasureMode] = useState(false);
@@ -1968,6 +2060,8 @@ export default function ModelViewer({
             } ${
                 compactLayout ? 'gmv-compact-layout' : ''
             } ${
+                desktopRailLayout ? 'gmv-desktop-rail' : ''
+            } ${
                 showBottomToolbar && showFilmstrip && playlist.length > 0 && onSelectModel ? 'gmv-playlist-rail' : ''
             }`}
             style={{
@@ -2094,6 +2188,9 @@ export default function ModelViewer({
                     paradataOpen={paradataOpen}
                     showParadata={showParadata}
                     showHeader={showHeader}
+                    collapsibleTitleCard={isTitleCardCollapsible}
+                    titleCardCollapsed={titleCardCollapsed}
+                    onToggleTitleCard={handleToggleTitleCard}
                     enableCalibrate={enableCalibrate}
                     enableMeasure={enableMeasure}
                     enableAnnotationCreate={enableAnnotationCreate}
@@ -2295,7 +2392,7 @@ export default function ModelViewer({
                     />
                 )}
                 {showFilmstrip && playlist.length > 0 && onSelectModel && (
-                    <PlaylistFilmstrip playlist={playlist} modelUrl={modelUrl} onSelectModel={onSelectModel}
+                    <PlaylistFilmstrip playlist={playlist} modelUrl={modelUrl} onSelectModel={handleSelectPlaylistModel}
                         id={playlistId}
                         dracoDecoderPath={dracoDecoderPath} ktx2TranscoderPath={ktx2TranscoderPath}
                         expanded={playlistExpanded} onExpandedChange={setPlaylistExpanded} />

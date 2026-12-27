@@ -81,6 +81,10 @@ export const el = {
     'topbar.arUnavailableAria': 'Η επαυξημένη πραγματικότητα δεν είναι διαθέσιμη σε αυτή τη συσκευή',
     'topbar.ar': 'AR',
     'topbar.selectLanguage': 'Επιλογή γλώσσας',
+    'topbar.collapseTitleCard': 'Σύμπτυξη κάρτας τίτλου',
+    'topbar.expandTitleCard': 'Ανάπτυξη κάρτας τίτλου',
+    'topbar.collapseTitleCardAria': 'Σύμπτυξη κάρτας τίτλου μοντέλου',
+    'topbar.expandTitleCardAria': 'Ανάπτυξη κάρτας τίτλου μοντέλου',
 
     // ThemeToggle
     'theme.switchToLightTooltip': 'Μετάβαση σε φωτεινή λειτουργία',
