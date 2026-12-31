@@ -302,3 +302,184 @@ it('ignores superseded loads and preserves the previous model after an error unt
     expect(onLoad).toHaveBeenCalledTimes(2);
     expect(mocks.renderers).toHaveLength(2);
 });
+
+it('guards gizmoCanvasRef.current.dataset during animation frames even after unmount', () => {
+    const { container, unmount } = render(<ModelViewer modelUrl="/gizmo.glb" enableDeepLink={false} />);
+    const gizmoCanvas = container.querySelector('.gmv-gizmo canvas');
+    const animate = mocks.renderers[0].setAnimationLoop.mock.calls.find(([fn]) => typeof fn === 'function')?.[0];
+    expect(animate).toBeTypeOf('function');
+
+    expect(gizmoCanvas.dataset.rendered).toBeUndefined();
+    animate(16);
+    expect(gizmoCanvas.dataset.rendered).toBe('true');
+
+    // Simulate a stray animation frame after React clears gizmoCanvasRef on unmount
+    unmount();
+    expect(() => animate(32)).not.toThrow();
+});
+
+it('computes missing vertex normals on GLTF load without overwriting existing normals', () => {
+    const unlitScene = new THREE.Group();
+    const unlitGeo = new THREE.BoxGeometry(1, 1, 1);
+    unlitGeo.deleteAttribute('normal');
+    const computeMissingSpy = vi.spyOn(unlitGeo, 'computeVertexNormals');
+    const unlitMesh = new THREE.Mesh(unlitGeo, new THREE.MeshBasicMaterial({ map: new THREE.Texture() }));
+    unlitScene.add(unlitMesh);
+
+    const { rerender } = render(<ModelViewer modelUrl="/unlit-scan.glb" enableDeepLink={false} />);
+    expect(unlitGeo.attributes.normal).toBeUndefined();
+    act(() => mocks.loads[0].onLoad({ scene: unlitScene, animations: [] }));
+    expect(computeMissingSpy).toHaveBeenCalledTimes(1);
+    expect(unlitGeo.attributes.normal).toBeDefined();
+    expect(unlitGeo.attributes.normal.count).toBe(unlitGeo.attributes.position.count);
+
+    const normalScene = new THREE.Group();
+    const normalGeo = new THREE.BoxGeometry(1, 1, 1);
+    const computeExistingSpy = vi.spyOn(normalGeo, 'computeVertexNormals');
+    normalScene.add(new THREE.Mesh(normalGeo, new THREE.MeshStandardMaterial()));
+
+    rerender(<ModelViewer modelUrl="/with-normals.glb" enableDeepLink={false} />);
+    act(() => mocks.loads[1].onLoad({ scene: normalScene, animations: [] }));
+    expect(computeExistingSpy).not.toHaveBeenCalled();
+});
+
+it('renders a contrasting wireframe overlay without double-disposing or mutating PBR wireframe', async () => {
+    const user = userEvent.setup();
+    const first = model();
+    const second = model();
+    const firstMesh = first.scene.children[0];
+    const secondMesh = second.scene.children[0];
+    const disposeFirstGeo = vi.spyOn(first.geometry, 'dispose');
+    const disposeFirstMat = vi.spyOn(first.material, 'dispose');
+
+    const { rerender, unmount } = render(<ModelViewer modelUrl="/first.glb" enableDeepLink={false} />);
+    act(() => mocks.loads[0].onLoad(first));
+
+    const wireBtn = screen.getByRole('button', { name: 'Toggle wireframe overlay' });
+    await user.click(wireBtn);
+
+    // Base PBR material stays solid with polygonOffset; overlay mesh carries contrasting wireframe
+    expect(first.material.wireframe).toBe(false);
+    expect(first.material.polygonOffset).toBe(true);
+    const overlay = firstMesh.children.find((child) => child.userData?.gmvWireframeOverlay);
+    expect(overlay).toBeTruthy();
+    expect(overlay.geometry).toBe(first.geometry);
+    expect(overlay.material.isMeshBasicMaterial).toBe(true);
+    expect(overlay.material.wireframe).toBe(true);
+    expect(overlay.material.transparent).toBe(true);
+    expect(overlay.material.depthWrite).toBe(false);
+    expect(overlay.material.clippingPlanes).toHaveLength(1);
+    const disposeOverlayMat = vi.spyOn(overlay.material, 'dispose');
+
+    // Switching shading modes preserves the overlay and keeps shared materials solid with polygonOffset
+    await user.click(screen.getByRole('button', { name: 'Shading mode: Relief', exact: true }));
+    expect(firstMesh.material.wireframe).toBe(false);
+    expect(firstMesh.material.polygonOffset).toBe(true);
+    expect(firstMesh.children.filter((c) => c.userData?.gmvWireframeOverlay)).toHaveLength(1);
+
+    // Switching models while wireframe is active disposes old geometry once and preserves shared wireframe material
+    rerender(<ModelViewer modelUrl="/second.glb" enableDeepLink={false} />);
+    act(() => mocks.loads[1].onLoad(second));
+    expect(disposeFirstGeo).toHaveBeenCalledTimes(1);
+    expect(disposeFirstMat).toHaveBeenCalledTimes(1);
+    expect(disposeOverlayMat).not.toHaveBeenCalled();
+    const secondOverlay = secondMesh.children.find((child) => child.userData?.gmvWireframeOverlay);
+    expect(secondOverlay).toBeTruthy();
+    expect(secondOverlay.material).toBe(overlay.material);
+
+    // Toggling wireframe off removes overlay and restores polygonOffset
+    await user.click(wireBtn);
+    expect(secondMesh.children.filter((c) => c.userData?.gmvWireframeOverlay)).toHaveLength(0);
+    expect(second.material.polygonOffset).toBe(false);
+    expect(secondMesh.material.polygonOffset).toBe(false);
+
+    unmount();
+    expect(disposeOverlayMat).toHaveBeenCalledTimes(1);
+});
+
+it('bakes vertex colours from texture in Vertex view and restores original geometry attributes on PBR', async () => {
+    const user = userEvent.setup();
+    const pixels = new Uint8Array([
+        255, 0, 0, 255,
+        255, 0, 0, 255,
+        255, 0, 0, 255,
+        255, 0, 0, 255,
+    ]);
+    const tex = new THREE.DataTexture(pixels, 2, 2, THREE.RGBAFormat, THREE.UnsignedByteType);
+    tex.flipY = false;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const scene = new THREE.Group();
+    const geometry = new THREE.BoxGeometry(1, 2, 1);
+    const material = new THREE.MeshBasicMaterial({ map: tex });
+    const mesh = new THREE.Mesh(geometry, material);
+    scene.add(mesh);
+
+    const { rerender } = render(<ModelViewer modelUrl="/textured-scan.glb" enableDeepLink={false} />);
+    act(() => mocks.loads[0].onLoad({ scene, animations: [] }));
+    expect(geometry.attributes.color).toBeUndefined();
+
+    // Entering Vertex view lazily bakes vertex colours from the albedo texture and uses DoubleSide vertexColored
+    await user.click(screen.getByRole('button', { name: 'Shading mode: Vertex', exact: true }));
+    expect(mesh.material.vertexColors).toBe(true);
+    expect(mesh.material.side).toBe(THREE.DoubleSide);
+    expect(geometry.attributes.color).toBeDefined();
+    expect(geometry.attributes.color.getX(0)).toBeCloseTo(1, 2);
+    expect(geometry.attributes.color.getY(0)).toBeCloseTo(0, 2);
+
+    // Switching to elevation diagnostic mode recomputes vertex colours with the custom ramp
+    rerender(
+        <ModelViewer
+            modelUrl="/textured-scan.glb"
+            enableDeepLink={false}
+            vertexColorMode="elevation"
+            vertexColorRamp={['#0000ff', '#00ff00']}
+        />
+    );
+    expect(mesh.material.vertexColors).toBe(true);
+    const colorValues = Array.from(geometry.attributes.color.array);
+    expect(colorValues.some((v, idx) => idx % 3 === 1 && v > 0.9)).toBe(true);
+    expect(colorValues.some((v, idx) => idx % 3 === 2 && v > 0.9)).toBe(true);
+
+    // Returning to PBR removes the synthetic color attribute so original geometry stays clean
+    await user.click(screen.getByRole('button', { name: 'Shading mode: PBR', exact: true }));
+    expect(mesh.material).toBe(material);
+    expect(geometry.attributes.color).toBeUndefined();
+});
+
+it('preserves embedded COLOR_0 and supports custom vertexColors prop overrides', async () => {
+    const user = userEvent.setup();
+    const scene = new THREE.Group();
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const vertCount = geometry.attributes.position.count;
+    const embeddedColors = new THREE.BufferAttribute(new Float32Array(vertCount * 3).fill(0.5), 3);
+    geometry.setAttribute('color', embeddedColors);
+    const material = new THREE.MeshStandardMaterial({ vertexColors: true });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = 'painted-mesh';
+    scene.add(mesh);
+
+    const { rerender } = render(<ModelViewer modelUrl="/vertex-colored.glb" enableDeepLink={false} />);
+    act(() => mocks.loads[0].onLoad({ scene, animations: [] }));
+
+    await user.click(screen.getByRole('button', { name: 'Shading mode: Vertex', exact: true }));
+    expect(geometry.attributes.color).toBe(embeddedColors);
+    expect(mesh.material.vertexColors).toBe(true);
+
+    // Custom vertexColors callback overrides embedded COLOR_0 in Vertex view
+    const customProvider = vi.fn(({ vertexCount }) => new Float32Array(vertexCount).fill(1));
+    rerender(
+        <ModelViewer
+            modelUrl="/vertex-colored.glb"
+            enableDeepLink={false}
+            vertexColors={customProvider}
+            vertexColorRamp={['#000000', '#00ff00']}
+        />
+    );
+    expect(customProvider).toHaveBeenCalledWith(expect.objectContaining({ name: 'painted-mesh', vertexCount: vertCount }));
+    expect(geometry.attributes.color).not.toBe(embeddedColors);
+    expect(geometry.attributes.color.getY(0)).toBeCloseTo(1, 2);
+
+    // Switching back to PBR restores the exact original COLOR_0 attribute
+    await user.click(screen.getByRole('button', { name: 'Shading mode: PBR', exact: true }));
+    expect(geometry.attributes.color).toBe(embeddedColors);
+});

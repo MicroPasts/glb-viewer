@@ -122,6 +122,12 @@ onSelectModel={(model) => {
 }}
 ```
 
+## Unlit scans, Vertex view, and high-poly wireframes
+
+- **Missing vertex normals on photogrammetry scans**: If a GLB mesh is exported without `NORMAL` attributes (common for unlit scans), `ModelViewer` automatically runs `computeVertexNormals()` on load so **Clay**, **Relief**, **Normals**, and `vertexColorMode="curvature"` render smoothly without re-exporting the asset.
+- **Vertex view shows neutral gray**: In the default `vertexColorMode="auto"`, **Vertex** view displays embedded `COLOR_0` attributes or lazily samples `material.map` + `uv` on CPU. Sampling falls back to neutral gray if the asset has no `COLOR_0` and uses a cross-origin texture without CORS headers or a GPU-compressed KTX2 texture whose pixels are not CPU-readable. Pass `vertexColorMode="elevation"`, `vertexColorMode="curvature"`, or custom `vertexColors` for diagnostic colouring on those assets.
+- **Wireframe visibility on dense meshes**: Enabling **Wire** renders a contrasting semi-transparent cyan wireframe overlay on top of the active shaded surface (with `polygonOffset` to avoid z-fighting) so topology remains legible on high-poly photogrammetry scans.
+
 ## Export or recording is unavailable
 
 PNG and WebM export require a canvas that is not tainted by blocked

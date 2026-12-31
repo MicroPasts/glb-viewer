@@ -16,6 +16,7 @@ import {
     triggerBlobDownload,
     clearThreeGroup,
     disposeObjectTree,
+    createWireframeOverlay,
     createSharedMaterials,
     disposeSharedMaterials,
     isIOSLikeDevice,
@@ -40,6 +41,7 @@ import PlaylistFilmstrip from './components/PlaylistFilmstrip';
 import ViewerControls from './components/ViewerControls';
 import TextureFilters from './components/TextureFilters';
 import { DEFAULT_TEXTURE_FILTERS, createTextureFilterUniforms, installTextureFilters } from './utils/textureFilters';
+import { normalizeVertexColorMode, resolveMeshVertexColors } from './utils/vertexColors';
 import {
     VIEWER_LOCALE_STORAGE_KEY,
     ViewerI18nProvider,
@@ -170,6 +172,9 @@ export default function ModelViewer({
     // Decoders, Callbacks & Custom Overlays
     dracoDecoderPath = DEFAULT_DRACO_PATH,
     ktx2TranscoderPath = DEFAULT_KTX2_PATH,
+    vertexColorMode = 'auto',
+    vertexColorRamp = undefined,
+    vertexColors = null,
     onLoad = null,
     onError = null,
     onCalibrate = null,
@@ -205,6 +210,11 @@ export default function ModelViewer({
     const clipHelperRef = useRef(null);
     const modelBoundsRef = useRef(new THREE.Box3());
     const originalMaterials = useRef(new Map());
+    const originalVertexColorsRef = useRef(new Map());
+    const vertexColorCacheRef = useRef(new Map());
+    const prevVertexColorsPropRef = useRef(vertexColors);
+    const wireframeOverlaysRef = useRef(new Map());
+    const savedPolygonOffsetRef = useRef(new WeakMap());
     const cameraTweenRef = useRef(null);
     const toastTimerRef = useRef(null);
 
@@ -468,6 +478,28 @@ export default function ModelViewer({
     animSpeedRef.current = animSpeed;
     scaleFactorRef.current = isUnscaled ? null : customScaleFactor;
 
+    const clearWireframeOverlays = useCallback(() => {
+        wireframeOverlaysRef.current.forEach((overlay) => {
+            overlay.parent?.remove(overlay);
+        });
+        wireframeOverlaysRef.current.clear();
+    }, []);
+
+    const restoreOriginalVertexColors = useCallback(() => {
+        modelGroupRef.current.traverse((child) => {
+            if (!child.isMesh || child.userData?.gmvWireframeOverlay || !child.geometry) return;
+            if (!originalVertexColorsRef.current.has(child.uuid)) return;
+            const origColor = originalVertexColorsRef.current.get(child.uuid);
+            if (origColor) {
+                if (child.geometry.attributes.color !== origColor) {
+                    child.geometry.setAttribute('color', origColor);
+                }
+            } else if (child.geometry.attributes.color) {
+                child.geometry.deleteAttribute('color');
+            }
+        });
+    }, []);
+
     const disposeCurrentModel = useCallback(() => {
         if (mixerRef.current) {
             mixerRef.current.stopAllAction();
@@ -475,6 +507,8 @@ export default function ModelViewer({
             mixerRef.current = null;
         }
         activeActionRef.current = null;
+        clearWireframeOverlays();
+        restoreOriginalVertexColors();
         modelGroupRef.current.traverse((child) => {
             const material = originalMaterials.current.get(child.uuid);
             if (material) child.material = material;
@@ -482,7 +516,9 @@ export default function ModelViewer({
         disposeObjectTree(modelGroupRef.current);
         modelGroupRef.current.clear();
         originalMaterials.current.clear();
-    }, []);
+        originalVertexColorsRef.current.clear();
+        vertexColorCacheRef.current.clear();
+    }, [clearWireframeOverlays, restoreOriginalVertexColors]);
 
     const handleToggleTheme = useCallback(() => {
         setTheme((prev) => {
@@ -930,6 +966,25 @@ export default function ModelViewer({
         setDownloadMenuOpen(false);
 
         setTimeout(() => {
+            const detachedOverlays = [];
+            wireframeOverlaysRef.current.forEach((overlay) => {
+                if (overlay.parent) {
+                    detachedOverlays.push([overlay.parent, overlay]);
+                    overlay.parent.remove(overlay);
+                }
+            });
+            const swappedColorAttrs = [];
+            modelGroupRef.current.traverse((child) => {
+                if (!child.isMesh || child.userData?.gmvWireframeOverlay || !child.geometry) return;
+                if (!originalVertexColorsRef.current.has(child.uuid)) return;
+                const origColor = originalVertexColorsRef.current.get(child.uuid);
+                const currentColor = child.geometry.attributes.color || null;
+                if (currentColor !== origColor) {
+                    swappedColorAttrs.push([child, currentColor]);
+                    if (origColor) child.geometry.setAttribute('color', origColor);
+                    else child.geometry.deleteAttribute('color');
+                }
+            });
             try {
                 const baseName = fileName.replace(/\.[^/.]+$/, '');
                 if (format === 'obj') {
@@ -942,6 +997,16 @@ export default function ModelViewer({
             } catch (err) {
                 console.error(`Failed to export ${format}:`, err);
             } finally {
+                swappedColorAttrs.forEach(([mesh, activeAttr]) => {
+                    if (mesh.geometry && activeAttr) {
+                        mesh.geometry.setAttribute('color', activeAttr);
+                    }
+                });
+                detachedOverlays.forEach(([parent, overlay]) => {
+                    if (wireframeOverlaysRef.current.get(parent.uuid) === overlay) {
+                        parent.add(overlay);
+                    }
+                });
                 setExporting(false);
             }
         }, 30);
@@ -1094,7 +1159,7 @@ export default function ModelViewer({
 
         const meshes = [];
         modelGroupRef.current.traverse((c) => {
-            if (c.isMesh) meshes.push(c);
+            if (c.isMesh && !c.userData?.gmvWireframeOverlay) meshes.push(c);
         });
 
         const hits = raycaster.intersectObjects(meshes, false);
@@ -1521,6 +1586,14 @@ export default function ModelViewer({
                                 : child.geometry.attributes.position.count / 3;
                             vertCount += child.geometry.attributes.position.count;
 
+                            if (
+                                child.geometry &&
+                                !child.geometry.attributes?.normal &&
+                                typeof child.geometry.computeVertexNormals === 'function'
+                            ) {
+                                child.geometry.computeVertexNormals();
+                            }
+
                             if (child.geometry && typeof child.geometry.computeBoundsTree === 'function') {
                                 child.geometry.computeBoundsTree();
                             }
@@ -1538,6 +1611,7 @@ export default function ModelViewer({
                                 });
                             }
                             originalMaterials.current.set(child.uuid, child.material);
+                            originalVertexColorsRef.current.set(child.uuid, child.geometry?.attributes?.color || null);
                         }
                     });
 
@@ -1753,8 +1827,9 @@ export default function ModelViewer({
             if (gizmoRenderer) {
                 axesHelper.quaternion.copy(activeCam.quaternion).invert();
                 gizmoRenderer.render(gizmoScene, gizmoCam);
-                if (!gizmoCanvasRef.current?.dataset.rendered) {
-                    gizmoCanvasRef.current.dataset.rendered = 'true';
+                const gizmoDataset = gizmoCanvasRef.current?.dataset;
+                if (gizmoDataset && !gizmoDataset.rendered) {
+                    gizmoDataset.rendered = 'true';
                 }
             }
 
@@ -1959,39 +2034,139 @@ export default function ModelViewer({
         }
     }, [clipEnabled, clipAxis, clipPercent, loading]);
 
-    // Handle Shading Mode & Wireframe Updates
+    const normalizedVertexColorMode = normalizeVertexColorMode(vertexColorMode);
+    const vertexColorRampKey = Array.isArray(vertexColorRamp) ? vertexColorRamp.join(',') : '';
+
+    // Handle Shading Mode, Vertex Colours & Wireframe Updates
     useEffect(() => {
         if (!modelGroupRef.current || !sharedMaterialsRef.current) return;
         const shared = sharedMaterialsRef.current;
         const planes = [clipPlaneRef.current];
+        const savedPolygonOffset = savedPolygonOffsetRef.current;
+
+        if (prevVertexColorsPropRef.current !== vertexColors) {
+            vertexColorCacheRef.current.clear();
+            prevVertexColorsPropRef.current = vertexColors;
+        }
+
+        const syncPolygonOffset = (mat, enabled) => {
+            if (!mat) return;
+            if (enabled) {
+                if (!savedPolygonOffset.has(mat)) {
+                    savedPolygonOffset.set(mat, {
+                        polygonOffset: mat.polygonOffset,
+                        polygonOffsetFactor: mat.polygonOffsetFactor,
+                        polygonOffsetUnits: mat.polygonOffsetUnits,
+                    });
+                }
+                mat.polygonOffset = true;
+                mat.polygonOffsetFactor = 1;
+                mat.polygonOffsetUnits = 1;
+            } else if (savedPolygonOffset.has(mat)) {
+                const saved = savedPolygonOffset.get(mat);
+                mat.polygonOffset = saved.polygonOffset;
+                mat.polygonOffsetFactor = saved.polygonOffsetFactor;
+                mat.polygonOffsetUnits = saved.polygonOffsetUnits;
+                savedPolygonOffset.delete(mat);
+            }
+        };
 
         [shared.normals, shared.sculpt, shared.relief, shared.vertexColored, shared.vertexPlain].forEach((m) => {
-            m.wireframe = wireframe;
+            m.wireframe = false;
             m.clippingPlanes = planes;
+            syncPolygonOffset(m, wireframe);
+        });
+        if (shared.wireframe) {
+            shared.wireframe.clippingPlanes = planes;
+        }
+
+        const meshes = [];
+        modelGroupRef.current.traverse((child) => {
+            if (!child.isMesh || child.userData?.gmvWireframeOverlay) return;
+            meshes.push(child);
         });
 
-        modelGroupRef.current.traverse((child) => {
-            if (!child.isMesh) return;
-            const origMat = originalMaterials.current.get(child.uuid);
+        const texturePixelCache = shadingMode === 'vertex' ? new Map() : null;
 
-            if (shadingMode === 'pbr' && origMat) {
+        meshes.forEach((child, meshIndex) => {
+            const origMat = originalMaterials.current.get(child.uuid);
+            const origColorAttr = originalVertexColorsRef.current.get(child.uuid) || null;
+            if (origMat) {
                 const mats = Array.isArray(origMat) ? origMat : [origMat];
                 mats.forEach((m) => {
-                    m.wireframe = wireframe;
+                    m.wireframe = false;
                     m.clippingPlanes = planes;
+                    syncPolygonOffset(m, wireframe);
                 });
+            }
+
+            if (shadingMode !== 'vertex' && child.geometry) {
+                if (origColorAttr) {
+                    if (child.geometry.attributes.color !== origColorAttr) {
+                        child.geometry.setAttribute('color', origColorAttr);
+                    }
+                } else if (child.geometry.attributes.color) {
+                    child.geometry.deleteAttribute('color');
+                }
+            }
+
+            if (shadingMode === 'pbr' && origMat) {
                 child.material = origMat;
             } else if (shadingMode === 'relief') {
                 child.material = shared.relief;
             } else if (shadingMode === 'normals') {
                 child.material = shared.normals;
             } else if (shadingMode === 'vertex') {
-                child.material = child.geometry.attributes.color ? shared.vertexColored : shared.vertexPlain;
+                const cacheKey = `${child.uuid}:${normalizedVertexColorMode}:${vertexColorRampKey}`;
+                let resolvedColorAttr;
+                if (vertexColorCacheRef.current.has(cacheKey)) {
+                    resolvedColorAttr = vertexColorCacheRef.current.get(cacheKey);
+                } else {
+                    resolvedColorAttr = resolveMeshVertexColors({
+                        mesh: child,
+                        meshIndex,
+                        originalMaterial: origMat,
+                        originalColorAttribute: origColorAttr,
+                        modelBounds: modelBoundsRef.current,
+                        vertexColorMode: normalizedVertexColorMode,
+                        vertexColors,
+                        vertexColorRamp,
+                        texturePixelCache,
+                    });
+                    vertexColorCacheRef.current.set(cacheKey, resolvedColorAttr);
+                }
+
+                if (resolvedColorAttr && child.geometry) {
+                    if (child.geometry.attributes.color !== resolvedColorAttr) {
+                        child.geometry.setAttribute('color', resolvedColorAttr);
+                    }
+                    child.material = shared.vertexColored;
+                } else {
+                    if (child.geometry?.attributes.color) {
+                        child.geometry.deleteAttribute('color');
+                    }
+                    child.material = shared.vertexPlain;
+                }
             } else if (shadingMode === 'sculpt') {
                 child.material = shared.sculpt;
             }
+
+            const existingOverlay = wireframeOverlaysRef.current.get(child.uuid);
+            if (wireframe && shared.wireframe) {
+                if (!existingOverlay) {
+                    const overlay = createWireframeOverlay(child, shared.wireframe);
+                    child.add(overlay);
+                    wireframeOverlaysRef.current.set(child.uuid, overlay);
+                } else if (existingOverlay.parent !== child) {
+                    child.add(existingOverlay);
+                }
+            } else if (existingOverlay) {
+                existingOverlay.parent?.remove(existingOverlay);
+                wireframeOverlaysRef.current.delete(child.uuid);
+            }
         });
-    }, [shadingMode, wireframe, loading]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [shadingMode, wireframe, loading, normalizedVertexColorMode, vertexColorRampKey, vertexColors]);
 
     useEffect(() => {
         if (controlsRef.current) controlsRef.current.autoRotate = autoRotate;

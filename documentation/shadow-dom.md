@@ -48,6 +48,8 @@ String and numeric attributes:
 | `messages` | JSON object merged into `messages` overrides |
 | `draco-decoder-path` | `dracoDecoderPath` |
 | `ktx2-transcoder-path` | `ktx2TranscoderPath` |
+| `vertex-color-mode` | `vertexColorMode` (`auto`, `embedded`, `texture`, `elevation`, `curvature`) |
+| `vertex-color-ramp` | `vertexColorRamp` (comma-separated CSS colours or JSON string array) |
 
 Boolean attributes:
 
@@ -91,9 +93,9 @@ viewer.props = {
 
 ## Complex props and callbacks
 
-Playlists, paradata, annotations, theme objects, children-like custom UI and
-callbacks cannot be represented as HTML attributes. Assign them through the
-`props` property:
+Playlists, paradata, annotations, custom `vertexColors`, theme objects,
+children-like custom UI and callbacks cannot be represented as HTML attributes.
+Assign them through the `props` property:
 
 ```js
 const viewer = document.querySelector('glb-model-viewer');
@@ -102,6 +104,9 @@ viewer.props = {
   playlist: models,
   annotations,
   paradata: record,
+  vertexColorMode: 'curvature',
+  vertexColorRamp: ['#1d4ed8', '#06b6d4', '#22c55e', '#facc15', '#ef4444'],
+  vertexColors: ({ vertexCount }) => new Float32Array(vertexCount).fill(0.5),
   className: 'catalog-viewer',
   theme: {
     accent: '#38bdf8',

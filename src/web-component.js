@@ -42,6 +42,7 @@ const STRING_ATTRIBUTES = {
     locale: 'locale',
     'draco-decoder-path': 'dracoDecoderPath',
     'ktx2-transcoder-path': 'ktx2TranscoderPath',
+    'vertex-color-mode': 'vertexColorMode',
 };
 
 const camelCase = (value) => value.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -77,6 +78,20 @@ export function attributesToViewerProps(element) {
         const value = Number(element.getAttribute('default-unit-scale'));
         if (Number.isFinite(value)) props.defaultUnitScale = value;
     }
+    if (element.hasAttribute('vertex-color-ramp')) {
+        const raw = (element.getAttribute('vertex-color-ramp') || '').trim();
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    props.vertexColorRamp = parsed.map((stop) => String(stop));
+                }
+            } catch {
+                const stops = raw.split(',').map((stop) => stop.trim()).filter(Boolean);
+                if (stops.length > 0) props.vertexColorRamp = stops;
+            }
+        }
+    }
     if (element.hasAttribute('messages')) {
         try {
             const parsed = JSON.parse(element.getAttribute('messages') || '');
@@ -93,7 +108,7 @@ export function attributesToViewerProps(element) {
 export class GlbModelViewerElement extends HTMLElementBase {
     static get observedAttributes() {
         return [...Object.keys(STRING_ATTRIBUTES), ...BOOLEAN_ATTRIBUTES,
-            'known-max-dimension-mm', 'default-unit-scale', 'messages'];
+            'known-max-dimension-mm', 'default-unit-scale', 'vertex-color-ramp', 'messages'];
     }
 
     constructor() {

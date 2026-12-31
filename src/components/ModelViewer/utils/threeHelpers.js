@@ -65,6 +65,7 @@ export function clearThreeGroup(group) {
 export function disposeObjectTree(root) {
     if (!root) return;
     root.traverse((obj) => {
+        if (obj.userData?.gmvWireframeOverlay) return;
         if (obj.geometry) {
             if (obj.geometry.boundsTree) obj.geometry.disposeBoundsTree();
             obj.geometry.dispose();
@@ -79,6 +80,32 @@ export function disposeObjectTree(root) {
             });
         }
     });
+}
+
+export function createWireframeOverlay(mesh, material) {
+    let overlay;
+    if (mesh.isSkinnedMesh) {
+        overlay = new THREE.SkinnedMesh(mesh.geometry, material);
+        overlay.bindMode = mesh.bindMode;
+        if (mesh.skeleton) {
+            overlay.bind(mesh.skeleton, mesh.bindMatrix);
+        }
+    } else if (mesh.isInstancedMesh) {
+        overlay = new THREE.InstancedMesh(mesh.geometry, material, mesh.count);
+        overlay.instanceMatrix = mesh.instanceMatrix;
+    } else {
+        overlay = new THREE.Mesh(mesh.geometry, material);
+    }
+    if (mesh.morphTargetInfluences) {
+        overlay.morphTargetInfluences = mesh.morphTargetInfluences;
+        overlay.morphTargetDictionary = mesh.morphTargetDictionary;
+    }
+    overlay.name = '__gmv_wireframe_overlay__';
+    overlay.userData.gmvWireframeOverlay = true;
+    overlay.renderOrder = 1;
+    overlay.frustumCulled = mesh.frustumCulled;
+    overlay.raycast = () => {};
+    return overlay;
 }
 
 export function createSharedMaterials() {
@@ -133,8 +160,18 @@ export function createSharedMaterials() {
         normals: new THREE.MeshNormalMaterial(),
         sculpt: new THREE.MeshMatcapMaterial({ matcap: matcapTex }),
         relief: reliefMaterial,
-        vertexColored: new THREE.MeshBasicMaterial({ vertexColors: true }),
-        vertexPlain: new THREE.MeshBasicMaterial({ color: 0xcccccc }),
+        vertexColored: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+        vertexPlain: new THREE.MeshBasicMaterial({ color: 0xcccccc, side: THREE.DoubleSide }),
+        wireframe: new THREE.MeshBasicMaterial({
+            color: 0x22d3ee,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.55,
+            depthTest: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            toneMapped: false,
+        }),
         matcapTex,
     };
 }
@@ -146,5 +183,6 @@ export function disposeSharedMaterials(shared) {
     shared.relief?.dispose();
     shared.vertexColored?.dispose();
     shared.vertexPlain?.dispose();
+    shared.wireframe?.dispose();
     shared.matcapTex?.dispose();
 }

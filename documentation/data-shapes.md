@@ -145,3 +145,45 @@ type CalibrationResult = {
 Create/update callbacks receive a normalized `Annotation`. They may return an
 `AnnotationInput`, return nothing, or return a promise. If a returned annotation
 does not retain the original ID during update, the result is rejected.
+
+## Vertex colour inputs
+
+The `vertexColors` prop accepts raw vertex colour buffers, normalized `[0..1]`
+scalar arrays (mapped through `vertexColorRamp`), per-mesh dictionaries, or a
+callback invoked lazily per mesh when **Vertex** view is active:
+
+```ts
+type VertexColorMode = 'auto' | 'embedded' | 'texture' | 'elevation' | 'curvature';
+
+type VertexColorData = Float32Array | number[] | THREE.BufferAttribute;
+
+interface VertexColorMeshContext {
+  mesh: THREE.Mesh;
+  name: string;
+  index: number;
+  geometry: THREE.BufferGeometry;
+  vertexCount: number;
+  bounds: THREE.Box3 | null;
+}
+
+type VertexColorProvider = (
+  context: VertexColorMeshContext
+) => VertexColorData | null | undefined;
+
+type VertexColorsInput =
+  | VertexColorData
+  | Record<string, VertexColorData>
+  | VertexColorProvider;
+```
+
+Accepted array lengths for a mesh with `vertexCount` vertices:
+
+- `vertexCount * 3`: linear RGB triplets (`[r, g, b, ...]`, values in `0..1`).
+- `vertexCount * 4`: linear RGBA quads (`[r, g, b, a, ...]`, values in `0..1`).
+- `vertexCount`: scalar values clamped to `[0, 1]` and interpolated across `vertexColorRamp`.
+- `THREE.BufferAttribute`: `itemSize` of `3` or `4` matching `vertexCount`.
+
+For multi-mesh models, pass a `Record<string, VertexColorData>` keyed by
+`mesh.name` (or string mesh index `'0'`, `'1'`, ...) or a provider function. If
+a provider returns `null` or `undefined` for a mesh, that mesh falls back to
+`vertexColorMode`.

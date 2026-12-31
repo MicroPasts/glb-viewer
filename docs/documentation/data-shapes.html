@@ -212,6 +212,32 @@ type CalibrationResult = {
 };</code></pre></div>
 <h2 id="mutation-callbacks">Mutation callbacks<a class="heading-anchor" href="#mutation-callbacks" aria-label="Link to Mutation callbacks">#</a></h2>
 <p>Create/update callbacks receive a normalized <code>Annotation</code>. They may return an <code>AnnotationInput</code>, return nothing, or return a promise. If a returned annotation does not retain the original ID during update, the result is rejected.</p>
+<h2 id="vertex-colour-inputs">Vertex colour inputs<a class="heading-anchor" href="#vertex-colour-inputs" aria-label="Link to Vertex colour inputs">#</a></h2>
+<p>The <code>vertexColors</code> prop accepts raw vertex colour buffers, normalized <code>[0..1]</code> scalar arrays (mapped through <code>vertexColorRamp</code>), per-mesh dictionaries, or a callback invoked lazily per mesh when <strong>Vertex</strong> view is active:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">ts</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy ts code snippet">Copy</button></div><pre tabindex="0"><code class="language-ts">type VertexColorMode = &#39;auto&#39; | &#39;embedded&#39; | &#39;texture&#39; | &#39;elevation&#39; | &#39;curvature&#39;;
+
+type VertexColorData = Float32Array | number[] | THREE.BufferAttribute;
+
+interface VertexColorMeshContext {
+  mesh: THREE.Mesh;
+  name: string;
+  index: number;
+  geometry: THREE.BufferGeometry;
+  vertexCount: number;
+  bounds: THREE.Box3 | null;
+}
+
+type VertexColorProvider = (
+  context: VertexColorMeshContext
+) =&gt; VertexColorData | null | undefined;
+
+type VertexColorsInput =
+  | VertexColorData
+  | Record&lt;string, VertexColorData&gt;
+  | VertexColorProvider;</code></pre></div>
+<p>Accepted array lengths for a mesh with <code>vertexCount</code> vertices:</p>
+<ul><li><code>vertexCount * 3</code>: linear RGB triplets (<code>[r, g, b, ...]</code>, values in <code>0..1</code>).</li><li><code>vertexCount * 4</code>: linear RGBA quads (<code>[r, g, b, a, ...]</code>, values in <code>0..1</code>).</li><li><code>vertexCount</code>: scalar values clamped to <code>[0, 1]</code> and interpolated across <code>vertexColorRamp</code>.</li><li><code>THREE.BufferAttribute</code>: <code>itemSize</code> of <code>3</code> or <code>4</code> matching <code>vertexCount</code>.</li></ul>
+<p>For multi-mesh models, pass a <code>Record&lt;string, VertexColorData&gt;</code> keyed by <code>mesh.name</code> (or string mesh index <code>&#39;0&#39;</code>, <code>&#39;1&#39;</code>, ...) or a provider function. If a provider returns <code>null</code> or <code>undefined</code> for a mesh, that mesh falls back to <code>vertexColorMode</code>.</p>
         <nav class="pager" aria-label="Pagination"><a class="pager-link prev" href="./configuration.html"><span class="pager-dir">← Previous</span><span class="pager-title">Configuration</span></a><a class="pager-link next" href="./theming.html"><span class="pager-dir">Next →</span><span class="pager-title">Theming</span></a></nav>
         <footer class="docs-footer">
           <span><code>@micropasts/glb-model-viewer</code> · Documentation &amp; Examples</span>
@@ -219,7 +245,7 @@ type CalibrationResult = {
         </footer>
       </main>
 
-      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#playlistmodel">PlaylistModel</a></li><li class="toc-item depth-2"><a href="#native-annotation">Native annotation</a></li><li class="toc-item depth-2"><a href="#paradata">Paradata</a></li><li class="toc-item depth-2"><a href="#callback-payloads">Callback payloads</a></li><li class="toc-item depth-2"><a href="#mutation-callbacks">Mutation callbacks</a></li></ul></aside>
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#playlistmodel">PlaylistModel</a></li><li class="toc-item depth-2"><a href="#native-annotation">Native annotation</a></li><li class="toc-item depth-2"><a href="#paradata">Paradata</a></li><li class="toc-item depth-2"><a href="#callback-payloads">Callback payloads</a></li><li class="toc-item depth-2"><a href="#mutation-callbacks">Mutation callbacks</a></li><li class="toc-item depth-2"><a href="#vertex-colour-inputs">Vertex colour inputs</a></li></ul></aside>
     </div>
 
     <footer class="site-footer">

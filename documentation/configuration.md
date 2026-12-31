@@ -242,6 +242,40 @@ Native input shape:
 W3C/IIIF 3D inputs are normalized through `normalizeAnnotation` and
 `normalizeAnnotationList`; `toW3CWebAnnotations` performs the reverse export.
 
+### Vertex colour view
+
+When the user switches the bottom toolbar to **Vertex** view, `ModelViewer`
+renders per-vertex colours with `DoubleSide` visibility and restores each
+mesh's original `COLOR_0` attribute when switching back to other shading modes
+or exporting `.obj` / `.stl` geometry.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `vertexColorMode` | `'auto' \| 'embedded' \| 'texture' \| 'elevation' \| 'curvature'` | `'auto'` | Strategy used to populate vertex colours in Vertex view. |
+| `vertexColorRamp` | `string[]` | `['#1d4ed8', '#06b6d4', '#22c55e', '#facc15', '#ef4444']` | CSS colour stops interpolated for `elevation`, `curvature`, and scalar `[0..1]` custom `vertexColors`. |
+| `vertexColors` | `VertexColorsInput \| null` | `null` | Custom RGB/RGBA values, scalar `[0..1]` values, per-mesh map, or provider callback. Takes priority over `vertexColorMode` when returning a non-null result. |
+
+Supported `vertexColorMode` values:
+
+| Mode | Behaviour |
+| --- | --- |
+| `'auto'` | Uses embedded `COLOR_0` when present; otherwise lazily samples per-vertex colours from `material.map` + `uv` (or untextured `material.color`). |
+| `'embedded'` | Uses only embedded `COLOR_0` attributes (falls back to neutral gray when absent). |
+| `'texture'` | Lazily bakes per-vertex colours from `material.map` + `uv` (respecting glTF `flipY: false`, UV transforms, wrapping, sRGB→linear conversion, and material tint). |
+| `'elevation'` | Maps world-space vertical height (`Y`) across the model's full bounding box through `vertexColorRamp`. |
+| `'curvature'` | Maps scale-invariant signed discrete Laplacian curvature (concave grooves → flat → convex ridges) through `vertexColorRamp`, supporting both indexed and unindexed meshes. |
+
+```jsx
+<ModelViewer
+  modelUrl="/models/scarab.glb"
+  vertexColorMode="curvature"
+  vertexColorRamp={['#1d4ed8', '#06b6d4', '#22c55e', '#facc15', '#ef4444']}
+/>
+```
+
+See [Data shapes](./data-shapes.md#vertex-colour-inputs) for the `vertexColors`
+array, map, and callback shapes.
+
 ### Metadata, loaders, and callbacks
 
 | Prop | Type | Default | Description |

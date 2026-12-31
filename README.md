@@ -38,7 +38,7 @@ The models in the demo include the *Head and Shoulders of a Sphinx of Hatshepsut
 - **Zebra Photoscale & Reference Object Silhouettes**: A high-contrast 4-segment archaeological scale bar that automatically adapts to zoom level and metric/imperial units (`mm`, `cm`, `in`), paired with a collapsible comparison drawer featuring true-to-scale silhouettes (**AA Cell**, **Tennis Ball**, **330ml Can**, and **A4 Sheet**).
 - **Point-to-Point Surface Measurements**: BVH-accelerated (`three-mesh-bvh`) 3D surface raycasting for instant point placement even on dense, multi-million-triangle scans, complete with projected 2D distance badges (`mm`, `cm`, and `in`).
 - **glTF Keyframe Animation Timeline**: Automatically mounts a responsive playback bar whenever a `.glb`/`.gltf` contains embedded animations, supporting play/pause, clip selection, timeline scrubbing, and playback speed cycling (`0.5×`, `1×`, `2×`).
-- **Diagnostic Shading & Studio IBL Lighting**: Switch between **PBR** (lit by Three.js `RoomEnvironment` Image-Based Lighting with adjustable **Env** intensity, **Exposure**, and raking **Light** angle), **Relief** (screen-space normal curvature shader for faint inscriptions and tool marks), **Clay** (Matcap raking relief), **Normals**, and **Vertex Colors**, plus **Wireframe** overlay.
+- **Diagnostic Shading & Studio IBL Lighting**: Switch between **PBR** (lit by Three.js `RoomEnvironment` Image-Based Lighting with adjustable **Env** intensity, **Exposure**, and raking **Light** angle), **Relief** (screen-space normal curvature shader for faint inscriptions and tool marks), **Clay** (Matcap raking relief), **Normals** (automatically computing missing vertex normals on unlit scans), and **Vertex** (embedded `COLOR_0`, lazy albedo texture sampling, elevation/curvature false-colour ramps, or custom per-vertex data), plus a high-contrast **Wireframe** overlay.
 - **Non-Destructive Texture Filters**: Adjust sharpness, contrast, and saturation on PBR base-color textures, with one-click reset. Diagnostic shading and original model files are unchanged.
 - **Draco & KTX2 Compression Support**: Built-in `DRACOLoader` and `KTX2Loader` configuration with sensible CDN defaults and customizable decoder paths.
 - **Cross-Section Slicer**: Interactive X, Y, and Z clipping planes (`0%–100%`) with a translucent slice plane indicator.
@@ -243,6 +243,38 @@ but do not modify original downloads, geometry exports, playlist thumbnails, or 
 The panel is available only for models with supported base-color textures and when
 `showBottomToolbar` is enabled. Set `enableTextureFilters={false}` to hide the panel and render
 without texture adjustments.
+
+---
+
+### Vertex Colour View, Auto Normals & Wireframe Overlay
+
+Switching to **Vertex** view renders per-vertex colours with `DoubleSide` visibility and restores the mesh's exact original `COLOR_0` attribute whenever you leave Vertex view or export `.obj` / `.stl` geometry:
+
+- **`vertexColorMode="auto"` (default)**: Uses embedded glTF `COLOR_0` vertex colours when present; otherwise lazily samples per-vertex colours from `material.map` + `uv` (handling glTF `flipY: false`, UV transforms, wrapping, sRGB→linear conversion, and `material.color` tint), falling back to untextured `material.color` or neutral gray.
+- **`vertexColorMode="embedded"`**: Strictly displays embedded `COLOR_0` attributes (falls back to neutral gray when absent).
+- **`vertexColorMode="texture"`**: Samples per-vertex colours from the albedo texture and UVs even when `COLOR_0` exists.
+- **`vertexColorMode="elevation"`**: Maps world-space vertical height (`Y`) across the full model bounding box through `vertexColorRamp`.
+- **`vertexColorMode="curvature"`**: Maps scale-invariant signed discrete Laplacian curvature (concave grooves → flat → convex ridges) through `vertexColorRamp`, supporting both indexed and unindexed scans.
+- **`vertexColorRamp`**: Optional array of CSS colour stops (defaults to `['#1d4ed8', '#06b6d4', '#22c55e', '#facc15', '#ef4444']`) used by `elevation`, `curvature`, and scalar `[0..1]` custom `vertexColors`.
+- **`vertexColors`**: Optional custom per-vertex colour data from your host app — accepts a flat RGB/RGBA array (`Float32Array`, `number[]`, or `THREE.BufferAttribute`), a scalar `[0..1]` array mapped through `vertexColorRamp`, a per-mesh map keyed by mesh name or index, or a callback `({ mesh, name, index, geometry, vertexCount, bounds }) => ...` (returning `null`/`undefined` falls back to `vertexColorMode`).
+
+```jsx
+<ModelViewer
+    modelUrl="/models/scarab.glb"
+    vertexColorMode="curvature"
+    vertexColorRamp={['#1d4ed8', '#06b6d4', '#22c55e', '#facc15', '#ef4444']}
+/>
+
+<ModelViewer
+    modelUrl="/models/scarab.glb"
+    vertexColors={({ vertexCount }) => new Float32Array(vertexCount).fill(0.75)}
+    vertexColorRamp={['#0f172a', '#38bdf8', '#facc15']}
+/>
+```
+
+Additionally:
+- **Unlit scans without normals**: On GLTF load, meshes lacking `geometry.attributes.normal` automatically run `computeVertexNormals()` so **Clay**, **Relief**, **Normals**, and **Curvature** work without pre-processing.
+- **High-poly wireframe visibility**: Toggling **Wire** renders a contrasting semi-transparent cyan (`#22d3ee`) wireframe overlay with `polygonOffset` on the active shaded material (rather than mutating `wireframe = true` on textured PBR alone), synced with cross-section clipping and excluded from raycasting and mesh exports.
 
 ---
 
@@ -596,6 +628,9 @@ export function TypedViewer() {
 | `theme` | `ViewerTheme` | `undefined` | Semantic accent, surface, text, border, focus, success, and danger color tokens. |
 | `dracoDecoderPath` | `string` | gstatic CDN `1.5.7` | Base path/URL to Draco WASM/JS decoder files for compressed meshes. |
 | `ktx2TranscoderPath` | `string` | gstatic CDN `2021-04-15` | Base path/URL to Basis Universal KTX2 transcoder files. |
+| `vertexColorMode` | `'auto' \| 'embedded' \| 'texture' \| 'elevation' \| 'curvature'` | `'auto'` | Controls how **Vertex** view resolves per-vertex colours (`auto` preserves embedded `COLOR_0` or lazily samples `material.map` + `uv`; `elevation` and `curvature` generate diagnostic false-colour maps). |
+| `vertexColorRamp` | `string[]` | `['#1d4ed8', '#06b6d4', '#22c55e', '#facc15', '#ef4444']` | Colour stops used by `elevation`, `curvature`, and scalar `[0..1]` custom `vertexColors`. |
+| `vertexColors` | `VertexColorsInput \| null` | `null` | Custom per-vertex RGB/RGBA values, scalar `[0..1]` ramp values, per-mesh map, or provider callback applied in **Vertex** view. |
 | `paradata` | `Paradata \| null` | `null` | Optional metadata and paradata record; enables the Paradata button when `showParadata` is true. |
 
 ### Optional UI & Tool Toggles

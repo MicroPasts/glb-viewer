@@ -16,8 +16,28 @@ import BottomToolbar from '../src/components/ModelViewer/components/BottomToolba
 import TextureFilters from '../src/components/ModelViewer/components/TextureFilters';
 import { attributesToViewerProps } from '../src/web-component.js';
 import { DEFAULT_TEXTURE_FILTERS, createTextureFilterUniforms, installTextureFilters } from '../src/components/ModelViewer/utils/textureFilters';
-import { MeshStandardMaterial, Texture } from 'three';
+import {
+    Box3,
+    BufferAttribute,
+    BufferGeometry,
+    Color,
+    DataTexture,
+    Mesh,
+    MeshBasicMaterial,
+    MeshStandardMaterial,
+    RGBAFormat,
+    SRGBColorSpace,
+    Texture,
+    UnsignedByteType,
+    Vector3,
+} from 'three';
 import { isIOSLikeDevice } from '../src/components/ModelViewer/utils/threeHelpers';
+import {
+    computeCurvatureVertexColors,
+    computeElevationVertexColors,
+    resolveMeshVertexColors,
+    sampleVertexColorsFromTexture,
+} from '../src/components/ModelViewer/utils/vertexColors';
 
 afterEach(() => {
     cleanup();
@@ -72,8 +92,15 @@ it('maps web-component attributes to viewer props', () => {
     });
     element.setAttribute('desktop-rail-controls', 'false');
     element.setAttribute('collapsible-title-card', 'false');
-    expect(attributesToViewerProps(element).desktopRailControls).toBe(false);
-    expect(attributesToViewerProps(element).collapsibleTitleCard).toBe(false);
+    element.setAttribute('vertex-color-mode', 'elevation');
+    element.setAttribute('vertex-color-ramp', '#0000ff, #00ff00, #ff0000');
+    const mapped = attributesToViewerProps(element);
+    expect(mapped.desktopRailControls).toBe(false);
+    expect(mapped.collapsibleTitleCard).toBe(false);
+    expect(mapped.vertexColorMode).toBe('elevation');
+    expect(mapped.vertexColorRamp).toEqual(['#0000ff', '#00ff00', '#ff0000']);
+    element.setAttribute('vertex-color-ramp', '["#111111","#ffffff"]');
+    expect(attributesToViewerProps(element).vertexColorRamp).toEqual(['#111111', '#ffffff']);
 });
 
 it('hides the entire HUD but retains a keyboard-accessible restore button and existing state', async () => {
@@ -484,4 +511,130 @@ it('handles Tab when the paradata drawer has no focusable elements', () => {
     vi.spyOn(dialog, 'querySelectorAll').mockReturnValue(empty);
     expect(fireEvent.keyDown(dialog, { key: 'Tab' })).toBe(true);
     expect(fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })).toBe(true);
+});
+
+describe('vertexColors utility', () => {
+    it('samples per-vertex colours from a glTF flipY=false texture and falls back to untextured base color', () => {
+        // 2x2 RGBA texture: (0,0)=red, (1,0)=green, (0,1)=blue, (1,1)=white
+        const pixels = new Uint8Array([
+            255, 0, 0, 255,
+            0, 255, 0, 255,
+            0, 0, 255, 255,
+            255, 255, 255, 255,
+        ]);
+        const tex = new DataTexture(pixels, 2, 2, RGBAFormat, UnsignedByteType);
+        tex.flipY = false;
+        tex.colorSpace = SRGBColorSpace;
+
+        const geo = new BufferGeometry();
+        geo.setAttribute('position', new BufferAttribute(new Float32Array([
+            0, 0, 0,
+            1, 0, 0,
+            0, 1, 0,
+            1, 1, 0,
+        ]), 3));
+        geo.setAttribute('uv', new BufferAttribute(new Float32Array([
+            0, 0,
+            1, 0,
+            0, 1,
+            1, 1,
+        ]), 2));
+        const mat = new MeshBasicMaterial({ map: tex });
+        const mesh = new Mesh(geo, mat);
+
+        const attr = sampleVertexColorsFromTexture(mesh, mat, new Map());
+        expect(attr).toBeInstanceOf(BufferAttribute);
+        expect(attr.count).toBe(4);
+        // Vertex 0 at UV (0,0) -> red
+        expect(attr.getX(0)).toBeCloseTo(1, 2);
+        expect(attr.getY(0)).toBeCloseTo(0, 2);
+        expect(attr.getZ(0)).toBeCloseTo(0, 2);
+        // Vertex 1 at UV (1,0) -> green
+        expect(attr.getX(1)).toBeCloseTo(0, 2);
+        expect(attr.getY(1)).toBeCloseTo(1, 2);
+        // Vertex 2 at UV (0,1) -> blue
+        expect(attr.getZ(2)).toBeCloseTo(1, 2);
+
+        // Untextured material falls back to material.color
+        const untexturedMat = new MeshStandardMaterial({ color: 0x00ff00 });
+        const fallbackAttr = sampleVertexColorsFromTexture(mesh, untexturedMat, new Map());
+        expect(fallbackAttr.getY(0)).toBeGreaterThan(0.9);
+        expect(fallbackAttr.getX(0)).toBeCloseTo(0, 3);
+    });
+
+    it('computes elevation and curvature diagnostic false-colour ramps', () => {
+        const geo = new BufferGeometry();
+        // 5-vertex pyramid: apex at center (0, 1, 0) surrounded by 4 base corners at y=0
+        geo.setAttribute('position', new BufferAttribute(new Float32Array([
+            0, 1, 0,
+            -1, 0, -1,
+            1, 0, -1,
+            1, 0, 1,
+            -1, 0, 1,
+        ]), 3));
+        // Standard CCW winding from +Y so vertex normals point outward (+Y)
+        geo.setIndex([
+            0, 2, 1,
+            0, 3, 2,
+            0, 4, 3,
+            0, 1, 4,
+        ]);
+        const mesh = new Mesh(geo, new MeshStandardMaterial());
+        const ramp = ['#0000ff', '#ff0000'];
+
+        const elev = computeElevationVertexColors(mesh, new Box3(new Vector3(-1, 0, -1), new Vector3(1, 1, 1)), ramp);
+        // Apex at y=1 -> red, base at y=0 -> blue
+        expect(elev.getX(0)).toBeCloseTo(1, 2);
+        expect(elev.getZ(0)).toBeCloseTo(0, 2);
+        expect(elev.getX(1)).toBeCloseTo(0, 2);
+        expect(elev.getZ(1)).toBeCloseTo(1, 2);
+
+        // Convex apex vs concave pit have opposite signed curvature
+        const convexCurv = computeCurvatureVertexColors(mesh, ramp);
+        const pitGeo = geo.clone();
+        pitGeo.attributes.position.setY(0, -1);
+        pitGeo.deleteAttribute('normal');
+        const pitMesh = new Mesh(pitGeo, new MeshStandardMaterial());
+        const concaveCurv = computeCurvatureVertexColors(pitMesh, ramp);
+        // Convex apex should be warmer (higher red / lower blue) than concave pit
+        expect(convexCurv.getX(0)).toBeGreaterThan(concaveCurv.getX(0));
+        expect(concaveCurv.getZ(0)).toBeGreaterThan(convexCurv.getZ(0));
+
+        // Unindexed mesh welds shared vertices so curvature still differentiates the apex
+        const nonIndexedMesh = new Mesh(geo.toNonIndexed(), new MeshStandardMaterial());
+        const unindexedCurv = computeCurvatureVertexColors(nonIndexedMesh, ramp);
+        expect(unindexedCurv.count).toBe(nonIndexedMesh.geometry.attributes.position.count);
+        expect(unindexedCurv.getX(0)).toBeGreaterThan(0.5);
+    });
+
+    it('resolves custom RGB, scalar ramp, per-mesh map, and callback vertex colours', () => {
+        const geo = new BufferGeometry();
+        geo.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0]), 3));
+        const mesh = new Mesh(geo, new MeshStandardMaterial());
+        mesh.name = 'artifact';
+
+        const scalarAttr = resolveMeshVertexColors({
+            mesh,
+            vertexColors: [0, 1],
+            vertexColorRamp: ['#0000ff', '#ff0000'],
+        });
+        expect(scalarAttr.getZ(0)).toBeCloseTo(1, 2);
+        expect(scalarAttr.getX(1)).toBeCloseTo(1, 2);
+
+        const mappedAttr = resolveMeshVertexColors({
+            mesh,
+            vertexColors: { artifact: new Float32Array([0.2, 0.4, 0.6, 0.8, 0.1, 0.3]) },
+        });
+        expect(mappedAttr.getX(0)).toBeCloseTo(0.2, 4);
+        expect(mappedAttr.getZ(1)).toBeCloseTo(0.3, 4);
+
+        const embedded = new BufferAttribute(new Float32Array([1, 1, 0, 0, 1, 1]), 3);
+        const fallthrough = resolveMeshVertexColors({
+            mesh,
+            originalColorAttribute: embedded,
+            vertexColors: ({ name }) => (name === 'other' ? [0, 0] : null),
+        });
+        expect(fallthrough).toBe(embedded);
+        expect(new Color().setRGB(fallthrough.getX(0), fallthrough.getY(0), fallthrough.getZ(0)).getHex()).toBe(0xffff00);
+    });
 });

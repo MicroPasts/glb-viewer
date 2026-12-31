@@ -198,6 +198,12 @@
     "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
   },
   {
+    "title": "Vertex colour modes and custom data",
+    "pageTitle": "Examples",
+    "href": "./examples.html#vertex-colour-modes-and-custom-data",
+    "excerpt": "Try the interactive configuration playground to toggle\nviewer options and copy the resulting React configuration."
+  },
+  {
     "title": "Shadow DOM",
     "pageTitle": "Examples",
     "href": "./examples.html#shadow-dom",
@@ -240,6 +246,12 @@
     "excerpt": "ModelViewer accepts the public ModelViewerProps contract exported from the\npackage. The only required prop is modelUrl."
   },
   {
+    "title": "Vertex colour view",
+    "pageTitle": "Configuration",
+    "href": "./configuration.html#vertex-colour-view",
+    "excerpt": "ModelViewer accepts the public ModelViewerProps contract exported from the\npackage. The only required prop is modelUrl."
+  },
+  {
     "title": "Metadata, loaders, and callbacks",
     "pageTitle": "Configuration",
     "href": "./configuration.html#metadata-loaders-and-callbacks",
@@ -279,6 +291,12 @@
     "title": "Mutation callbacks",
     "pageTitle": "Data Shapes",
     "href": "./data-shapes.html#mutation-callbacks",
+    "excerpt": "Each playlist entry selects a model and may replace its display metadata,\nscale, annotations and paradata."
+  },
+  {
+    "title": "Vertex colour inputs",
+    "pageTitle": "Data Shapes",
+    "href": "./data-shapes.html#vertex-colour-inputs",
     "excerpt": "Each playlist entry selects a model and may replace its display metadata,\nscale, annotations and paradata."
   },
   {
@@ -489,6 +507,12 @@
     "title": "Playlist shows thumbnails but metadata stays unchanged",
     "pageTitle": "Troubleshooting",
     "href": "./troubleshooting.html#playlist-shows-thumbnails-but-metadata-stays-unchanged",
+    "excerpt": "Pass onError while integrating:"
+  },
+  {
+    "title": "Unlit scans, Vertex view, and high-poly wireframes",
+    "pageTitle": "Troubleshooting",
+    "href": "./troubleshooting.html#unlit-scans-vertex-view-and-high-poly-wireframes",
     "excerpt": "Pass onError while integrating:"
   },
   {

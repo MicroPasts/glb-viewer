@@ -248,6 +248,33 @@ return &lt;ModelViewer modelUrl=&quot;/models/scarab.glb&quot; paradata={record}
   );
 }</code></pre></div>
 <p>Use <code>locale=&quot;ar&quot;</code> for automatic RTL layout (<code>dir=&quot;rtl&quot;</code>), pass <code>messages</code> for per-instance string overrides, or register new languages via <code>registerLocale</code>. See <a href="./internationalisation.html">Internationalisation</a> for full details.</p>
+<h2 id="vertex-colour-modes-and-custom-data">Vertex colour modes and custom data<a class="heading-anchor" href="#vertex-colour-modes-and-custom-data" aria-label="Link to Vertex colour modes and custom data">#</a></h2>
+<p>Use <code>vertexColorMode</code> and <code>vertexColorRamp</code> to configure <strong>Vertex</strong> view for diagnostic elevation or curvature inspection, or pass <code>vertexColors</code> for custom per-vertex visualisations (such as wear, confidence, or deviation maps):</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/scarab.glb&quot;
+  vertexColorMode=&quot;curvature&quot;
+  vertexColorRamp={[&#39;#1d4ed8&#39;, &#39;#06b6d4&#39;, &#39;#22c55e&#39;, &#39;#facc15&#39;, &#39;#ef4444&#39;]}
+/&gt;</code></pre></div>
+<div class="code-block"><div class="code-header"><span class="code-lang">jsx</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy jsx code snippet">Copy</button></div><pre tabindex="0"><code class="language-jsx">&lt;ModelViewer
+  modelUrl=&quot;/models/scarab.glb&quot;
+  vertexColorRamp={[&#39;#0f172a&#39;, &#39;#22d3ee&#39;, &#39;#facc15&#39;]}
+  vertexColors={({ geometry, vertexCount, bounds }) =&gt; {
+    const pos = geometry.attributes.position;
+    const minZ = bounds?.min.z ?? -1;
+    const span = Math.max((bounds?.max.z ?? 1) - minZ, 1e-6);
+    const scalars = new Float32Array(vertexCount);
+    for (let i = 0; i &lt; vertexCount; i++) {
+      scalars[i] = (pos.getZ(i) - minZ) / span;
+    }
+    return scalars;
+  }}
+/&gt;</code></pre></div>
+<p>In Shadow DOM HTML embeds, use <code>vertex-color-mode</code> and <code>vertex-color-ramp</code>:</p>
+<div class="code-block"><div class="code-header"><span class="code-lang">html</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy html code snippet">Copy</button></div><pre tabindex="0"><code class="language-html">&lt;glb-model-viewer
+  model-url=&quot;/models/scarab.glb&quot;
+  vertex-color-mode=&quot;elevation&quot;
+  vertex-color-ramp=&quot;#1d4ed8, #06b6d4, #22c55e, #facc15, #ef4444&quot;
+&gt;&lt;/glb-model-viewer&gt;</code></pre></div>
 <h2 id="shadow-dom">Shadow DOM<a class="heading-anchor" href="#shadow-dom" aria-label="Link to Shadow DOM">#</a></h2>
 <div class="code-block"><div class="code-header"><span class="code-lang">html</span><button type="button" class="copy-btn" data-copy-code aria-label="Copy html code snippet">Copy</button></div><pre tabindex="0"><code class="language-html">&lt;script type=&quot;module&quot;&gt;
   import &#39;@micropasts/glb-model-viewer/web-component&#39;;
@@ -269,7 +296,7 @@ return &lt;ModelViewer modelUrl=&quot;/models/scarab.glb&quot; paradata={record}
         </footer>
       </main>
 
-      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#iframe-embed">Iframe embed</a></li><li class="toc-item depth-2"><a href="#minimal">Minimal</a></li><li class="toc-item depth-2"><a href="#mobile-augmented-reality">Mobile augmented reality</a></li><li class="toc-item depth-2"><a href="#catalog-object-with-physical-scale">Catalog object with physical scale</a></li><li class="toc-item depth-2"><a href="#clean-embed">Clean embed</a></li><li class="toc-item depth-2"><a href="#controlled-playlist">Controlled playlist</a></li><li class="toc-item depth-2"><a href="#branded-colours-and-css">Branded colours and CSS</a></li><li class="toc-item depth-2"><a href="#paradata-loaded-from-json">Paradata loaded from JSON</a></li><li class="toc-item depth-2"><a href="#custom-annotation-card">Custom annotation card</a></li><li class="toc-item depth-2"><a href="#local-decoders-for-offline-deployment">Local decoders for offline deployment</a></li><li class="toc-item depth-2"><a href="#capture-application-events">Capture application events</a></li><li class="toc-item depth-2"><a href="#internationalisation-11-languages-rtl">Internationalisation (11 languages &amp; RTL)</a></li><li class="toc-item depth-2"><a href="#shadow-dom">Shadow DOM</a></li></ul></aside>
+      <aside class="toc" aria-label="On this page"><div class="sidebar-label">On This Page</div><ul class="toc-list"><li class="toc-item depth-2"><a href="#iframe-embed">Iframe embed</a></li><li class="toc-item depth-2"><a href="#minimal">Minimal</a></li><li class="toc-item depth-2"><a href="#mobile-augmented-reality">Mobile augmented reality</a></li><li class="toc-item depth-2"><a href="#catalog-object-with-physical-scale">Catalog object with physical scale</a></li><li class="toc-item depth-2"><a href="#clean-embed">Clean embed</a></li><li class="toc-item depth-2"><a href="#controlled-playlist">Controlled playlist</a></li><li class="toc-item depth-2"><a href="#branded-colours-and-css">Branded colours and CSS</a></li><li class="toc-item depth-2"><a href="#paradata-loaded-from-json">Paradata loaded from JSON</a></li><li class="toc-item depth-2"><a href="#custom-annotation-card">Custom annotation card</a></li><li class="toc-item depth-2"><a href="#local-decoders-for-offline-deployment">Local decoders for offline deployment</a></li><li class="toc-item depth-2"><a href="#capture-application-events">Capture application events</a></li><li class="toc-item depth-2"><a href="#internationalisation-11-languages-rtl">Internationalisation (11 languages &amp; RTL)</a></li><li class="toc-item depth-2"><a href="#vertex-colour-modes-and-custom-data">Vertex colour modes and custom data</a></li><li class="toc-item depth-2"><a href="#shadow-dom">Shadow DOM</a></li></ul></aside>
     </div>
 
     <footer class="site-footer">

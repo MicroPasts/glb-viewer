@@ -17,6 +17,18 @@ export type MeasureUnit = 'mm' | 'cm' | 'in';
 export type AnnotationCategory = 'note' | 'damage' | 'iconography' | 'inscription' | 'manufacture';
 export type Vector3Tuple = [number, number, number];
 export type ProjectionMode = 'perspective' | 'orthographic';
+export type VertexColorMode = 'auto' | 'embedded' | 'texture' | 'elevation' | 'curvature';
+export type VertexColorData = Float32Array | number[] | THREE.BufferAttribute;
+export interface VertexColorMeshContext {
+    mesh: THREE.Mesh;
+    name: string;
+    index: number;
+    geometry: THREE.BufferGeometry;
+    vertexCount: number;
+    bounds: THREE.Box3 | null;
+}
+export type VertexColorProvider = (context: VertexColorMeshContext) => VertexColorData | null | undefined;
+export type VertexColorsInput = VertexColorData | Record<string, VertexColorData> | VertexColorProvider;
 export type StateSetter<T> = React.Dispatch<React.SetStateAction<T>>;
 
 export type BuiltinViewerLocale =
@@ -266,6 +278,9 @@ export interface ModelViewerProps {
 
     dracoDecoderPath?: string;
     ktx2TranscoderPath?: string;
+    vertexColorMode?: VertexColorMode;
+    vertexColorRamp?: string[];
+    vertexColors?: VertexColorsInput | null;
     onLoad?: ((stats: MeshStats) => void) | null;
     onError?: ((error: unknown) => void) | null;
     onCalibrate?: ((result: CalibrationResult) => void) | null;

@@ -236,6 +236,47 @@ Use `locale="ar"` for automatic RTL layout (`dir="rtl"`), pass `messages` for
 per-instance string overrides, or register new languages via `registerLocale`.
 See [Internationalisation](./internationalisation.md) for full details.
 
+## Vertex colour modes and custom data
+
+Use `vertexColorMode` and `vertexColorRamp` to configure **Vertex** view for
+diagnostic elevation or curvature inspection, or pass `vertexColors` for custom
+per-vertex visualisations (such as wear, confidence, or deviation maps):
+
+```jsx
+<ModelViewer
+  modelUrl="/models/scarab.glb"
+  vertexColorMode="curvature"
+  vertexColorRamp={['#1d4ed8', '#06b6d4', '#22c55e', '#facc15', '#ef4444']}
+/>
+```
+
+```jsx
+<ModelViewer
+  modelUrl="/models/scarab.glb"
+  vertexColorRamp={['#0f172a', '#22d3ee', '#facc15']}
+  vertexColors={({ geometry, vertexCount, bounds }) => {
+    const pos = geometry.attributes.position;
+    const minZ = bounds?.min.z ?? -1;
+    const span = Math.max((bounds?.max.z ?? 1) - minZ, 1e-6);
+    const scalars = new Float32Array(vertexCount);
+    for (let i = 0; i < vertexCount; i++) {
+      scalars[i] = (pos.getZ(i) - minZ) / span;
+    }
+    return scalars;
+  }}
+/>
+```
+
+In Shadow DOM HTML embeds, use `vertex-color-mode` and `vertex-color-ramp`:
+
+```html
+<glb-model-viewer
+  model-url="/models/scarab.glb"
+  vertex-color-mode="elevation"
+  vertex-color-ramp="#1d4ed8, #06b6d4, #22c55e, #facc15, #ef4444"
+></glb-model-viewer>
+```
+
 ## Shadow DOM
 
 ```html
